@@ -79,6 +79,7 @@ e cambia tutto subito, anche la cornice e il menu completo di Windows.
 | `C_KNOB_ON` | pallino di un interruttore acceso, sul fondo `C_ACCENT` |
 | `C_SEL_EDGE_PARENT` | pillola dell'unità che contiene la cartella aperta (`C_SEL_EDGE` al 60%) |
 | `C_ACCENT_60` | guida scelta di una scheda trascinata (`C_ACCENT` al 60%) |
+| `C_GRAPH_2` | seconda serie di un grafico (scrittura, invio), sola linea sopra l'area `C_ACCENT`: un arancio, *Proposta* #FFA94D scuro, #B35A00 chiaro (sopra 3:1 su `C_INPUT` nei due temi, il minimo per una grafica; si guarda a schermo nel 100) |
 | `C_SYN_KEY`, `C_SYN_STRING`, `C_SYN_NUMBER`, `C_SYN_LITERAL` | sintassi nell'anteprima formattata: nel JSON chiave, stringa, numero, true/false/null; l'XML usa gli stessi (`docs/z-f/DESIGN.md` §7, "Pannello di anteprima"). Tutti sopra 4,5:1 nei due temi (il più vicino al minimo: il numero nel chiaro, 4,6:1) |
 | `C_CODE` | fondo del codice nel Markdown letto (in linea e a blocchi) e delle righe alterne delle tabelle |
 
@@ -449,6 +450,37 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   i colori (in [z]t: selezionata, lo spento in `C_DIM_SEL`; che non c'è più, spento e acceso in
   `C_FAINT`). Il contorno è spesso quanto la scala (2 px dal 200%), un'eccezione ai bordi di 1 px
   (§3), come in Windows 11. Tutta la riga è cliccabile.
+- **Grafico degli ultimi secondi** (prompt 100, nel motore): gli ultimi N campioni di una o due
+  serie (in [z]t 60, uno al secondo: Prestazioni e i grafici del pannello di dettaglio, che
+  prendono il posto delle barre di oggi). Scelte di Zyruel del 12/12/2026 (prompt 077).
+  - **forma:** area piena leggera (`C_ACCENT` a `GRAPH_AREA_ALPHA`, *Proposta* 25%) con la linea in alto in
+    `C_ACCENT` pieno, di 1 px alla scala (2 px dal 200%, come il contorno dell'interruttore). Si
+    leggono il valore e la tendenza, come nel task manager di Windows. *Deciso.* Come si disegnano
+    i tratti obliqui (una primitiva nuova nello shader per il segmento e il trapezio sotto, o
+    strisce verticali di `rect` larghe 1 px) lo sceglie il 100 con le misure. *Proposta;*
+  - **scala:** fissa al 100% per le percentuali (CPU, GPU, memoria sul totale); sul massimo dei
+    campioni a vista per i byte al secondo (I/O, rete), arrotondato in su a una cifra tonda (1, 2, 5
+    × 10ⁿ), così non salta a ogni campione: 3% di CPU non sembra un picco, e la rete a 12 KB/s non è
+    una linea piatta. Il componente accetta le due scale; sotto il minimo dell'app (in [z]t 1 KB/s)
+    la scala non scende. *Deciso;*
+  - **due serie** nello stesso grafico (lettura e scrittura, ricezione e invio): la prima con area e
+    linea in `C_ACCENT`, la seconda solo linea in `C_GRAPH_2`, sopra; si confrontano a colpo
+    d'occhio. *Deciso;*
+  - **fondo e righe:** fondo `C_INPUT` arrotondato `R_S`; tre righe orizzontali di 1 px a 25, 50 e
+    75% in `C_LINE`, niente assi e niente numeri dentro il grafico: si stima la metà senza rumore.
+    *Deciso;*
+  - **testo sopra** (lo scrive l'app, a sinistra e a destra di una riga): il nome in `C_DIM`, a
+    destra il valore attuale e il massimo dei campioni a vista ("4,2% · max 12,0%") e, per le
+    scale sul massimo, la scala in `C_DIM` ("su 2 MB/s"). *Proposta;*
+  - **prima di N campioni** il grafico cresce da destra: i campioni che ci sono stanno a destra, il
+    resto è solo fondo e righe; non si inventano valori. *Deciso;*
+  - **il mouse:** sul campione sotto il mouse una linea verticale di 1 px in `C_DIM` e il tooltip
+    del motore (`tipTrack`, `tipRow`): il valore (le due serie con il loro nome) e quanto tempo fa
+    ("12 s fa"). Così si legge un picco passato senza stimarlo. *Deciso;*
+  - **movimento:** a ogni campione nuovo il grafico si sposta di un passo, senza animazione (niente
+    scorrimento continuo: costerebbe un frame per vsync, §5). *Proposta;*
+  - **costo:** si misura nel 100 (8 grafici da 60 campioni, e 32 grafici piccoli per i processori),
+    con il numero scritto qui.
 - **Selettore:** "−  13 px  +" o "‹  Segoe UI  ›": su un fondo `C_INPUT` arrotondato `R_S`
   attorno a tutto il selettore, come una casella, così si vede che il valore si cambia; pulsanti
   quadrati alti una riga, testo `C_DIM`, hover `C_HOVER_PANEL`; il valore al centro in `C_TEXT`.
