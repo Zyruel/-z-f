@@ -291,7 +291,7 @@ provare solo a mano va anche in `prove\da-verificare.md`.
   `pvImage`/`pvText`/`pvBigIcon`, `itemRect`/`itemBg`/`itemAt`/`gridParts`,
   `TextField`/`drawField`, `slowPath`/`onlineOnly`/`driveKind`/`uncShareRoot`,
   `clipSetFiles`/`hdropPaths`, `clipSetText`/`clipAskText`, `zipSplit`/`zipInside`/`zipReadMem`/`zipJobStart`,
-  `linkRead`/`linkOf`/`linkReveal`, `netPlacesRead`, `parentOf`, `notice`, `shellOpenStart`, `drawSpinner`,
+  `linkRead`/`linkOf`/`linkReveal`, `netPlacesRead`, `parentOf`, `notice`, `shellOpenStart`, `drawSpinner`, `drawFold`/`drawFoldArrow`/`drawFoldName` (il titolo che apre e chiude: la freccia ˅/› non si disegna a mano),
   `drawBarBand`/`drawBarCount`/`drawBarView`/`drawBarFilter` (barre in fondo, lista e anteprima),
   `drawListItems`/`layoutItems` con `ListPane` e `PaneScope` (lista e anteprima di una cartella),
   `remapByName`, le colonne e i gruppi (`columns.cpp`: `FileRows`, `colBucket`; la tabella del motore, `core/table.h`: `TableFilter`, `tableFilterInto`, `tableValues`, `tableGroupsBuild`; le colonne, `core/table-cols.cpp`: `tableColsPlace`, `tableColSetWidth`, `tableDragStart`/`Move`/`End`, `tableColFit`, `tableHeadDraw`, `tableMenuCols`/`tableMenuGroups`/`tableMenuFilter`; le righe, `core/table-rows.cpp`: `TableLines` con `lines()`, `TableFilterBar`, `tableSel*`/`tableSelEach`, `tableEnsureVisible`/`tableScrollToItem`, `tableLineStep`/`tablePageStep`, `tableItemBgDraw`, `tableCursorDraw`, `tableGroupHeadsDraw`, `tableFilterBarDraw`),
