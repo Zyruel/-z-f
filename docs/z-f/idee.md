@@ -933,6 +933,35 @@ vero è 32 perché le maschere sono `uint32_t`) e in `dev-zt` Tipo è una colonn
 - **Alzare la costante dentro il 093** (il motore della barra laterale): una sola sessione sul
   motore, ma la colonna Tipo sarebbe arrivata dopo il 093.
 
+### Il grafico del motore e Prestazioni di [z]t: le strade non prese (12/12/2026, prompt 077)
+
+Zyruel ha scelto area con linea, scale fisse per le percentuali e tonde sul massimo per i byte al
+secondo, due serie sovrapposte, tooltip dell'istante, righe leggere, crescita da destra, il
+componente anche nel dettaglio, tutti i grafici insieme (DESIGN comune §7, "Grafico degli ultimi
+secondi"; il prompt 101, "Design deciso"). Le altre strade:
+
+- **Forma:** barre come `detGraph` (nessuna primitiva nuova, ma con 32 processori le barre
+  diventano di 1–2 px); area a gradini, solo `rect` (aspetto più tecnico).
+- **Scala:** tutte sul massimo, come `detGraph` (3% di CPU sembra un picco); le stesse scale dei
+  totali della barra laterale (la rete a 12 KB/s su 1 Gb/s è una linea piatta).
+- **Due serie:** due grafici separati (il doppio del posto); a specchio sopra e sotto lo zero (un
+  colore solo, meno familiare).
+- **Mouse:** niente (il valore attuale e il massimo stanno già sopra); solo il tooltip, senza la
+  linea verticale.
+- **Griglia:** a quadretti con le verticali ogni 10 s, come Windows (più rumore); nessuna riga (non
+  si stima la metà).
+- **Prima di 60 campioni:** zero a sinistra (inventa valori); i campioni che si allargano (la scala
+  del tempo cambia per un minuto).
+- **Dettaglio di [z]t:** tenere le barre (due modi di disegnare un grafico nella stessa app).
+- **La pagina:** un grafico grande scelto dai totali, come Windows (un clic per ogni risorsa); tutti
+  in colonna a tutta larghezza (strisce su un monitor largo).
+- **CPU per processore:** sempre visibile (con 32 processori metà pagina); al posto del totale con
+  un interruttore (non si vedono insieme).
+- **Sotto ogni grafico:** niente (tutto nel tooltip); tutti i valori di Windows (velocità base,
+  socket, cache: letture in più che non si guardano).
+- **Clic su un totale:** Prestazioni dall'alto, senza portare al grafico (i quattro totali farebbero
+  la stessa cosa).
+
 ### Il launcher come [z]l, la prima app della suite (Zyruel, 10/12/2026)
 
 Zyruel, dopo il prompt 057: e se il launcher fosse un programma a parte, [z]l, con un'opzione per

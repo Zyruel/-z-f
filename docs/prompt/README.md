@@ -8,8 +8,7 @@
 | --- | --- | --- | --- |
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
-| [077 · [z]t, Prestazioni: il design del grafico e della parte](077-zt-prestazioni.md) | pronto | — (098 chiuso, commit `db6ebbe` su `dev-zt`) | — |
-| [100 · Motore: il grafico degli ultimi secondi](100-motore-grafico.md) | pronto | 077 | — |
+| [100 · Motore: il grafico degli ultimi secondi](100-motore-grafico.md) | pronto | — (077 chiuso) | — |
 | [101 · [z]t, sesta fase: Prestazioni, i grafici](101-zt-prestazioni-grafici.md) | pronto | 100 | — |
 
 Il prossimo passo si sceglie con Zyruel da `docs/z-f/idee.md` e diventa un prompt qui.
