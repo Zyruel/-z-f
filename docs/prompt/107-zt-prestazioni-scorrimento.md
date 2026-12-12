@@ -1,5 +1,5 @@
 # 107 · [z]t: la barra di scorrimento di Prestazioni
-Stato: pronto · Dopo: 101 · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t` (e `dev-core` se serve il passo 1)
+Stato: in corso · ramo `dev-zt` · Dopo: 101 · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t` (e `dev-core` se serve il passo 1)
 
 ## Obiettivo
 La pagina Prestazioni di [z]t ha la barra di scorrimento delle tabelle: si vede quanto resta sotto,
