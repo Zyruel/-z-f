@@ -79,13 +79,14 @@ CLAUDE.md (Principi, Convenzioni del codice); qui i dettagli che servono a segui
   Perché così: i template per tipo sono una `new`, un `CreateThread` e un `PostMessage`, senza
   chiamate indirette sul thread (una classe base virtuale per i risultati aggiungerebbe un puntatore
   a ognuno e una chiamata a ogni `delete`); la tabella si legge solo alla chiusura di una finestra.
-  Misurato (10/12/2026, build di prova MSVC, insieme a una con `work.h` nei soli primi 18 punti):
-  l'exe cresce di 4 KB;
-  uguali entro il rumore l'avvio a giri alternati (contenuto 53–58 ms, frame 0,10 ms), l'avvio su
-  WinSxS (contenuto 77 ms; lettura 33 ms, chiavi 15, ordinamento 6, per 33 477 voci), la colonna
-  Dimensione di WinSxS (33 475 cartelle in 5,4 s a disco in cache), la prima schermata di miniature
-  in Icone grandi dei 2 963 file di `prove/griglia-prova.py` (111–135 ms) e la memoria dopo 10
-  finestre nuove chiuse a lettura ancora in corso (privata +1 MB, handle fermi).
+  - *Misurato* (10/12/2026, build di prova MSVC, insieme a una con `work.h` nei soli primi 18
+    punti): l'exe cresce di 4 KB;
+  - uguali entro il rumore: l'avvio a giri alternati (contenuto 53–58 ms, frame 0,10 ms), l'avvio su
+    WinSxS (contenuto 77 ms; lettura 33 ms, chiavi 15, ordinamento 6, per 33 477 voci), la colonna
+    Dimensione di WinSxS (33 475 cartelle in 5,4 s a disco in cache);
+  - uguali anche la prima schermata di miniature in Icone grandi dei 2 963 file di
+    `prove/griglia-prova.py` (111–135 ms) e la memoria dopo 10 finestre nuove chiuse a lettura
+    ancora in corso (privata +1 MB, handle fermi).
 - **Attese sul thread UI, le sole eccezioni** (volute e misurate):
   - `dwmFlush` nel passaggio WARP → GPU, una volta;
   - l'attesa della GPU con F12 aperto, per misurarla;
@@ -644,12 +645,11 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   con l'ID `ZF_ICON` in `app\z-f\risorse.h`, incluso sia dal .rc sia da `messaggi.h`), compilata da `rc`
   in `build.bat` e da zig stesso in `build_zig.bat`. Ci sono le misure di ogni DPI comune fino a
   225% (28 e 56 per 175%, 36 e 72 per 225%), tutte in PNG.
-  - la scrive `python strumenti\icona.py z-f` (dal prompt 104 l'icona è "[f]", prima "[z]"; lo script
-    è del motore e disegna anche "[t]" per [z]t), uno script Pillow usato una volta come
-    `strumenti\firma.cpp`, che legge i due colori da `theme.h` (i valori scuri; Pillow sta nel sito
-    utente di Python, quindi si lancia senza `-I`): 16 e 20 px disegnate a pixel, le altre
-    dalla stessa geometria agganciata ai pixel, disegnata a 4× e ridotta con una media esatta (BOX:
-    niente aloni scuri);
+  - la scrive `python strumenti\icona.py z-f` (l'icona è "[f]"; lo script è del motore e disegna
+    anche "[t]" per [z]t), uno script Pillow usato una volta come `strumenti\firma.cpp`, che legge i
+    due colori da `theme.h` (i valori scuri; Pillow sta nel sito utente di Python, quindi si lancia
+    senza `-I`): 16 e 20 px disegnate a pixel, le altre dalla stessa geometria agganciata ai pixel,
+    disegnata a 4× e ridotta con una media esatta (BOX: niente aloni scuri);
   - *Perché tutte le misure:* una che manca Windows la ricava riducendone un'altra, con bordi
     sfumati e un alone scuro (le immagini di `prove\icona-misure.cpp`).
   - *Perché PNG:* le sole misure fino a 64 in BMP a 32 bit pesano 45,7 KB. WindowsCodecs.dll non
@@ -967,7 +967,7 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
       0,09–2,5 µs. Uguali al codice di prima entro il rumore (±7%, come le righe che non
       cambiano). I frame con `--prova-avvio` nelle tre viste, con e senza gruppi per Tipo, 0,05–0,07
       ms.
-  - **`TABLE_COLS` a 24** (da 16, per le colonne di [z]t), misurato insieme con `confronto.sh` (7
+  - **`TABLE_COLS` è 24** (per le colonne di [z]t); misurato insieme a 16 con `confronto.sh` (7
     giri, dicembre 2026) su 100.000 voci: gruppi per Tipo 2,8 → 3,3 ms, ordinare per Tipo 36,8 →
     39,8, valori di Tipo 2,5 → 2,9, PagGiù da cima a fondo in Dettagli con i gruppi per Tipo 1,31 →
     1,53; il resto entro il rumore, la verifica dà le stesse 163 righe. Con `TABLE_COLS` a 16 lo
@@ -1582,10 +1582,11 @@ Ogni riquadro ha i suoi osservatori e le sue miniature, anche se non è quello a
 - **Avvisi:** testo, tipo, scadenza, icona, `noticeKeep` e `noticeGen` sono in `PaneState`, quindi di ogni
   riquadro: un `notice` dentro il `PaneOn` di un riquadro non attivo (cartella sparita, spostata)
   resta suo e si disegna nella sua barra in fondo (DESIGN §7, "Avvisi dei riquadri"). Non sono in
-  `ListPane`, così uno scritto nel `PaneScope` dell'anteprima resta del riquadro. Il timer 1 è uno
-  per finestra: `panesNoticeTimer` toglie gli avvisi scaduti di tutti i riquadri (`PaneState::note`, un `Notice` del motore) e
-  si riarma per il primo che resta; "Estrazione dall'archivio…" finito si toglie in tutti
-  (`onZipJob`), perché si rinnova nel riquadro attivo di quel momento.
+  `ListPane`, così uno scritto nel `PaneScope` dell'anteprima resta del riquadro.
+  - Il timer 1 è uno per finestra: `panesNoticeTimer` toglie gli avvisi scaduti di tutti i riquadri
+    (`PaneState::note`, un `Notice` del motore) e si riarma per il primo che resta; "Estrazione
+    dall'archivio…" finito si toglie in tutti (`onZipJob`), perché si rinnova nel riquadro attivo di
+    quel momento.
 - **Chiusura e device:** `panesFree` (in `winStateFree`, prima del device) libera texture, riga del
   percorso e anteprima dei riquadri non attivi; `panesDeviceChanged` (in `appDeviceChanged`, `main.cpp`, dopo
   `previewUpload`) rifà le loro texture sul device nuovo.
@@ -2627,10 +2628,11 @@ per blocco.
   vivo finché quella chiamata non torna: Windows non può fermare un thread dentro il redirector di
   rete, e la richiesta di annullarla, che fa da sé alla fine del processo, il redirector non la
   onora subito. Non si vede: la finestra sparisce subito e il mutex dell'istanza unica è già
-  chiuso (`WM_DESTROY`). Dopo "Aggiorna" la pulizia della versione di prima aspetta al massimo
-  `UPD_OLD_WAIT` su un thread; se non basta, la copia vecchia si toglie all'avvio dopo. Non c'è
-  rimedio leggero: queste chiamate non hanno una versione asincrona, e un processo a parte per
-  leggerle andrebbe contro la leggerezza.
+  chiuso (`WM_DESTROY`).
+  - Dopo "Aggiorna" la pulizia della versione di prima aspetta al massimo `UPD_OLD_WAIT` su un
+    thread; se non basta, la copia vecchia si toglie all'avvio dopo. Non c'è rimedio leggero: queste
+    chiamate non hanno una versione asincrona, e un processo a parte per leggerle andrebbe contro la
+    leggerezza.
   - *Misurato* (novembre 2026, `prove\uscita-prova.cpp`, che legge le pile dei thread del
     processo finché esce, e segni temporanei nel percorso d'uscita): il nostro codice arriva in
     fondo (`atexit`) in 0,2 s, poi resta solo `sideSlowRun` dentro `volumeRead`, e il processo
@@ -2698,13 +2700,15 @@ per blocco.
     testo di adesso si verifica da capo (`started`), così non serve un contatore di generazione;
   - `runAnalyze` (`expandEnvVars`, poi il programma e i parametri): tra virgolette il primo elemento,
     altrimenti il testo intero e poi sempre più corto a ogni gruppo di spazi (al massimo 16 prove, il
-    primo elemento sempre). Un percorso di rete (`\\server\…`): il testo intero e il taglio al primo spazio
-    "\", niente di più, perché un server spento fa aspettare a ogni prova. Il testo intero che è una
+    primo elemento sempre). Un percorso di rete (`\\server\…`), o testo e cartella aperta su un'unità
+    lenta (`slowPath`, chiesto dal thread UI e passato come `slow`): il testo intero e il taglio al primo
+    spazio, niente di più, perché un server spento fa aspettare a ogni prova. Il testo intero che è una
     cartella è una navigazione: niente riga;
   - ogni prova è `runResolve`: con un percorso il file deve esistere così com'è (niente ".exe"
     indovinato: "C:\x\app" può essere la cartella `app\` che si sta scrivendo); un nome senza percorso né
-    spazi si cerca nella cartella aperta (com'è scritto), poi `SearchPath` con le estensioni di `PATHEXT`,
-    poi App Paths (`HKCU`, `HKLM`, sola lettura);
+    spazi si cerca nella cartella aperta (com'è scritto), poi `SearchPath` con le estensioni di `PATHEXT`
+    nelle sole cartelle del PATH (con il percorso nullo guarderebbe prima la cartella di z-f.exe e
+    quella corrente del processo), poi App Paths (`HKCU`, `HKLM`, sola lettura);
   - la cartella di lavoro è la cartella aperta di quando il testo è cambiato (`gotoRunAsk`); in Questo PC
     e dentro uno zip il lancio usa il profilo dell'utente (`USERPROFILE`), come Esegui, e i nomi senza
     percorso si cercano solo nel PATH;
@@ -2723,7 +2727,7 @@ per blocco.
 - la verifica di un testo come file o comando (`runAnalyze`, sul thread, `prove\vai-a-esegue-prova.cpp`,
   PATH con 50 voci): 12 ms per una parola, 12 ms nel caso peggiore (20 parole e nessun comando,
   16 prove: solo la prima ha il PATH da cercare); il registro segna "vai a: verifica del comando lenta"
-  oltre `LOADING_AFTER`;
+  oltre `LOG_RUN` (150 ms);
 - 0,3 ms a tasto su 20.000 nomi; dal percorso (F4 in System32, 1/12, z-f-dev, 100%): apertura
   0,28 ms con 3.403 candidati, ricerca 0,36 ms a tasto (peggiore 0,37), sottocartelle lette sul
   thread in 45,1 ms (25 cartelle);

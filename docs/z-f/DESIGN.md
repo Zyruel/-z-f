@@ -377,8 +377,7 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     Dettagli o Icone (Ctrl+rotellina col tasto premuto): le linee cambiano asse e il punto di
     partenza non ha più dove stare;
   - durante il rettangolo gli altri ingressi non fanno niente, tranne la rotellina, che scorre la
-    lista, e Ctrl+rotellina, che cambia lo zoom: servono ad allungarlo oltre la parte visibile
-    (eccezione decisa da Zyruel il 10/12);
+    lista, e Ctrl+rotellina, che cambia lo zoom: servono ad allungarlo oltre la parte visibile;
   - se finisce col tasto ancora premuto (Esc, un'altra cartella, il cambio di vista), fino al
     rilascio niente hover e niente tooltip;
   - clic sullo spazio vuoto sotto le righe, senza trascinare: toglie la selezione (il cursore resta).
@@ -1175,7 +1174,7 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     nuova scheda; clic fuori chiude e basta, come i menu; tooltip con il percorso completo.
 - **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[f]", nel DESIGN
   comune (`docs/core/DESIGN.md` §7, "Icona dell'applicazione": disegno, misure, come si rigenera con
-  `python strumenti\icona.py z-f`). Fino al prompt 104 era "[z]".
+  `python strumenti\icona.py z-f`).
 
 ---
 

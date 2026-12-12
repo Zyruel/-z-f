@@ -11,6 +11,18 @@ schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando u
 le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
 `docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
 
+## Correzioni del controllo del rilascio 1.0.0-beta.14 (z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo: build di rilascio e di prova senza avvisi;
+`prove\vai-a-esegue-prova.cpp` con 0 casi sbagliati.
+
+- [ ] Opzioni della build di rilascio (`build\z-f.exe`): in "Avvio e aggiornamenti" non c'è la riga
+  "Icona di [z]f all'avvio di Windows"; in quella di prova c'è.
+- [ ] "Vai a", un file `cmd.bat` (o un exe qualunque rinominato `cmd.exe`) accanto a `z-f-dev.exe` in
+  `build\`: scrivendo `cmd` la riga "Esegui:" dice quello di Windows (`C:\Windows\system32\cmd.exe`).
+- [ ] "Vai a" in Questo PC, `notepad`: il tooltip della riga "Esegui:" ha "Cartella di lavoro" con il
+  profilo dell'utente.
+
 ## L'icona "[f]" di [z]f (prompt 104, z-f-dev, dicembre 2026)
 
 Provato il 12/12 da Claude senza schermo: `build.bat z-f dev` senza avvisi; della finestra di prova

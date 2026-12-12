@@ -303,12 +303,22 @@ struct GoRun {
     HWND hwnd = nullptr;
     bool launch = false;          // il lancio, non la verifica
     std::wstring text, cwd;       // verifica: il testo scritto, la cartella aperta (vuota: nessuna, es. in uno zip)
+    bool slow = false;            // verifica: testo o cartella su un'unità lenta (slowPath: si chiede qui, sul thread UI)
     std::wstring prog, params;    // l'esito della verifica, o ciò che si lancia
     bool found = false;
     DWORD err = 0;                // lancio fallito
     double ms = 0;
 };
 ZF_WORK(WM_APP_GORUN, GoRun)
+
+// La cartella di lavoro del lancio: quella aperta; senza (Questo PC, uno zip) come Esegui il profilo
+// dell'utente, non quella con cui è partito [z]f. "" se non si legge. La dice anche il tooltip
+static std::wstring goRunDir(const std::wstring& cwd) {
+    if (!cwd.empty()) return cwd;
+    wchar_t home[MAX_PATH];
+    DWORD hn = GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
+    return hn && hn < MAX_PATH ? std::wstring(home) : std::wstring();
+}
 
 static void goRunJob(std::unique_ptr<GoRun> r) {
     SetThreadErrorMode(SEM_FAILCRITICALERRORS, nullptr); // niente "inserire un disco"
@@ -319,16 +329,13 @@ static void goRunJob(std::unique_ptr<GoRun> r) {
         sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI; // l'esito lo dice un avviso nostro
         sei.lpFile = r->prog.c_str();
         sei.lpParameters = r->params.empty() ? nullptr : r->params.c_str();
-        // Senza cartella aperta (Questo PC, uno zip) come Esegui: il profilo dell'utente, non quella con cui
-        // è partito [z]f
-        wchar_t home[MAX_PATH];
-        DWORD hn = r->cwd.empty() ? GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH) : 0;
-        sei.lpDirectory = !r->cwd.empty() ? r->cwd.c_str() : hn && hn < MAX_PATH ? home : nullptr;
+        std::wstring dir = goRunDir(r->cwd);
+        sei.lpDirectory = dir.empty() ? nullptr : dir.c_str();
         sei.nShow = SW_SHOWNORMAL;
         if (!ShellExecuteExW(&sei)) { r->err = GetLastError(); if (!r->err) r->err = ERROR_GEN_FAILURE; }
         if (SUCCEEDED(co)) CoUninitialize();
     } else {
-        r->found = runAnalyze(r->text, r->cwd, r->prog, r->params);
+        r->found = runAnalyze(r->text, r->cwd, r->prog, r->params, r->slow);
     }
     r->ms = nowMs() - t0;
     HWND h = r->hwnd;
@@ -343,6 +350,8 @@ static void gotoRunKick() {
     r->hwnd = A.hwnd;
     r->text = X.asked;
     r->cwd = X.askedCwd;
+    const std::wstring& t = X.asked;
+    r->slow = (!r->cwd.empty() && slowPath(r->cwd)) || (t.size() > 2 && t[1] == L':' && slowPath(t));
     if (!workStart<goRunJob>(r)) return;
     X.busy = true;
     X.started = X.asked;
@@ -386,7 +395,7 @@ static void onGotoRun(GoRun* r) {
         return;
     }
     X.busy = false;
-    if (r->ms > ui::LOADING_AFTER) hitchLog("vai a: verifica del comando lenta", r->found ? 1 : 0, r->ms);
+    if (r->ms > ui::LOG_RUN) hitchLog("vai a: verifica del comando lenta", r->found ? 1 : 0, r->ms);
     // Vale solo per il testo e la cartella aperta di quando è stata chiesta: se si è scritto altro, o si è
     // riaperto "Vai a" da un'altra cartella, l'esito si scarta (e il testo di adesso si verifica da capo)
     if (GT.open && r->text == X.asked && r->cwd == X.askedCwd) {
@@ -1060,7 +1069,8 @@ static bool gotoTipBuild(int index) {
         T.title = L"Esegui";
         tipRow(L"Programma", GT.ex.prog);
         if (!GT.ex.params.empty()) tipRow(L"Parametri", GT.ex.params);
-        if (!GT.ex.cwd.empty()) tipRow(L"Cartella di lavoro", GT.ex.cwd);
+        std::wstring dir = goRunDir(GT.ex.cwd); // quella del lancio, anche in Questo PC e negli zip
+        if (!dir.empty()) tipRow(L"Cartella di lavoro", dir);
         tipRow(L"Esegui", shortcutFor(M_OPEN));
         return true;
     }

@@ -86,7 +86,7 @@ Le stesse che elencano le opzioni (Ctrl+,), dove si possono anche cercare.
 | Clic sulla destinazione di un collegamento · clic centrale | Apre il percorso del file (in una nuova scheda) |
 | Ctrl+L · F4 · clic sul percorso vuoto | Apre Vai a col percorso della cartella aperta, da modificare |
 | Ctrl+P · Ctrl+G | Apre Vai a: cartelle recenti, preferiti, sottocartelle |
-| Ctrl+Invio · clic centrale | Apre in una nuova scheda la voce scelta in Vai a (sulla riga "Esegui:" lancia) |
+| Ctrl+Invio · clic centrale | Apre in una nuova scheda la voce scelta in Vai a (sulla riga Esegui: la lancia) |
 | Tab | Entra nella cartella scelta in Vai a e ne mostra le sottocartelle |
 | F5 · tasto Aggiorna della tastiera | Ricarica |
 
