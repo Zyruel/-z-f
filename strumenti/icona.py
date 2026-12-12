@@ -162,8 +162,11 @@ def lettera_rett(lettera, s, t, bx1):
     "t" minuscole con l'asta dello spessore dei tratti, la traversa all'altezza della x e un
     gancio in cima (f) o un piede in fondo (t); centrate fra le parentesi."""
     R = lambda f: round(f * s)
-    # Altezza con l'ascendente, un po' più della "z" di prima: la lettera sta fra le grazie
-    lh = R(0.42)
+    # Altezza con l'ascendente, un po' più della "z" di prima: la lettera sta fra le grazie. La "f" è
+    # più alta e ha la traversa più in basso: con 0,42 e 0,32 il gancio e la traversa distavano
+    # mezzo pixel a 32 px, si fondevano e la lettera sembrava una "T" (Zyruel, 12 dicembre 2026)
+    f = lettera == "f"
+    lh = R(0.46) if f else R(0.42)
     ly0 = (s - lh) // 2
     ly1 = ly0 + lh
     lx0 = bx1 + max(1, R(0.03))   # a destra della grazia sinistra, senza toccarla
@@ -171,8 +174,8 @@ def lettera_rett(lettera, s, t, bx1):
     # Asta un po' a sinistra del centro: la traversa sporge di più a destra, come in una f e in una t
     ax0 = lx0 + R(0.05)
     ax1 = ax0 + t
-    xbar = ly1 - R(0.32)           # cima della traversa: l'altezza della x della "z" di prima
-    if lettera == "f":
+    xbar = ly1 - (R(0.26) if f else R(0.32))   # cima della traversa: l'altezza della x
+    if f:
         return [(ax0, ly0, ax1, ly1),                    # asta
                 (ax0, ly0, lx1, ly0 + t),                # gancio
                 (lx0, xbar, lx1, xbar + t)]              # traversa
