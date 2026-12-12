@@ -3,14 +3,6 @@
 typedef UINT(WINAPI* PFN_GetDpiForWindow)(HWND);
 static PFN_GetDpiForWindow pGetDpiForWindow;
 
-static void enableDpiAwareness() {
-    typedef BOOL(WINAPI * PFN_Ctx)(HANDLE);
-    HMODULE u = GetModuleHandleW(L"user32.dll");
-    PFN_Ctx setCtx = (PFN_Ctx)GetProcAddress(u, "SetProcessDpiAwarenessContext");
-    if (setCtx && setCtx((HANDLE)(LONG_PTR)-4)) return; // PER_MONITOR_AWARE_V2
-    SetProcessDPIAware();
-}
-
 // In caso di crash: codice e indirizzo (relativo al modulo) in z-f-crash.txt accanto all'exe
 static LONG WINAPI crashFilter(EXCEPTION_POINTERS* ep) {
     wchar_t path[MAX_PATH];
@@ -341,19 +333,17 @@ static int winRun(WinStart& s) {
     sideStartFast();
 
     // La finestra compare subito (sfondo del tema); il contenuto arriva quando D3D è pronto.
-    // L'animazione di apertura di Windows copre buona parte dell'attesa del driver.
-    // Compare senza attivarsi e si attiva dopo il primo frame: la prima attivazione di una finestra
-    // costa a Windows 15 ms, a volte fino a 80, per avviare il Text Input Framework del thread
-    // (prove\ime-avvio.cpp), e qui ritarderebbe il contenuto. Ridotta a icona o ingrandita (come
-    // chiede chi avvia [z]f) si mostra come prima.
+    // L'animazione di apertura di Windows copre buona parte dell'attesa del driver. Compare senza
+    // attivarsi e si attiva dopo il primo frame (winShowFirst, core/avvio.cpp)
     int show = s.show;
     if (s.placeState >= 0) // dopo un aggiornamento, un crash, un profilo: com'era, e in primo piano solo quella che lo era
         show = s.placeState == 1 ? (s.placeActive ? SW_SHOWMAXIMIZED : SW_MAXIMIZE) : s.placeState == 2 ? SW_SHOWMINNOACTIVE
              : s.placeActive ? SW_SHOWNORMAL : SW_SHOWNOACTIVATE;
     else if (s.behind) show = SW_SHOWNOACTIVATE; // un posto illeggibile (scritto a mano) non la porta davanti
-    bool activateLater = show == SW_SHOWNORMAL || show == SW_SHOW || show == SW_SHOWDEFAULT;
     HWND fgBefore = GetForegroundWindow();
-    ShowWindow(A.hwnd, activateLater ? SW_SHOWNOACTIVATE : s.placeState >= 0 || s.behind ? show : SW_SHOWDEFAULT);
+    winShowFirst(A.hwnd, show);
+    // Per il registro della prova: loopStep la rimette a false quando attiva la finestra
+    bool activateLater = A.activateLater;
     // Le altre finestre di un profilo, un riavvio o un crash compaiono sotto la precedente, e quella
     // in primo piano resta davanti, anche se una si ingrandisce
     winPutBehind(s.behind, fgBefore);
@@ -387,18 +377,7 @@ static int winRun(WinStart& s) {
     if (A.switched && !G.d->isWarp) A.firstGpuPresent = true;
 
     // Breve attesa delle prime letture, così il primo frame mostra già file e barra laterale
-    {
-        double t0 = nowMs();
-        MSG m;
-        while ((!A.cur || !A.sideFastDone) && nowMs() - t0 < 100) {
-            if (PeekMessageW(&m, nullptr, WM_APP_LISTING, WM_APP_LISTING, PM_REMOVE)) DispatchMessageW(&m);
-            else if (PeekMessageW(&m, nullptr, WM_APP_START, WM_APP_START, PM_REMOVE)) DispatchMessageW(&m);
-            else if (PeekMessageW(&m, nullptr, WM_APP_SIDEBAR, WM_APP_SIDEBAR, PM_REMOVE)) DispatchMessageW(&m);
-            else Sleep(0);
-        }
-    }
-    A.stWait = winAgeMs();
-    A.dirty = true;
+    firstWait([&] { return A.cur && A.sideFastDone; }, { WM_APP_LISTING, WM_APP_START, WM_APP_SIDEBAR });
 
     double probeIconsFrom = 0;          // --prova-avvio: si aspettano le prime icone da qui
     // --prova-avvio, dopo le icone: frame disegnati di seguito sulla stessa schermata, per il tempo
@@ -413,12 +392,7 @@ static int winRun(WinStart& s) {
         bool drew = false;
         if (!loopStep(&drew)) break;
         if (drew && probeFramesFrom > 0 && (A.switched || g_gpuPref == GPU_WARP)) probeFrames.push_back(A.frameMs);
-        if (!A.sideStarted && A.firstFrameDone) { // dopo il primo frame: nomi delle unità, spazio libero
-            if (activateLater) { // primo piano, se Windows lo permette ancora (nessun clic altrove nel frattempo)
-                double ta = nowMs();
-                SetForegroundWindow(A.hwnd);
-                A.stActivate = nowMs() - ta;
-            }
+        if (!A.sideStarted && A.firstFrameDone) { // dopo il primo frame (loopStep l'ha già attivata): nomi delle unità, spazio libero
             if (s.probe) { // --prova-avvio: i tempi nel registro, poi si chiude
                 hitchLog("prova avvio: contenuto", activateLater, A.startupMs);
                 hitchLog("prova avvio: primo fuoco", GetForegroundWindow() == A.hwnd, A.stActivate);
@@ -459,9 +433,8 @@ static int winRun(WinStart& s) {
             // farebbe girare il ciclo a vuoto (provato: 4,3 s di CPU in 6 s): si chiude subito
             if (n >= kProbeFrames || nowMs() - probeFramesFrom >= ui::PROBE_FRAME_WAIT || IsIconic(A.hwnd)) {
                 if (n) { // mediana e 90%; il codice è il numero di frame
-                    std::sort(probeFrames.begin(), probeFrames.end());
-                    hitchLog("prova avvio: frame", (unsigned)n, probeFrames[n / 2]);
-                    hitchLog("prova avvio: frame 90%", (unsigned)n, probeFrames[n * 9 / 10]);
+                    hitchLog("prova avvio: frame", (unsigned)n, probeQuantile(probeFrames, 50));
+                    hitchLog("prova avvio: frame 90%", (unsigned)n, probeQuantile(probeFrames, 90));
                 }
                 probeFramesFrom = 0;
                 PostMessageW(A.hwnd, WM_CLOSE, 0, 0);
@@ -570,11 +543,6 @@ static void appDeviceChanged(Gfx&, bool) {
     thumbsDeviceChanged();
 }
 
-static DWORD WINAPI d3dPreload(void*) {
-    LoadLibraryExW(L"d3d11.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
-    return 0;
-}
-
 #ifndef ZF_NO_MAIN // prove\tabella-misura.cpp compila [z]f intero, con il suo main
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     SetUnhandledExceptionFilter(crashFilter);
@@ -639,12 +607,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     }
     Forward fwd = newWindow ? FWD_NONE : forwardToRunning(s.start, s.select);
     if (fwd == FWD_DONE) return 0;
-    // d3d11.dll è a caricamento ritardato (build.bat) perché il processo dell'icona, e uno che consegna
-    // la cartella e esce, non la carichino. Chi apre una finestra la carica qui, su un thread, in parallelo
-    // come faceva Windows con le importazioni normali (alla prima chiamata finirebbe sul thread della
-    // GPU, in concorrenza con i driver)
-    HANDLE d3dTh = CreateThread(nullptr, 0, d3dPreload, nullptr, 0, nullptr);
-    if (d3dTh) CloseHandle(d3dTh);
+    // d3d11.dll a caricamento ritardato: qui, che si apre una finestra (il processo dell'icona e quello
+    // che consegna la cartella sono già usciti)
+    d3dPreloadStart();
     if (fwd == FWD_NEW) newWindow = true; // risposta 2 di una versione di prima: un processo a sé
     // La prima finestra del processo principale è la principale (schede.txt, aggiornamenti). Il
     // processo principale che si riapre dopo un aggiornamento (--principale) tiene anche il mutex,
@@ -671,17 +636,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // "Come Windows" (predefinito): un tema scelto a mano arriva con impostazioni.txt (onSideLoaded),
     // prima del primo frame di D3D
     themeStart();
-    WNDCLASSEXW wc = {};
-    wc.cbSize = sizeof(wc);
-    wc.style = CS_DBLCLKS;
-    wc.lpfnWndProc = uiWindowProc; // i messaggi comuni del motore, poi appWndProc (input.cpp)
-    wc.hInstance = inst;
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION); // la nostra arriva dopo il primo frame (winIconSet)
-    wc.hbrBackground = themeBrush(); // finché D3D non è pronto
-    wc.lpszClassName = ZF_ID;
-    RegisterClassExW(&wc);
-    viewRegister(inst, wc.hbrBackground); // la finestra figlia della swapchain (core/hybrid.cpp)
+    winClassRegister(inst); // con la finestra figlia della swapchain (core/hybrid.cpp)
     launcherRegister(inst);
     g_inst = inst;
 
@@ -692,10 +647,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     winsInit();
     g_winsGone = CreateEventW(nullptr, TRUE, FALSE, nullptr);
 
-    STARTUPINFOW si = {};
-    si.cb = sizeof(si);
-    GetStartupInfoW(&si);
-    if (si.dwFlags & STARTF_USESHOWWINDOW) s.show = si.wShowWindow;
+    s.show = startShow();
 
     winCount();
     int ret = winRun(s);

@@ -486,12 +486,12 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     dissolvenza e la manina, come il cestino dei preferiti):
     - **salva** (`IC_SAVE`) aggiorna il profilo con le finestre di adesso ("Profilo Lavoro
       aggiornato"), che mostrano tutte il suo nome;
-    - **elimina** (`IC_DELETE`), con la conferma sul posto del cestino dei preferiti: il primo clic
-      lo fa `C_ERR` con "Elimina?" al posto di salva, il secondo elimina ("Profilo Lavoro
-      eliminato"); un doppio clic conta come un clic; uscendo dalla voce, con un tasto o con Esc la
-      conferma si annulla. Da tastiera Canc due volte (due pressioni: Canc tenuto premuto non
-      conferma); Invio e Spazio con la conferma attiva la tolgono e basta, perché aprirebbero il
-      profilo a chi voleva confermare;
+    - **elimina** (`IC_DELETE`), con la conferma sul posto del motore (DESIGN comune §7, "Conferma
+      sul posto", con le sue regole per annullarla): il primo clic lo fa `C_ERR` con "Elimina?" al
+      posto di salva, il secondo, sul glifo o sulla domanda, elimina ("Profilo Lavoro eliminato").
+      Da tastiera Canc due volte (due pressioni: Canc tenuto premuto non conferma); Invio e Spazio
+      con la conferma attiva la tolgono e basta, perché aprirebbero il profilo a chi voleva
+      confermare;
   - **"Crea profilo…"** diventa nella tendina stessa una casella di testo ("Nome del profilo"):
     Invio salva ("Profilo Lavoro salvato"; un nome che c'è già, anche con altre maiuscole, aggiorna
     quel profilo), Esc torna alla voce e il menu resta, ↑ ↓ tornano alle voci;
@@ -834,7 +834,9 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     sono tutte al minimo, e sotto `PREVIEW_MIN` sparisce, ma resta aperto e torna quando c'è
     spazio. Aprendolo senza spazio: avviso. Se il pannello cedesse per primo, ogni colonna
     stretta col mouse lo allargherebbe, e allargare una colonna sarebbe impossibile.
-- **Barra laterale:**
+- **Barra laterale:** superficie, larghezza e bordo, nascosta, titolo di sezione, voce (fondo,
+  pillola, spazio libero, barra d'uso) e scorrimento sono del motore, con le regole del DESIGN
+  comune §7, "Barra laterale"; qui il contenuto di [z]f e ciò che è solo suo:
   - la sezione "Preferiti" ha il titolo in `C_DIM` (`C_TEXT` sotto il mouse) e una freccia ˅/› a destra; clic sul titolo: la sezione si chiude o si apre (ricordato);
     le voci stanno sotto il titolo rientrate di `SIDE_INDENT`, come le unità sotto Questo PC (lo
     sfondo di hover e selezione resta largo quanto la barra);
@@ -846,9 +848,11 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
       (`C_DIM`, `C_TEXT` sopra di esso con il fondo `C_HOVER_STRONG` e il cursore a manina, in
       dissolvenza con l'hover; il fondo ha la sua, anche passando dalla voce al cestino; lo stesso
       il fondo del glifo "unità scollegata" sotto il mouse);
-    - **conferma sul posto, niente dialoghi**: il primo clic lo fa diventare `C_ERR` con "Togli?"
-      accanto; il secondo toglie la voce (avviso "Tolta dai preferiti"); uscendo dalla voce o con
-      Esc la conferma si annulla;
+    - **conferma sul posto, niente dialoghi** (quella del motore, DESIGN comune §7, con le sue regole
+      per annullarla): il primo clic lo fa diventare `C_ERR` con "Togli?" accanto; il secondo, sul
+      cestino o su "Togli?" (manina e tooltip anche lì), toglie la voce (avviso "Tolta dai
+      preferiti"). Canc con "Togli?" acceso toglie solo la domanda: non arriva alla lista, dove
+      manderebbe nel Cestino i file selezionati;
   - voci con icona e nome; le unità hanno lo spazio libero a destra in `C_DIM` e la barra d'uso
     sotto; un nome che non ci sta perde le lettere prima di " (C:)" (sezione 4);
   - **file tra i preferiti**: "Aggiungi ai preferiti" anche nel menu di un file della lista (non
@@ -1169,22 +1173,9 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     le sottocartelle, Esc prima svuota il testo e poi chiude;
   - mouse: la voce sotto il mouse diventa attiva; clic apre, clic centrale o Ctrl+clic in una
     nuova scheda; clic fuori chiude e basta, come i menu; tooltip con il percorso completo.
-- **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[z]" in `C_ACCENT` su un
-  quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e due i
-  temi; `strumenti\icona.py` li legge da `theme.h`). Forma geometrica, senza font:
-  parentesi quadre con asta e grazie dello stesso spessore, "z" minuscola centrata fra le due.
-  - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
-    28/56, 200% 32/64, 225% 36/72), più 256, tutte in PNG: una misura che manca Windows la
-    ricaverebbe riducendone un'altra, con i bordi sfumati;
-  - 16 e 20 hanno un disegno a pixel fatto a mano, tratti di 2 px tranne le grazie delle
-    parentesi, di 1 px: ridotto da quello
-    grande, "[z]" diventerebbe una macchia. Dalla 24 in su la stessa geometria con i bordi agganciati ai
-    pixel, angolo `0,22 ×` la misura; dalla 32 un margine trasparente di 1/32 della misura;
-  - la finestra la prende alla misura del suo schermo (`winIconSet`, `core/chrome.cpp`), dopo il
-    primo frame e a ogni cambio di DPI;
-  - si rigenera con `python strumenti\icona.py` (serve Pillow; `--anteprima <cartella>` scrive
-    le misure ingrandite in un PNG). I due colori lo script li legge da `theme.h`: se cambiano
-    lì, basta rigenerarla.
+- **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[f]", nel DESIGN
+  comune (`docs/core/DESIGN.md` §7, "Icona dell'applicazione": disegno, misure, come si rigenera con
+  `python strumenti\icona.py z-f`). Fino al prompt 104 era "[z]".
 
 ---
 
@@ -1215,7 +1206,7 @@ Mouse e tastiera di base e i tooltip in `docs/core/DESIGN.md` §8; qui i gesti e
 | clic sul pulsante dei profili (dopo ⚙) | la tendina dei profili: apri, salva, elimina, "Crea profilo…" |
 | trascina una scheda | la riordina, la porta nella fila di un altro riquadro, su una guida di lato divide un riquadro da quel lato (su "sposta qui" la porta in quel riquadro), fuori dalla finestra la apre in una finestra nuova; Esc annulla |
 | trascina un preferito | lo sposta tra gli altri preferiti (solo l'ordine); Esc annulla |
-| cestino a destra di un preferito | primo clic: "Togli?"; secondo clic: lo toglie dai preferiti |
+| cestino a destra di un preferito | primo clic: "Togli?"; secondo clic, sul cestino o su "Togli?": lo toglie dai preferiti |
 | trascina col tasto destro | al rilascio, un menu chiede cosa fare |
 | Ctrl+rotellina | zoom della lista: Dettagli, Elenco, Icone da 20 a 100% (solo la lista; il testo con Ctrl +/−); sopra l'anteprima di una cartella, la vista dell'anteprima |
 | rotellina orizzontale, Maiusc+rotellina | sopra una tabella del Markdown letto più larga del pannello, la fa scorrere di lato (Maiusc+rotellina in giù: verso destra); altrove la rotellina orizzontale non fa niente e Maiusc+rotellina è la rotellina |
@@ -1224,8 +1215,8 @@ Mouse e tastiera di base e i tooltip in `docs/core/DESIGN.md` §8; qui i gesti e
 ### Tastiera
 - **Eccezione alla scorciatoia per ogni comando:** il menu del filtro di una colonna si apre solo col mouse (l'imbuto
   nell'intestazione); da tastiera Esc toglie i filtri.
-- **Esc toglie un livello alla volta:** scheda (anche solo premuta), rettangolo, colonna, bordo o
-  preferito trascinato (si torna a prima), conferma del cestino → menu →
+- **Esc toglie un livello alla volta:** scheda (anche solo premuta), rettangolo, colonna, bordo,
+  preferito o cursore della barra di scorrimento trascinato (si torna a prima), conferma sul posto (cestino o profilo) → menu →
   modifica in corso → filtro per nome → filtri delle colonne → selezione → (nell'anteprima) la
   tastiera torna alla lista. Nel testo dell'anteprima: selezione del testo → la tastiera torna
   alla lista. Nei pannelli

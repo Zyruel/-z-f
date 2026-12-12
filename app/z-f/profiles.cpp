@@ -597,7 +597,7 @@ static void profileDelete(int i) {
 // posizione e vista passano poi da previewToggle, previewPlace e previewZoom, che sanno cosa
 // liberare e cosa ridisporre (e salvano)
 static void profilePreview(const std::vector<std::wstring>& prev) {
-    bool open = A.prevOpen, bottom = A.prevBottom, side = A.sideVisible;
+    bool open = A.prevOpen, bottom = A.prevBottom, side = A.sidebar.visible;
     int zoom = A.prevZoom;
     settingsApply(prev);
     bool wantOpen = A.prevOpen, wantBottom = A.prevBottom;
@@ -605,10 +605,13 @@ static void profilePreview(const std::vector<std::wstring>& prev) {
     A.prevOpen = open;
     A.prevBottom = bottom;
     A.prevZoom = zoom;
-    if (A.sideVisible != side) { // la lista si sposta: niente hover vecchio
-        A.sideHover = -1;
+    if (A.sidebar.visible != side) { // la lista si sposta: niente hover vecchio
+        // Come ▯ (sidebarToggle): sidebarShow toglie l'hover della barra con la sua dissolvenza e salva
+        bool wantSide = A.sidebar.visible;
+        A.sidebar.visible = side;
+        sidebarShow(wantSide);
         A.hover = -1;
-        if (A.sideVisible && !g_inPane && !g_paneOther) panesFit(); // una finestra stretta si allarga, come in sidebarToggle
+        if (A.sidebar.visible && !g_inPane && !g_paneOther) panesFit(); // una finestra stretta si allarga, come in sidebarToggle
     }
     if (wantZoom != zoom) previewZoom(wantZoom);
     if (wantBottom != bottom) previewPlace(wantBottom);
@@ -675,20 +678,21 @@ static void profileOpen(int i) {
 // --- tendina dei profili (barra del titolo) ----------------------------------------------------
 // Un menu (MENU_PROFILE): i profili, con la spunta su quello in uso, e in fondo "Crea profilo…".
 // Sulla voce attiva, al posto della scorciatoia, due glifi: salva (il profilo prende le finestre di
-// adesso) ed elimina, con la conferma sul posto del cestino dei preferiti ("Elimina?"
-// in C_ERR, poi il secondo clic). "Crea profilo…" diventa una casella per il nome nella tendina
+// adesso) ed elimina, con la conferma sul posto del motore, come il cestino dei preferiti ("Elimina?"
+// in C_ERR, poi il secondo clic; confirm*, CONFIRM_PROFILE). "Crea profilo…" diventa una casella per il nome nella tendina
 // stessa: Invio salva, Esc torna alla voce. Niente finestre di dialogo (principio 6).
 enum { PG_NONE, PG_SAVE, PG_DEL };
-// Il tasto premuto è una ripetizione automatica (WM_KEYDOWN, bit 30 di lParam; lo scrive input.cpp):
-// Canc tenuto premuto non deve confermare l'eliminazione, né poi andare alla lista come "Sposta nel Cestino"
+// L'ultimo tasto premuto è una ripetizione automatica (bit 30 di lParam di WM_KEYDOWN e WM_SYSKEYDOWN;
+// lo scrive input.cpp): un tasto tenuto premuto non conta per la conferma sul posto (confirmKey in
+// onKey e qui), e Canc tenuto non deve confermare l'eliminazione, né poi andare alla lista come
+// "Sposta nel Cestino"
 static thread_local bool g_keyRepeat = false;
-// Canc premuto nella tendina e non ancora rilasciato: le sue ripetizioni, anche a tendina chiusa
-// dopo la conferma, non vanno alla lista (input.cpp, WM_KEYDOWN)
-static thread_local bool g_profDelHeld = false;
+// Canc premuto nella tendina, o con "Togli?" acceso (onKey), e non ancora rilasciato: le sue
+// ripetizioni, anche a tendina chiusa o a domanda tolta, non vanno alla lista (input.cpp, WM_KEYDOWN)
+static thread_local bool g_delHeld = false;
 struct ProfileMenu {
     int glyph = PG_NONE; // glifo sotto il mouse, sulla voce attiva
     HoverFade glyphFade; // il suo fondo in dissolvenza (DESIGN §5): voce i, glifo g → i * 4 + g
-    int armed = -1;      // voce con l'eliminazione da confermare
     bool naming = false; // "Crea profilo…" è la casella del nome
     TextField field;
 };
@@ -696,6 +700,23 @@ static thread_local ProfileMenu* t_pm = nullptr; // della finestra (base.h, ZF_W
 #define PM ZF_WIN(t_pm, "PM")
 
 static bool profNaming() { return A.menu.open && A.menu.kind == MENU_PROFILE && PM.naming; }
+
+// La voce con l'eliminazione da confermare (la conferma del motore), o -1
+static int profArmed() {
+    int i = UI.confirm.id - CONFIRM_PROFILE;
+    return i >= 0 && i < (int)PF.v.size() ? i : -1;
+}
+
+// L'id della conferma della voce i della tendina, o -1 se non è un profilo ("Crea profilo…", fuori)
+static int profConfirmId(int i) {
+    return i >= 0 && i < (int)PF.v.size() && i < (int)A.menu.items.size() && A.menu.items[i].id == M_PROFILE ? CONFIRM_PROFILE + i : -1;
+}
+
+// La conferma di un profilo vive nella tendina: chiusa la tendina da fuori (un clic altrove, la
+// finestra che perde il fuoco) si toglie, prima che il tasto dopo la trovi accesa (onKey)
+static void profConfirmDrop() {
+    if (UI.confirm.id >= CONFIRM_PROFILE && !(A.menu.open && A.menu.kind == MENU_PROFILE)) confirmCancel();
+}
 
 // Glifi di una voce: elimina in fondo a destra, salva prima; quadrati alti una riga
 static void profGlyphs(float& saveX, float& delX, float& gw) {
@@ -734,6 +755,7 @@ static void profMenuBuild(double t0, bool fromKeyboard) {
 static void profMenuOpen(bool fromKeyboard) {
     double t0 = nowMs();
     PM = ProfileMenu();
+    profConfirmDrop(); // una conferma rimasta da una tendina chiusa da fuori, senza un tasto dopo
     profilesRefresh(); // se un'altra finestra li ha cambiati, la tendina si rifà all'arrivo
     profMenuBuild(t0, fromKeyboard);
 }
@@ -747,7 +769,7 @@ static void profMenuRebuild() {
     bool onNew = m.hot >= 0 && m.hot < (int)m.items.size() && m.items[m.hot].id == M_PROFILE_NEW;
     int hot = m.hot, first = m.first;
     bool pressed = m.pressed; // un clic già premuto vale al rilascio
-    PM.armed = -1;
+    if (UI.confirm.id >= CONFIRM_PROFILE) confirmCancel(); // le voci cambiano: l'indice armato non è più quello
     PM.glyph = PG_NONE;
     PM.glyphFade = HoverFade(); // le voci cambiano posto: il fondo di un glifo non resta su un'altra
     profMenuBuild(nowMs(), false); // menuPlace rimette in cima un menu che scorre
@@ -767,11 +789,13 @@ static void profMenuMove(int x, int y) {
         float saveX, delX, gw;
         profGlyphs(saveX, delX, gw);
         // Con la conferma, "Elimina?" sta al posto di salva e si clicca come il cestino
-        float delL = PM.armed == h ? delX - px(ui::GAP_XS) - (float)textWidth(kProfArmed, (int)wcslen(kProfArmed)) : delX;
+        // (anche lo spazio tra la domanda e il glifo)
+        bool armed = profArmed() == h;
+        float delL = armed ? delX - px(ui::GAP_XS) - (float)textWidth(kProfArmed, (int)wcslen(kProfArmed)) : delX;
         if (x >= delL && x < delX + gw) g = PG_DEL;
-        else if (PM.armed != h && x >= saveX && x < saveX + gw) g = PG_SAVE;
+        else if (!armed && x >= saveX && x < saveX + gw) g = PG_SAVE;
     }
-    if (h != PM.armed && PM.armed >= 0) { PM.armed = -1; A.dirty = true; } // uscendo dalla voce la conferma si annulla
+    confirmHover(profConfirmId(h)); // uscendo dalla voce la conferma si annulla
     if (h != m.hot || g != PM.glyph) { m.hot = h; PM.glyph = g; A.dirty = true; }
 }
 
@@ -793,14 +817,15 @@ static void profMenuExec(int i) {
     PM.naming = false;
     if (id != M_PROFILE || i >= (int)PF.v.size()) return;
     int g = g_menuByKey ? PG_NONE : PM.glyph;
-    if (g == PG_DEL) {
-        // Un clic nuovo, anche in fretta ma fuori dal rettangolo del doppio clic (WM_LBUTTONDOWN),
-        // conferma: il secondo clic di un doppio clic si è già fermato sopra
-        if (PM.armed != i) { PM.armed = i; A.dirty = true; return; }
+    // Un clic nuovo, anche in fretta ma fuori dal rettangolo del doppio clic (WM_LBUTTONDOWN),
+    // conferma: il secondo clic di un doppio clic si è già fermato sopra. Il clic della tendina vale
+    // al rilascio: confirmPress qui, non alla pressione
+    if (confirmPress(profConfirmId(i), g == PG_DEL, false)) {
         menuClose();
         profileDelete(i);
         return;
     }
+    if (g == PG_DEL) { confirmSet(profConfirmId(i)); return; }
     std::wstring name = PF.v[i].name;
     menuClose();
     if (g == PG_SAVE) profileSave(name);
@@ -826,21 +851,22 @@ static bool profMenuKey(WPARAM vk) {
         return true; // anche i tasti che la casella non usa: non chiudono il menu mentre si scrive
     }
     PM.glyph = PG_NONE; // da tastiera Invio apre, non salva né elimina
+    // Canc è il tasto che chiede e conferma: lo guarda [z]f, prima di confirmKey
     if (vk == VK_DELETE && g_keyRepeat) return true; // la conferma vuole una pressione nuova
-    if (vk == VK_DELETE) g_profDelHeld = true;
-    if (vk == VK_DELETE && m.hot >= 0 && m.hot < (int)PF.v.size() && m.items[m.hot].id == M_PROFILE) {
-        if (PM.armed != m.hot) { PM.armed = m.hot; A.dirty = true; return true; }
+    if (vk == VK_DELETE) g_delHeld = true;
+    if (int id = profConfirmId(m.hot); vk == VK_DELETE && id >= 0) {
+        if (!confirmIs(id)) { confirmSet(id); return true; }
         int i = m.hot;
+        confirmCancel();
         menuClose();
         profileDelete(i);
         return true;
     }
-    if (PM.armed >= 0) { // ogni altro tasto toglie la conferma. Esc, Invio e Spazio solo quella: Esc
-        PM.armed = -1;   // toglie un livello alla volta, e Invio aprirebbe il profilo, cioè sostituirebbe
-        A.dirty = true;  // le schede, a chi voleva confermare (scelta di Zyruel: si elimina con Canc)
-        if (vk == VK_ESCAPE || vk == VK_RETURN || vk == VK_SPACE) return true;
-    }
-    return false;
+    // Invio e Spazio con la conferma accesa la tolgono e basta: aprirebbero il profilo, cioè
+    // sostituirebbero le schede, a chi voleva confermare (scelta di Zyruel: si elimina con Canc)
+    if ((vk == VK_RETURN || vk == VK_SPACE) && confirmCancel()) return true;
+    // Esc l'ha già tolta onKey (un livello alla volta); ogni altro tasto la toglie e prosegue
+    return confirmKey((UINT)vk, g_keyRepeat ? 1 << 30 : 0);
 }
 
 static void profMenuChar(wchar_t c) {
@@ -874,15 +900,9 @@ static float profMenuItem(int i, float y, float k, float textEnd) {
         if (ga > 0) drawChromeBg(gx, y, gw, m.ih, C_HOVER_STRONG, k * ga);
         drawUiIcon(gx, y, gw, m.ih, cp, fadeA(col, k));
     };
-    bool armed = PM.armed == i;
+    bool armed = profArmed() == i;
     glyph(delX, IC_DELETE, PG_DEL, armed ? C_ERR : PM.glyph == PG_DEL ? C_TEXT : C_DIM_SEL);
-    float left = saveX;
-    if (armed) {
-        int n = (int)wcslen(kProfArmed);
-        left = delX - px(ui::GAP_XS) - (float)textWidth(kProfArmed, n);
-        drawText(left, y + floorf((m.ih - F.lineH) * 0.5f), kProfArmed, n, fadeA(C_ERR, k));
-    } else {
-        glyph(saveX, IC_SAVE, PG_SAVE, PM.glyph == PG_SAVE ? C_TEXT : C_DIM_SEL);
-    }
-    return std::min(textEnd, left - px(ui::GAP_M));
+    if (armed) return std::min(textEnd, confirmDraw(delX - px(ui::GAP_XS), y + floorf((m.ih - F.lineH) * 0.5f), kProfArmed, k));
+    glyph(saveX, IC_SAVE, PG_SAVE, PM.glyph == PG_SAVE ? C_TEXT : C_DIM_SEL);
+    return std::min(textEnd, saveX - px(ui::GAP_M));
 }

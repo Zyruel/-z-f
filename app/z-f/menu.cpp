@@ -90,8 +90,10 @@ static void menuOpenSide(float cx, float cy, int i) {
     }
     menuPlace(cx, cy, false, t0);
 }
-// Clic sul glifo di una voce non raggiungibile (sideOffAt): ricollegarla o toglierla, sotto il glifo
-static void menuOpenSideOff(int i) {
+// Clic sul glifo di una voce non raggiungibile (sideOffAt): ricollegarla o toglierla, sotto il glifo.
+// gx: dove stava il glifo al clic (sideGlyphX): in un preferito armato il clic annulla la conferma, e
+// il glifo torna a destra, al posto di "Togli?"; il menu si apre sotto il glifo che si è cliccato
+static void menuOpenSideOff(int i, float gx) {
     double t0 = nowMs();
     const SideItem* it = sideItem(i);
     if (!it) return;
@@ -105,10 +107,10 @@ static void menuOpenSideOff(int i) {
     SideRemove r = sideRemove(*it);
     if (r.label) { menuSep(); menuAdd(r.label, r.id, r.on); }
     float rowY = sideItemY(i);
-    menuPlace(sideGlyphX(i), rowY + A.sideItemH, false, t0);
+    menuPlace(gx, rowY + A.sidebar.itemH, false, t0);
     // Sotto non ci sta: sopra la riga, non sopra il glifo. Il secondo clic di un doppio clic cadrebbe
     // nel menu e al rilascio eseguirebbe la voce lì sotto ("Disconnetti", che Ctrl+Z non annulla)
-    if (m.y < rowY + A.sideItemH) m.y = std::max(px(ui::GAP_XS), floorf(rowY - m.h));
+    if (m.y < rowY + A.sidebar.itemH) m.y = std::max(px(ui::GAP_XS), floorf(rowY - m.h));
 }
 
 static void menuOpenTab(float cx, float cy, int i) {

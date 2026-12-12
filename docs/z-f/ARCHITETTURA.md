@@ -194,21 +194,22 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
 | `core/app-richiami.h` | i richiami: ciò che il motore chiede all'app, dichiarato qui e definito da [z]f (`appMenuExec`, `appItemIcon`, `appTipBuild`, `appSettingsText`, `appShortcuts`, `appRowShowEnd`, `notice`…), ognuno con chi lo chiama |
 | `core/icons.cpp` | icone della shell su un thread dedicato (`iconForKey`, `iconReal`, `iconExt`), atlante BGRA, `drawIcon`, la misura alla scala della finestra (`iconSetScaled`), l'icona grande per l'intestazione di un pannello (`iconBigForKey`, `drawIconBig`: cache e fascia in cima all'atlante a parte, dall'elenco extra large della shell); da dove prende l'icona una voce lo dice l'app (`icons.cpp` di [z]f) |
 | `core/shortcuts.cpp` | le scorciatoie: tasti (`ShortcutKey`, `K`), gruppi (`ShortcutGroup`), nome del tasto (`keyName`), il comando di un tasto (`shortcutCmd`), la scorciatoia di una voce di menu (`shortcutFor`, `shortcutsOf`); la tabella la dà l'app con `appShortcuts` |
-| `core/draw.cpp` | il disegno comune: pannelli sovrapposti (`panelEnter`, `drawPanel`), voci e barre di scorrimento degli elenchi (`drawPanelItem`, `drawPanelScroll`/`H`, `panelThumb`), `drawSpinner`, `drawTextRight`, la conferma sul posto (`confirmSet`, `confirmCancel`, `confirmHover`, `confirmKey`, `confirmPress`, `confirmDraw`, `confirmAt`: stato in `UI.confirm`, regole in `docs/core/DESIGN.md` §7), `drawCursorLabel`, `drawMarqueeRect`, barre in fondo (`drawBarBand`, `drawBarView`/`barViewW`, `drawBarCount`), `withThousands`, il rettangolo `Box` |
+| `core/draw.cpp` | il disegno comune: pannelli sovrapposti (`panelEnter`, `drawPanel`), voci e barre di scorrimento degli elenchi (`drawPanelItem`, `drawPanelScroll`/`H`, `panelThumb`), `drawSpinner`, `drawSwitch` (l'interruttore, con uno `anim` per interruttore dell'app: sotto zero niente animazione alla comparsa; in [z]f nelle opzioni), `drawTextRight`, la conferma sul posto (`confirmSet`, `confirmCancel`, `confirmHover`, `confirmKey`, `confirmPress`, `confirmDraw`, `confirmAt`: stato in `UI.confirm`, regole in `docs/core/DESIGN.md` §7), `drawCursorLabel`, `drawMarqueeRect`, barre in fondo (`drawBarBand`, `drawBarView`/`barViewW`, `drawBarCount`), `withThousands`, il rettangolo `Box` |
 | `core/menu.cpp` | il menu: misura e posto (`menuPlace`), voci (`menuAdd`, `menuSep`), scorrimento, mouse (`menuHit`), tastiera (`menuKey`), disegno (`drawMenu`); la scelta va a `appMenuExec` |
 | `core/table-cols.cpp` | la tabella, le colonne: definizioni (`TableColDef`, `TableCols`), disposizione di una lista (`TableLayout`: `tableColsPlace`, inizio e fine del testo, bordi, colonna sotto un punto), quelle della finestra (`TableWin`: larghezze scelte, colonne mostrate, bordo sotto il mouse e trascinato, imbuto); le larghezze (`tableColSetWidth`, `tableEdgeSet`, il trascinamento `tableDragStart`/`Move`/`End` e l'adattamento `tableColFit`, template); l'intestazione (`tableHeadDraw`, l'imbuto: `tableGlyphBox`, `tableGlyphAt`, `tableFilterHeadAt`); i menu delle colonne, dei gruppi e del filtro (`tableMenuCols`, `tableMenuGroups`, `tableMenuFilter`, `tableMenuFilterToggle`). Dopo `core/menu.cpp` |
-| `core/table-rows.cpp` | la tabella, le righe: la geometria a linee di una lista (`TableLines`: misure delle celle, voci per linea, `across` per le linee che sono colonne, hover, cursore che scivola) e il campo del filtro (`TableFilterBar`), ereditate da `ListPane`; la selezione (`tableSel*`, `tableSelEach`), i gruppi nella geometria (`tableGroupsPlace`, `tableGroupOf`, `tableItemAlong`, `tableItemsInSpan`, `tableGroupHeadAt`), scorrimento e cursore (`tableClampScroll`, `tableScrollToItem`, `tableCursorInView`, `tableEnsureVisible`, con il richiamo `appRowShowEnd`), la tastiera per linee (`tableLineStep`, `tablePageStep`), il disegno (`tableItemBgDraw`, `tableCursorDraw`, `tableGroupHeadsDraw`, `tableFilterBarDraw`). Dopo `core/table-cols.cpp` |
-| `core/sidebar.cpp` | la barra laterale: stato in `UI.sidebar`, larghezza e bordo (per il gesto dei bordi della tabella), scorrimento, superficie, titolo di sezione, voce con testo a destra e barra d'uso, nota (`sidebar*`); il contenuto e l'hit test sono dell'app ("Barra laterale"). Dopo `core/table-rows.cpp`; [z]f non lo include ancora |
+| `core/table-rows.cpp` | la tabella, le righe: la geometria a linee di una lista (`TableLines`: misure delle celle, voci per linea, `across` per le linee che sono colonne, hover, cursore che scivola) e il campo del filtro (`TableFilterBar`), ereditate da `ListPane`; la selezione (`tableSel*`, `tableSelEach`), i gruppi nella geometria (`tableGroupsPlace`, `tableGroupOf`, `tableItemAlong`, `tableItemsInSpan`, `tableGroupHeadAt`), scorrimento e cursore (`tableClampScroll`, `tableScrollToItem`, `tableCursorInView`, `tableEnsureVisible`, con il richiamo `appRowShowEnd`), la tastiera per linee (`tableLineStep`, `tablePageStep`), il disegno (`tableItemBgDraw`, `tableCursorDraw`, `tableGroupHeadsDraw`, `tableFilterBarDraw`, con `tableFilterFieldAt`/`tableFilterClearAt` per il mouse); la barra di scorrimento della lista (`tableThumb`, `tableScrollBarDraw`, `tableScrollBarDown`/`Move`/`End`, Esc che annulla: in [z]f `listThumbEnd`, `input.cpp`, anche per l'anteprima). Dopo `core/table-cols.cpp` |
+| `core/sidebar.cpp` | la barra laterale: stato in `UI.sidebar`, larghezza e bordo (per il gesto dei bordi della tabella), scorrimento, superficie, titolo di sezione, voce con testo a destra e barra d'uso, nota (`sidebar*`); il contenuto e l'hit test sono dell'app ("Barra laterale"). Dopo `core/table-rows.cpp` |
+| `core/notice.h` | gli avvisi: `Notice` (testo, tipo, scadenza, icona), `noticeSet` e `drawNotice` (nella barra di stato di [z]f); l'avviso dell'esito di una copia negli appunti (`clipSetNotice`, da `onClipSet` di [z]f); `notice()` è di [z]f (`shell.cpp`), che li tiene per riquadro |
+| `core/stats.cpp` | il pannello F12 (`drawStats`): le righe comuni (frame, messaggio più lento, vsync, risoluzione, memoria, GDI, avvio, passaggio WARP → GPU) e le colonne; le righe dell'app con `appStatsRows` (`StatsRows`), in tre punti (`STATS_TOP`, `STATS_MIDDLE`, `STATS_STARTUP`); F12 con `statsToggle`, che azzera i peggiori (quelli di [z]f in `appStatsReset`, `render.cpp`); `statsCovers`, il punto sotto il pannello (in [z]f `statsAt`, `input.cpp`, che con menu, opzioni o "Vai a" aperti dà false) |
 | `core/graph.cpp` | il grafico degli ultimi secondi: la storia dei campioni `GraphHist` (`graphInit`, `graphPush`, `graphAt`, `graphMax`), la scala `graphTop`, il disegno `graphDraw` con la primitiva `graphQuad` di `core/gfx.cpp`, il campione sotto il mouse `graphAgeAt`; il tooltip è `graphTip` in `core/tooltip.cpp` ("Grafico degli ultimi secondi" nel DESIGN comune). Dopo `core/draw.cpp`; [z]f non lo include |
-| `core/notice.h` | gli avvisi: `Notice` (testo, tipo, scadenza) e `noticeSet`; l'avviso dell'esito di una copia negli appunti (`clipSetNotice`); `notice()` è di [z]f (`shell.cpp`), che li tiene per riquadro |
-| `core/stats.cpp` | il pannello F12 (`drawStats`): le righe comuni (frame, messaggio più lento, vsync, risoluzione, memoria, GDI, avvio, passaggio WARP → GPU) e le colonne; le righe dell'app con `appStatsRows` (`StatsRows`), in tre punti (`STATS_TOP`, `STATS_MIDDLE`, `STATS_STARTUP`) |
 | `core/chrome.cpp` | la cornice comune: area non client (`chromeNcCalcSize`, `chromeNcHitTest`, che chiede all'app con `appTitleHit` se un punto della barra del titolo è suo), – □ × (`chromeSysRect`, `chromeSysExec`, `drawChromeSys`), menu di sistema (`chromeSysMenu`: `DefWindowProc` non lo apre, perché la barra del titolo per lui è area client), icona della finestra (`winIconSet`) |
 | `win-extra.h` | i campi di [z]f in una finestra da aprire (`WinStartExtra`: cartella, profilo, riavvio, menu del launcher…); prima di `core/windows.cpp` |
 | `core/windows.cpp` | le finestre del processo: elenco (`winsEach`, `winsRemove`), le impostazioni passate alle altre (`winsShare`, `WM_APP_SETTINGS`, unite da `settingsMerge`), `WinStart` e il posto (`placeParse`, `placeText`, `winPlaceSet`, `winPutBehind`); le finestre per il riavvio (`winsSerialize`) e il messaggio alle altre del processo (`othersPost`) |
 | `core/settings.cpp` | la cartella dei dati (`zfDataPath`, da `ZF_ID`), la scrittura atomica in background (`saveDataAsync`), il tema (`themeStart`, `themeApply`), `impostazioni.txt`: le chiavi del motore (dimensione, carattere, tema, animazioni, barra laterale, aggiornamenti), le altre con `appSettingsText`/`appSettingsApply`; la dimensione del testo (`fontSizeStep`); le impostazioni da un'altra finestra (`settingsFromOther`, con `appSettingsOtherBefore`/`appSettingsOther`) |
 | `core/update.cpp` | aggiornamento automatico dalle Release di GitHub (WinHTTP, JSON, versioni, impronta e firma con CNG), scambio dell'exe, riavvio di tutte le finestre (`--riavvio`, `--finestra`; il resto lo aggiunge l'app con `appRestartSave`/`appRestartArgs`), icona di stato; nomi e tag da `id.h` (`ZF_NAME`, `ZF_FILE`, `ZF_TAG`) |
 | `core/hybrid.cpp` | WARP all'avvio, poi passaggio alla GPU (`appBusy` dice se l'app è in un trascinamento, `appDeviceChanged` le passa il device nuovo); il device di una finestra che parte (`winGfxStart`); la finestra figlia che disegna (`viewRegister`); GPU persa, ricreata una volta per tutte |
-| `core/loop.cpp` | il frame (`render`: tempo, animazioni, Present, attesa del vsync; il contenuto lo disegna l'app con `appDrawWindow`), il ciclo dei messaggi (`loopStep`), `noteVsyncWait`, i messaggi comuni della finestra (`uiWndProc`: area non client, dimensione, DPI, GPU, i timer del motore, i risultati delle icone e dell'aggiornamento, il riavvio, le impostazioni dalle altre finestre, `WM_DESTROY` per l'aggiornamento) chiamati prima di quelli dell'app (`appWndProc`) da `uiWindowProc`, con la misura dei messaggi lenti |
+| `core/loop.cpp` | il frame (`render`: tempo, animazioni, Present, attesa del vsync; il contenuto lo disegna l'app con `appDrawWindow`), il ciclo dei messaggi (`loopStep`), `noteVsyncWait`, i messaggi comuni della finestra (`uiWndProc`: area non client, dimensione, DPI, GPU, i timer del motore, i risultati delle icone e dell'aggiornamento, il riavvio, le impostazioni dalle altre finestre, `WM_DESTROY` per l'aggiornamento) chiamati prima di quelli dell'app (`appWndProc`) da `uiWindowProc`, con la misura dei messaggi lenti; dopo il primo frame attiva la finestra comparsa senza attivarsi (`UI.activateLater`) |
+| `core/avvio.cpp` | l'avvio di una finestra, con l'ordine delle chiamate che resta a `main.cpp`: DPI (`enableDpiAwareness`, che usa anche `launcher.cpp`), `d3d11.dll` su un thread (`d3dPreloadStart`), la classe della finestra con quella della swapchain (`winClassRegister`), come la chiede chi avvia (`startShow`), la comparsa senza attivarsi (`winShowFirst`), la breve attesa delle prime letture (`firstWait`, `FIRST_WAIT`), i quantili di `--prova-avvio` (`probeQuantile`). Dopo `core/loop.cpp` |
 | `app.h` / `app.cpp` | stato (`App`, con la base `UiState` dell'interfaccia, la base `TableWin` delle colonne della finestra e la base `PaneState` del riquadro attivo: `ListPane` della lista, con le basi `TableLayout` delle sue colonne, `TableLines` della geometria delle voci e `TableFilterBar` del campo del filtro, `ListNav` della sua navigazione, schede e anteprima); layout, selezione (con le funzioni del motore), filtro, navigazione, ricariche |
 | `columns.cpp` | colonne della lista: le colonne dei file per il motore (`kColDefs`, `kCols`), quali si vedono (`colWanted`), testo delle celle, estensioni nascoste, dove sta l'intestazione (`colHead`); le voci di una cartella come righe della tabella del motore (`FileRows`: confronto dell'ordinamento, `sortListing`, valore di una voce in una colonna con `colBucket`, testo e ordine dei valori) |
 | `dirsize.cpp` | dimensione totale delle cartelle su un thread (urgenti per il tooltip, coda di sfondo per la colonna), cache |
@@ -219,14 +220,14 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
 | `shell.cpp` | menu completo della shell e comandi della shell (su un thread loro), appunti, rinomina nella riga |
 | `fileops.cpp` | operazioni sui file su un thread (`IFileOperation` con l'esito di ogni elemento, rinomina, nuova cartella, nuovo file), cronologia per annullare e ripetere |
 | `tabs.cpp` | schede: scambio dello stato, barra delle schede, sessione in schede.txt (anche i riquadri: albero, anteprima di ognuno) e riapertura all'avvio o dopo un crash (`layoutParse`) |
-| `sidebar.cpp` | barra laterale: preferiti (file in `%APPDATA%\z-f`), unità e percorsi di rete, letti su thread separati |
+| `sidebar.cpp` | barra laterale: preferiti (file in `%APPDATA%\z-f`), unità e percorsi di rete, letti su thread separati; il cestino di un preferito con la conferma sul posto del motore (`favConfirmPress`, `favArmed`; id `CONFIRM_FAV`, `app.h`) |
 | `integration.cpp` | [z]f al posto di Explorer: chiavi in HKCU, salvataggio e ripristino dei valori precedenti; in fondo la voce `Run` che avvia l'icona del launcher (`--icona`) all'accesso a Windows |
 | `filedlg.cpp` | dialoghi Apri e Salva degli altri programmi nella cartella di [z]f (`SetWinEventHook`, campo del nome da un thread) |
 | `settings.cpp` | le impostazioni di [z]f (`appSettingsText`, `appSettingsApply`), l'anteprima di ogni riquadro, il passaggio dai file di zx; le chiavi del motore e il salvataggio sono di `core/settings.cpp` |
 | `chrome.cpp` | i pulsanti di [z]f nella cornice (opzioni, barra laterale, profili) e nella riga del percorso; quali punti della barra del titolo sono di [z]f (`appTitleHit`: pulsanti, schede, bordi dei riquadri); il disegno della barra del titolo, con – □ × del motore |
 | `crumbs.cpp` | percorso a segmenti cliccabili, menu delle sottocartelle |
 | `tooltip-extra.h` | i campi di [z]f nel tooltip del motore (`TooltipExtra`), i tipi (`TipKind`) e le informazioni del thread (`TipInfo`); prima di `core/tooltip.cpp` |
-| `core/tooltip.cpp` | il tooltip: stato (`Tooltip`, `T`), righe (`tipRow`, `InfoRows`), `tipShow`, `tipHide`, disegno; i timer `TIMER_TIP`, `TIMER_TIP_INFO` (`tipOnTimer`, da `uiWndProc`; se aspettare le informazioni dal thread lo dice l'app con `appTipWait`). Dopo i moduli di [z]f che servono a `TooltipExtra` (`app.h` dichiara `tipHide` e `drawTooltip` per quelli prima) |
+| `core/tooltip.cpp` | il tooltip: stato (`Tooltip`, `T`, con `owner`), righe (`tipRow`, `InfoRows`), `tipShow`, `tipHide`, disegno; il tooltip che segue il mouse (`tipAllowed`, `tipTrack`: in [z]f `tipMouseMove`, `tooltip.cpp`); i tooltip della tabella (`TIP_TABLE_*`, sopra i `TipKind` di [z]f: `tableTipHeadAt`, solo in Dettagli, `tableTipSort`, `tableTipColFilter`, `tableTipFilter`); i timer `TIMER_TIP`, `TIMER_TIP_INFO` (`tipOnTimer`, da `uiWndProc`; se aspettare le informazioni dal thread lo dice l'app con `appTipWait`). Dopo i moduli di [z]f che servono a `TooltipExtra` (`app.h` dichiara `tipHide` e `drawTooltip` per quelli prima) |
 | `core/stato.cpp` | lo stato del motore di una finestra: `coreStateNew` (caratteri, tooltip, `WinLive`, icone) e `coreStateFree` (code delle icone, oggetti GDI, device, icone della finestra, poi lo stato), chiamati da `winStateNew`/`winStateFree`; `stateDelete`. Dopo `core/tooltip.cpp` |
 | `tooltip.cpp` | tooltip di [z]f: che cosa c'è sotto il mouse (`tipTarget`), contenuto (`tipBuild`), informazioni lette su un thread (anche per l'anteprima) |
 | `preview.cpp` | pannello di anteprima: immagini (WIC), testo (con la selezione e la copia), testo formattato (JSON, XML, Markdown letto, anche lui con la selezione), cartelle come seconda lista (`ListPane`), informazioni; lettura e decodifica su un thread |
@@ -240,7 +241,7 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
 | `zipout.cpp` | dallo zip verso fuori: aprire, copiare e trascinare con i file estratti su un thread in `%TEMP%\z-f` |
 | `listmouse.cpp` | lista col mouse: selezione col rettangolo, le parti di [z]f delle colonne ridimensionabili (i bordi per il motore, `FileEdges`, con Destinazione che cede e i bordi dei pannelli; i testi da misurare, `FileRows::fitTexts`) |
 | `menu.cpp` | le voci dei menu di [z]f (lista, voci della barra laterale, schede, rilascio col tasto destro, vista) e che cosa fanno (`appMenuExec`, `menuRun`); i richiami del menu del motore |
-| `profiles.cpp` | profili: tutte le finestre, con riquadri, schede, anteprima e posto, salvate con un nome (`profili.txt`), apertura al posto delle finestre aperte o in finestre nuove, tendina nella barra del titolo |
+| `profiles.cpp` | profili: tutte le finestre, con riquadri, schede, anteprima e posto, salvate con un nome (`profili.txt`), apertura al posto delle finestre aperte o in finestre nuove, tendina nella barra del titolo (l'eliminazione con la conferma sul posto del motore: `profArmed`, id `CONFIRM_PROFILE`; una conferma rimasta da una tendina chiusa da fuori la toglie `profConfirmDrop`) |
 | `input.cpp` | tastiera, mouse, i messaggi della finestra che sono di [z]f (`appWndProc`, `appInput`, `appResized`, `appDpiChanged`) |
 | `main.cpp` | avvio, istanza unica, le finestre di [z]f (`winRun`); che cosa fa [z]f quando cambia il device (`appDeviceChanged`) |
 | `launcher.cpp` | il menu dei preferiti del launcher in una finestra sua (popup senza cornice), nel processo acceso o in un processo solo per il menu (`--menu=x,y`); la scelta e le sue azioni; in fondo il processo con la sola icona nell'area di notifica (`--icona`) |
@@ -342,11 +343,11 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
 - **Finestra Win32** con swapchain D3D11 in modalità flip e latenza di un frame
   (`SetMaximumFrameLatency(1)` e l'oggetto d'attesa della swapchain). La finestra compare subito
   con lo sfondo del tema.
-- **Attivazione dopo il primo frame** (`main.cpp`): la finestra si mostra con
-  `SW_SHOWNOACTIVATE`, poi si crea D3D e si disegna il primo frame, e solo dopo
-  `SetForegroundWindow` (perché: "Perché così"). Se chi avvia [z]f chiede la finestra ridotta a
-  icona o ingrandita (`STARTUPINFO`), `ShowWindow` la mostra subito così, attivandola. In F12
-  "attivazione (dopo il primo frame)".
+- **Attivazione dopo il primo frame** (`winShowFirst`, `core/avvio.cpp`, da `main.cpp`): la
+  finestra si mostra con `SW_SHOWNOACTIVATE`, poi si crea D3D e si disegna il primo frame, e solo
+  dopo `loopStep` chiama `SetForegroundWindow` (perché: "Perché così"). Se chi avvia [z]f chiede la
+  finestra ridotta a icona o ingrandita (`STARTUPINFO`, `startShow`), `ShowWindow` la mostra subito
+  così, attivandola. In F12 "attivazione (dopo il primo frame)".
 - **Prova d'avvio** (`--prova-avvio`, `main.cpp`):
   - scrive nel registro "prova avvio: contenuto", "primo fuoco" (con 1 se la finestra è in primo
     piano) e "icone";
@@ -643,8 +644,10 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   con l'ID `ZF_ICON` in `app\z-f\risorse.h`, incluso sia dal .rc sia da `messaggi.h`), compilata da `rc`
   in `build.bat` e da zig stesso in `build_zig.bat`. Ci sono le misure di ogni DPI comune fino a
   225% (28 e 56 per 175%, 36 e 72 per 225%), tutte in PNG.
-  - la scrive `strumenti\icona.py`, uno script Pillow usato una volta come `strumenti\firma.cpp`,
-    che legge i due colori da `theme.h` (i valori scuri): 16 e 20 px disegnate a pixel, le altre
+  - la scrive `python strumenti\icona.py z-f` (dal prompt 104 l'icona è "[f]", prima "[z]"; lo script
+    è del motore e disegna anche "[t]" per [z]t), uno script Pillow usato una volta come
+    `strumenti\firma.cpp`, che legge i due colori da `theme.h` (i valori scuri; Pillow sta nel sito
+    utente di Python, quindi si lancia senza `-I`): 16 e 20 px disegnate a pixel, le altre
     dalla stessa geometria agganciata ai pixel, disegnata a 4× e ridotta con una media esatta (BOX:
     niente aloni scuri);
   - *Perché tutte le misure:* una che manca Windows la ricava riducendone un'altra, con bordi
@@ -819,9 +822,10 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   - **Linee:** Dettagli, Elenco e Icone passano dalle stesse funzioni (`itemRect`, `itemBg`,
     `itemAt`, `gridParts`, `listParts` in `app.cpp`): le voci stanno su *linee* di `perLine` voci
     (una riga in Dettagli, una riga di celle in Icone, una colonna in Elenco) e lo scorrimento va
-    lungo l'asse delle linee: `lineLen`, `viewLen`, `contentLen` e `scrollOffset` dicono quanto è
+    lungo l'asse delle linee: `lineLen`, `viewLen`, `tableContentLen` e `scrollOffset` dicono quanto è
     lunga una linea, quanto se ne vede e di quanto si spostano le voci in x o in y. Sono del motore
-    (`core/table-rows.cpp`, voce "La tabella"), con gli stessi nomi in `app.cpp`;
+    (`core/table-rows.cpp`, voce "La tabella"), con gli stessi nomi in `app.cpp` (tranne
+    `tableContentLen`);
     - così tastiera, rotellina, barra di scorrimento (orizzontale in Elenco), rettangolo,
       trascinamento e cursore sono un codice solo per le tre viste; il rettangolo tiene il punto di
       partenza in coordinate del contenuto su tutti e due gli assi.
@@ -963,6 +967,12 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
       0,09–2,5 µs. Uguali al codice di prima entro il rumore (±7%, come le righe che non
       cambiano). I frame con `--prova-avvio` nelle tre viste, con e senza gruppi per Tipo, 0,05–0,07
       ms.
+  - **`TABLE_COLS` a 24** (da 16, per le colonne di [z]t), misurato insieme con `confronto.sh` (7
+    giri, dicembre 2026) su 100.000 voci: gruppi per Tipo 2,8 → 3,3 ms, ordinare per Tipo 36,8 →
+    39,8, valori di Tipo 2,5 → 2,9, PagGiù da cima a fondo in Dettagli con i gruppi per Tipo 1,31 →
+    1,53; il resto entro il rumore, la verifica dà le stesse 163 righe. Con `TABLE_COLS` a 16 lo
+    stesso codice è tutto entro il rumore: il costo è delle 8 colonne in più, il punto del codice
+    non è cercato.
   - **`tabella-misura.exe verifica`** scrive un'impronta di 163 risultati (ordini in tutte le
     colonne e nei due versi, filtri, valori, testi del filtro, gruppi aperti e chiusi, Questo PC;
     le colonne: geometria, bordi, intestazione, imbuto, larghezze impostate, trascinate e adattate,
@@ -1034,7 +1044,7 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
     `GROUP_GAP` tra i gruppi. Senza gruppi `A.groups` è vuota e i conti sono quelli della lista
     semplice;
     - le funzioni della lista virtualizzata passano da lì: `itemAlong` (inizio della linea di una
-      voce), `itemRect`, `itemAt`, `contentLen`, `itemsInSpan` (le voci tra due posizioni lungo
+      voce), `itemRect`, `itemAt`, `itemsInSpan` (le voci tra due posizioni lungo
       l'asse, per il disegno e il rettangolo), `groupHeadAt` (intestazione sotto il mouse),
       `cursorInView`, `ensureVisible`, `scrollToItem`; la tastiera per linee con `lineStep` (linea
       accanto, attraverso i gruppi aperti) e `pageStep` (PagSu/PagGiù in pixel).
@@ -1356,6 +1366,8 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   riavvio sono le stesse righe dell'anteprima) e quelle di `tabsSerialize`, salvate con un nome.
   Senza le cinque righe (file di prima) restano quelle della finestra, all'avvio `impostazioni.txt`;
   `startPrev` le mette dopo di esso anche per un riquadro solo.
+  - In `impostazioni.txt` le due della barra le scrive e le legge il motore: `appSettingsText`
+    scrive le altre tre con `winPrevText(false)`.
   - **Il file** `profili.txt`: un blocco per profilo che comincia con `profilo=<nome>`, poi le
     finestre (`profWins`), ognuna dalla sua riga `finestra=`: prima quella che ha salvato, poi le
     altre dall'alto in basso (`profOthers`, `FindWindowExW` le dà nell'ordine dello schermo). Le
@@ -1450,16 +1462,16 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   - **Il nome sul pulsante** lo misura `titleLayout` (`app.cpp`, la barra del titolo: `layout()`
     la chiama a ogni frame, e da sola `tabNew`, `tabClose`, `tabsRestore` e `tabsReplace`, perché i
     clic tra un cambio di schede e il frame dopo trovino la geometria giusta). Il nome prende lo spazio
-    che resta della larghezza che la barra laterale ha (o avrebbe, nascosta: `min(sideWidth,
-    sideMaxW())`), così ▯ non si sposta nel mostrarla e nasconderla; con la barra nascosta prende
+    che resta della larghezza che la barra laterale ha (o avrebbe, nascosta: `min(UI.sidebar.width,
+    sidebarMaxW(sideKeep()))`), così ▯ non si sposta nel mostrarla e nasconderla; con la barra nascosta prende
     al più quello che resta dopo le schede aperte, ognuna larga `TAB_MIN`. Un `textWidth` per
     chiamata, solo con un profilo in uso.
   - **Le schede del primo riquadro** cominciano a `max(paneX, fine del blocco) + GAP_S`
     (`tabStripX`), quindi a `paneX + GAP_S` come negli altri riquadri. ▯ è `CH_SIDEBAR` in
     `chromeRect`, della barra del titolo come ⚙. `panesMinSize` conta la barra laterale al suo
     minimo (`SIDE_MIN`) anche con un riquadro solo, senza dipendere dalla larghezza di adesso;
-    `sideMaxW` la ferma prima che stringa il riquadro sotto `PANE_MIN_W`; `sidebarToggle` chiama
-    `panesFit` mostrandola; `g_dpiTo` dà i minimi con la scala di arrivo durante `WM_DPICHANGED`.
+    `sidebarMaxW` la ferma prima che stringa il riquadro sotto `PANE_MIN_W` (`sideKeep`, in
+    `app.cpp`, gli dà i minimi dei riquadri); `sidebarToggle` chiama `panesFit` mostrandola; `g_dpiTo` dà i minimi con la scala di arrivo durante `WM_DPICHANGED`.
   - *Misurato* (1/12/2026, `--prova-avvio`, 8 giri alternati, mediane di "contenuto" e "icone"):
     con `profili.txt` (2 profili) 41,1 e 68,0 ms, senza 49,9 e 76,7 (la variazione da un avvio
     all'altro è 36–112 ms); un profilo in una finestra nuova (`--profilo=Lavoro`: 2 schede,
@@ -1567,7 +1579,7 @@ Ogni riquadro ha i suoi osservatori e le sue miniature, anche se non è quello a
     - una condivisione che torna raggiungibile non lo segnala (documentazione Microsoft,
       `DEV_BROADCAST_VOLUME`: i messaggi delle unità di rete partono per un evento hardware, non per
       i comandi di rete; del ritorno di un server non dice niente): lì resta l'attivazione, o F5.
-- **Avvisi:** testo, tipo, scadenza, `noticeKeep` e `noticeGen` sono in `PaneState`, quindi di ogni
+- **Avvisi:** testo, tipo, scadenza, icona, `noticeKeep` e `noticeGen` sono in `PaneState`, quindi di ogni
   riquadro: un `notice` dentro il `PaneOn` di un riquadro non attivo (cartella sparita, spostata)
   resta suo e si disegna nella sua barra in fondo (DESIGN §7, "Avvisi dei riquadri"). Non sono in
   `ListPane`, così uno scritto nel `PaneScope` dell'anteprima resta del riquadro. Il timer 1 è uno
@@ -1580,8 +1592,8 @@ Ogni riquadro ha i suoi osservatori e le sue miniature, anche se non è quello a
 - **L'albero delle divisioni** (`A.paneTree`, `PaneNode`): ogni nodo è una foglia (un riquadro, per
   `id`) o una divisione in due (`a`, `b`, `down`, `frac`); la radice è il nodo 0, l'albero è vuoto
   con un riquadro solo. I minimi di un nodo (`paneMinW`/`paneMinH`) sommano quelli dei figli
-  affiancati; `panesMinSize` dà a `WM_GETMINMAXINFO` la misura minima della finestra, e `sideMaxW`
-  ferma la barra laterale prima che stringa i riquadri.
+  affiancati; `panesMinSize` dà a `WM_GETMINMAXINFO` la misura minima della finestra, e
+  `sidebarMaxW` (con `sideKeep`) ferma la barra laterale prima che stringa i riquadri.
 - **Layout:** `panesLayout` (da `layout`, dopo le misure della finestra) dà a ogni foglia il suo
   rettangolo (`paneX`…`paneH`, con 1 px di bordo tra i due figli e ognuno almeno al suo minimo), poi
   le sue righe in alto (`rowX0`, `rowX1`, `topRow`, `firstPane`, `lastPane`) e il suo `paneLayout`
@@ -1896,7 +1908,7 @@ dove viene l'icona di una voce, `iconSource`, `iconFor`, `iconDrive`).
 **Come funziona: tooltip** (`tooltip.cpp`; comportamento in DESIGN §7, "Tooltip").
 
 - Compare dopo `TIP_DELAY` (500 ms) fermi, `TIP_DELAY_NEAR` (60 ms) passando tra elementi vicini.
-  Solo a finestra attiva (`tipMouseMove` guarda `GetForegroundWindow`): il movimento che Windows
+  Solo a finestra attiva (`tipAllowed` del motore guarda `GetForegroundWindow`): il movimento che Windows
   manda al cambio di finestra attiva, col mouse ancora sopra [z]f, lo riaccenderebbe subito dopo
   il `tipHide` di `WM_ACTIVATEAPP`.
 - Le informazioni dal disco le legge `readInfo` su un thread, e il tooltip le aspetta al massimo
@@ -2263,7 +2275,7 @@ Mostra la voce sotto il cursore e la segue mentre ci si muove con le frecce.
     che scorrono, in Elenco anche in orizzontale, non sconfinino.
   - **Tastiera:** `PV.keys` (clic nel pannello, Tab). `onKey` apre lo scope tranne che per i tasti
     della finestra (schede, cronologia, pannelli, Vai a, annulla, F12); `onChar` scrive nel filtro
-    di chi ha la tastiera. Il campo del filtro (`fltX`, `fltW`, la ×, `fltLayout`, `fltFieldAt`),
+    di chi ha la tastiera. Il campo del filtro (`fltX`, `fltW`, la ×, `fltLayout`; sotto il mouse `tableFilterFieldAt`),
     la sua misura per F12 (`filterMs`) e i contatori della barra (`ViewCounts`, `viewDirs`) sono
     nello stato scambiato, e `drawBarFilter` (`render.cpp`, con `tableFilterBarDraw` del motore)
     lo disegna per la lista e, nello scope, per l'anteprima.
@@ -2310,7 +2322,7 @@ Mostra la voce sotto il cursore e la segue mentre ci si muove con le frecce.
   - **Rettangolo:** `layout` calcola una volta il rettangolo del pannello (`prevX`, `prevY`,
     `prevW`, `prevH`; `prevW` 0 se non si vede, in tutte e due le posizioni) e `footY`, il fondo
     della barra di stato della lista (la finestra, o l'inizio dell'anteprima in basso);
-    - il resto chiede a loro: `inPreview` per i punti nel pannello, `barTop`/`inBar` per la barra in
+    - il resto chiede a loro: `inPreview` per i punti nel pannello, `barTop` per la barra in
       fondo della lista di `App` (quella principale a `footY`, nel `PaneScope` la banda
       dell'anteprima in fondo alla finestra), `inListFoot` per barra dei tempi e di stato; `pvGeom`
       e `pvPaneLayout` partono dal rettangolo;
@@ -2396,6 +2408,18 @@ per blocco.
     prima del nome (`SidebarRowAt`);
   - prova: `prove/motore-minimo.cpp`. Misurato (`--prova-avvio`, 100%, con la barra): frame 0,05 ms
     (mediana), 0,07 ms (90%).
+- **In [z]f** (`sidebar.cpp`) restano il contenuto e ciò che è solo suo: le voci (`SideItem`) e la
+  loro geometria (`sideFavY`, `sidePcY`, `sideItemY`, `sideContentH` per lo scorrimento del
+  motore), l'hit test (`sideHit`, dentro `sidebarIn`) con gli indici di hover (voci da 0, -3 il
+  titolo "Preferiti", -2 la freccia di Questo PC), e in `drawSidebar` cosa mostra ogni voce
+  (`SidebarRow`: corrente, unità che la contiene, icona attenuata di un preferito nascosto, spazio
+  libero e barra d'uso, " (C:)" che resta) con il lambda per cestino, "Togli?", glifo e anello.
+  - La larghezza massima lascia i minimi dei riquadri (`sideKeep`, `app.cpp`); il bordo è
+    `EDGE_SIDE` dei bordi di [z]f (`FileEdges`), che passa alle funzioni `sidebar*`.
+  - Misurato (12/12/2026, 100%, `build\z-f-dev.exe` contro la build senza il componente, stessi
+    dati, `prove\finestra-prova.py`): nella barra 0 pixel diversi su 17 foto (scorsa, sezioni
+    chiuse, bordo trascinato e rimesso, voce corrente, riordino, nascosta e riaperta, nascosta da
+    `schede.txt`), in 15 tutta la finestra uguale; frame 0,14–0,16 ms di mediana nelle due build.
 
 - **All'avvio**, `sideFastRun` (solo kernel32) legge i file di [z]f (vedi "File di [z]f e
   impostazioni") e le lettere delle unità, così il primo frame mostra già la barra. Nomi
@@ -2478,7 +2502,7 @@ per blocco.
     (`sideFind`, `sideSame`): una rilettura a menu aperto (`WM_DEVICECHANGE`, la fine di
     un'operazione di rete) sposta gli indici, e "Disconnetti" andrebbe all'unità che ha preso il
     posto;
-  - il glifo di un preferito sta nella colonna delle frecce (`sideChevronX`) e il cestino entra alla
+  - il glifo di un preferito sta nella colonna delle frecce (`sidebarChevronX`) e il cestino entra alla
     sua sinistra (`favTrashX`), così il clic sul glifo non cambia bersaglio durante la dissolvenza.
     Il lato del cestino si decide all'ingresso del mouse (`favTrashPinAt`, per percorso, due come
     `HoverFade`: la voce sotto il mouse e quella che esce) e vale finché il cestino si vede; un
@@ -2857,12 +2881,13 @@ di comando.
     (`NIM_DELETE`) e il processo esce. `TaskbarCreated` (Explorer riavviato) rimette l'icona.
   - **`d3d11.dll` a caricamento ritardato:** con l'importazione normale il processo dell'icona
     caricava `d3d11.dll` e `dxgi.dll` (non il driver) senza usarle. `build.bat` ha `/DELAYLOAD:d3d11.dll`
-    e `wWinMain` la carica su un thread (`d3dPreload`) in ogni avvio che apre una finestra: né
-    `--icona` né un processo che consegna la cartella a un [z]f acceso e esce la caricano. Senza quel
-    thread l'avvio normale peggiora (`prove\avvio-confronto.sh`, mediane del contenuto: +6 ms con il
-    solo caricamento ritardato, perché Windows carica le importazioni normali in parallelo; con il
-    thread la differenza sta nel rumore, −0,3 ms su 30 avvii).
-    `build_zig.bat` non ha il caricamento ritardato: con zig il processo dell'icona le carica.
+    e `wWinMain` la carica su un thread (`d3dPreloadStart`, `core/avvio.cpp`) in ogni avvio che apre
+    una finestra: né `--icona` né un processo che consegna la cartella a un [z]f acceso e esce la
+    caricano. `build_zig.bat` non ha il caricamento ritardato: con zig il processo dell'icona le
+    carica.
+    - *Misurato:* senza quel thread l'avvio normale peggiora (`prove\avvio-confronto.sh`, mediane
+      del contenuto: +6 ms con il solo caricamento ritardato, perché Windows carica le importazioni
+      normali in parallelo); con il thread la differenza sta nel rumore, −0,3 ms su 30 avvii.
   - **Misurato** (9/12/2026, `z-f-dev.exe --icona`, PC fermo, `prove\memoria.ps1` e l'elenco dei
     moduli): memoria privata 1,7 MB (1,8 con `d3d11.dll`), working set 11,4 MB (quasi tutto immagini
     di sistema condivise), 4 thread, 148 handle, 25 moduli, nessuna DLL di Direct3D né del driver
@@ -3111,12 +3136,13 @@ elementi 3,6 ms sul thread (mandarli nel Cestino 98 ms).
 - **Testo negli appunti** (`text.cpp`): Copia e Taglia nelle caselle e "Copia percorso" scrivono
   con `clipSetText`, Ctrl+V legge con `clipAskText`, tutti e due su un thread. Riprovano ad aprire
   gli appunti ogni `CLIP_RETRY` (50 ms) per al massimo `CLIP_WAIT_MAX` (1 s), come Windows Forms e
-  WPF; proprietaria resta la finestra di [z]f. L'esito torna con `WM_APP_CLIPSET`: "Percorso
-  copiato" arriva solo se il testo è negli appunti, altrimenti un avviso dice perché ("gli appunti
-  sono aperti da rdpclip.exe"), e un Taglia non riuscito rimette il testo nella casella,
-  selezionato. Una copia più recente vince: la precedente, se non ha ancora scritto, non scrive più
-  (contatore di generazione controllato ad appunti aperti). Nel registro "appunti lenti (testo)"
-  oltre 25 ms e "appunti non scritti".
+  WPF; proprietaria resta la finestra di [z]f. Una copia più recente vince: la precedente, se non
+  ha ancora scritto, non scrive più (contatore di generazione controllato ad appunti aperti). Nel
+  registro "appunti lenti (testo)" oltre 25 ms e "appunti non scritti".
+- **L'esito negli appunti** torna con `WM_APP_CLIPSET` (`onClipSet`, con l'avviso del motore
+  `clipSetNotice`): "Percorso copiato" arriva solo se il testo è negli appunti, altrimenti un
+  avviso dice perché ("gli appunti sono aperti da rdpclip.exe"), e un Taglia non riuscito rimette
+  il testo nella casella, selezionato.
 - **Rinomina nella riga:** una casella di testo vera (`TextField`, la stessa della barra del
   percorso: cursore, selezione, Ctrl+frecce, appunti), con il nome preselezionato senza
   estensione; lo spostamento avviene su un thread (`fsStart`). La tastiera resta alla lista che

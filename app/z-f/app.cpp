@@ -44,11 +44,6 @@ static bool inPreview(int x, int y) {
 // Riga della barra in fondo alla lista di App: la barra di stato della lista principale (sopra
 // l'anteprima, se è in basso) o, nel PaneScope dell'anteprima, la sua banda in fondo al riquadro
 static float barTop() { return (g_inPane ? A.prevY + A.prevH : A.footY) - A.statusH; }
-static bool inBar(int y) { return y >= barTop() && y < barTop() + A.statusH; }
-// Campo del filtro nella barra in fondo della lista di App (anche l'anteprima, nel suo PaneScope) e
-// la sua ×, che c'è solo mentre si filtra: le misure le decide il disegno (drawBarFilter)
-static bool fltFieldAt(int x, int y) { return A.fltW > 0 && inBar(y) && x >= A.fltX && x < A.fltX + A.fltW; }
-static bool fltClearAt(int x, int y) { return A.fltClearW > 0 && fltFieldAt(x, y) && x >= A.fltX + A.fltW - A.fltClearW; }
 // Barra dei tempi e di stato della lista principale
 static bool inListFoot(int x, int y) {
     return x >= A.listX && x < A.listR && y >= A.footY - A.footH && y < A.footY;
@@ -120,7 +115,7 @@ static void layoutItems(bool noDate, const LayoutKeep& k) {
 // PaneScope): la larghezza voluta, quella mostrata la decide il disegno (drawBarFilter)
 static void fltLayout() { tableFilterBarPlace(A, lines()); }
 
-static float sideMaxW(); // più sotto: serve a titleLayout
+static float sideKeep(); // più sotto: serve a titleLayout
 
 // La fila di schede del riquadro di App: [⚙] [profili ˅] [▯] schede [+] · spazio per trascinare ·
 // [–][□][×]. Il blocco ⚙ profili ▯ solo nel riquadro in alto a sinistra, sopra la barra laterale: le
@@ -145,8 +140,8 @@ static void titleLayout() {
         // lo si clicca per mostrarla o nasconderla. Con la barra nascosta le schede vengono dopo il blocco: il nome prende al più lo
         // spazio che resta dopo le schede aperte, ognuna larga TAB_MIN, "+", DRAG_MIN e i pulsanti di sistema
         float profFixed = px(ui::GAP_S) * 2 + (float)F.lineH * 2 + px(ui::GAP_XS);
-        float nameRoom = std::min(px(A.sideWidth), sideMaxW()) - A.btnW * 2 - profFixed - px(ui::GAP_S);
-        if (A.sideW <= 0) {
+        float nameRoom = std::min(px(A.sidebar.width), sidebarMaxW(sideKeep())) - A.btnW * 2 - profFixed - px(ui::GAP_S);
+        if (A.sidebar.w <= 0) {
             float tabsMin = px(ui::TAB_MIN) * (float)std::max<size_t>(1, A.tabs.size());
             nameRoom = std::min(nameRoom, right - x0 - A.btnW * 2 - profFixed - px(ui::GAP_S) * 2 - tabsMin);
         }
@@ -190,11 +185,10 @@ static void titleHoldCheck() {
     if (!titleMouseOver()) titleHoldRelease();
 }
 
-// La barra laterale più larga: una parte della finestra, e quello che lasciano i minimi dei riquadri
-// (si ferma lei, non loro; con un riquadro solo, PANE_MIN_W), ma mai sotto il suo minimo
-static float sideMaxW() {
-    float mn = A.paneTree.empty() ? px(ui::PANE_MIN_W) : paneMinW(0);
-    return std::max(px(ui::SIDE_MIN), std::min(floorf(G.w * ui::SIDE_MAX), (float)G.w - mn));
+// Lo spazio che la barra laterale lascia a destra (sidebarMaxW, sidebarLayout): i minimi dei riquadri
+// (si ferma lei, non loro; con un riquadro solo, PANE_MIN_W)
+static float sideKeep() {
+    return A.paneTree.empty() ? px(ui::PANE_MIN_W) : paneMinW(0);
 }
 
 static void layout() {
@@ -216,9 +210,8 @@ static void layout() {
     A.tabH = floorf(A.rowH * ui::TAB_BAR);
     A.navW = floorf(A.rowH * ui::NAV_W);
     A.navMenuW = floorf(A.rowH * ui::NAV_MENU_W);
-    A.sideTop = A.tabH + A.topH;
-    A.sideItemH = A.rowH;
-    A.sideW = A.sideVisible ? std::min(px(A.sideWidth), sideMaxW()) : 0;
+    // Fino in fondo alla finestra: il filtro e le barre in basso stanno a destra (render.cpp)
+    sidebarLayout(A.tabH + A.topH, (float)G.h, sideKeep());
     A.timesH = A.timesBar ? A.rowH : 0;
     A.footH = A.statusH + A.timesH;
     panesLayout(); // i rettangoli, poi paneLayout per ogni riquadro (quelli non attivi nel loro PaneOn)
@@ -264,18 +257,18 @@ static void paneLayout() {
 // laterale, anteprima): cursore ↔, Esc torna a prima, si salva al rilascio (listmouse.cpp).
 enum { EDGE_SIDE = COL_COUNT, EDGE_PREVIEW };
 static float& colChosen(int b) {
-    return b < COL_COUNT ? A.colW[b] : b == EDGE_SIDE ? A.sideWidth : A.prevBottom ? A.prevHeight : A.prevWidth;
+    return b < COL_COUNT ? A.colW[b] : b == EDGE_SIDE ? sidebarChosen() : A.prevBottom ? A.prevHeight : A.prevWidth;
 }
 static float colShown(int b) {
-    return b < COL_COUNT ? A.colWd[b] : b == EDGE_SIDE ? A.sideW : A.prevBottom ? A.prevH : A.prevW;
+    return b < COL_COUNT ? A.colWd[b] : b == EDGE_SIDE ? sidebarShown() : A.prevBottom ? A.prevH : A.prevW;
 }
-// Bordo di un pannello sotto il mouse: EDGE_SIDE, EDGE_PREVIEW o -1. Barra laterale per tutta
-// l'altezza: COL_GRIP per lato (la lista ha GAP_S di margine). Anteprima per tutto il suo lato:
+// Bordo di un pannello sotto il mouse: EDGE_SIDE, EDGE_PREVIEW o -1. Barra laterale con
+// sidebarEdgeAt del motore (la lista ha GAP_S di margine). Anteprima per tutto il suo lato:
 // COL_GRIP verso il pannello, solo GAP_XS verso la lista per non prendere la barra di scorrimento
 // (in basso, quella orizzontale di Elenco).
 static int panelEdgeAt(int x, int y) {
     float grip = px(ui::COL_GRIP), in = px(ui::GAP_XS);
-    if (y >= A.sideTop && A.sideW > 0 && x >= A.sideW - grip && x < A.sideW + grip) return EDGE_SIDE;
+    if (sidebarEdgeAt(x, y)) return EDGE_SIDE;
     if (y < A.bodyY || A.prevW <= 0) return -1;
     if (A.prevBottom) {
         if (x >= A.prevX && x < A.prevX + A.prevW && y >= A.prevY - in && y < A.prevY + grip) return EDGE_PREVIEW;
@@ -332,7 +325,6 @@ static int groupLines(const Group& g) { return tableGroupLines(lines(), g); }
 static void groupsPlace() { tableGroupsPlace(A, lines()); }
 static int groupOf(int vi) { return tableGroupOf(A, vi); }
 static int groupAtLen(float a) { return tableGroupAtLen(A, a); }
-static float contentLen() { return tableContentLen(A, lines()); }
 static float itemAlong(int vi) { return tableItemAlong(A, lines(), vi); }
 static float maxScroll() { return tableMaxScroll(A, lines()); }
 static void clampScroll() { tableClampScroll(A, lines()); }
@@ -1217,22 +1209,4 @@ static const wchar_t* driveKind(UINT t) {
     case DRIVE_NETPLACE:  return L"Percorso di rete";
     default:              return L"Unità";
     }
-}
-
-// Barra di scorrimento: a destra della lista, in Elenco orizzontale in fondo alla lista. Il binario
-// va da trackStart per trackLen lungo l'asse (x in Elenco, y altrimenti)
-static float trackStart() { return listView() ? A.listX : A.listTop; }
-static float trackLen() { return listView() ? itemsRight() - A.listX : A.listH; }
-// Il punto (x, y) è sulla barra di scorrimento, con o senza maniglia
-static bool scrollbarAt(int x, int y) {
-    if (listView()) return y >= A.listTop + A.listH - A.sbW && y < A.listTop + A.listH && x >= A.listX && x < itemsRight();
-    return x >= A.listR - A.sbW && x < A.listR && y >= A.listTop && y < A.listTop + A.listH;
-}
-// Maniglia: inizio (nella finestra) e lunghezza lungo l'asse; false se non c'è niente da scorrere
-static bool thumbRect(float& t0, float& tl) {
-    float cl = contentLen(), vl = viewLen(), track = trackLen();
-    if (cl <= vl || vl <= 0 || track <= 0) return false;
-    tl = std::max(px(ui::THUMB_MIN), track * vl / cl);
-    t0 = trackStart() + (A.scrollY / maxScroll()) * (track - tl);
-    return true;
 }

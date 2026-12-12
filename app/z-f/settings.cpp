@@ -3,9 +3,8 @@
 //
 // impostazioni.txt: righe "chiave=valore" (UTF-8), modificabili a mano. Quelle del motore
 // (dimensione, carattere, tema, animazioni, aggiornamenti…) sono descritte in core/settings.cpp;
-// quelle di [z]f:
-//   barra_laterale=1       Ctrl+B
-//   barra_laterale_larghezza=210  in pixel a scala 100% (trascinando il bordo; doppio clic: predefinita)
+// in [z]f barra_laterale si cambia con Ctrl+B e barra_laterale_larghezza trascinando il bordo (doppio
+// clic: predefinita). Quelle di [z]f:
 //   barra_tempi=0          1: sopra la barra di stato, i tempi misurati (lettura, ordinamento, frame…)
 //   preferiti_aperti=1     0: la sezione Preferiti della barra laterale è chiusa (clic sul titolo)
 //   unita_aperte=1         0: il ramo delle unità sotto Questo PC è chiuso (clic sulla freccia)
@@ -67,21 +66,25 @@ static std::string panePrevText(const PaneState& s) {
          + "anteprima_posizione=" + (s.prevBottom ? "basso" : "destra") + "\r\n"
          + "anteprima_altezza=" + std::to_string(lroundf(s.prevHeight)) + "\r\n";
 }
-// Le cinque chiavi della finestra (non del riquadro) di impostazioni.txt, nel testo di un profilo o di
-// schede.txt
-static std::string winPrevText() {
-    return std::string("barra_laterale=") + (A.sideVisible ? "1" : "0") + "\r\n"
-         + "barra_laterale_larghezza=" + std::to_string(lroundf(A.sideWidth)) + "\r\n"
-         + "preferiti_aperti=" + (A.favOpen ? "1" : "0") + "\r\n"
-         + "unita_aperte=" + (A.drvOpen ? "1" : "0") + "\r\n"
-         + "anteprima_vista=" + viewText(A.prevZoom) + "\r\n";
+// Le cinque chiavi della finestra (non del riquadro), nel testo di un profilo o di schede.txt. Le due
+// della barra laterale in impostazioni.txt le scrive il motore (settingsText): lì sidebar false
+static std::string winPrevText(bool sidebar = true) {
+    std::string t;
+    if (sidebar)
+        t = std::string("barra_laterale=") + (A.sidebar.visible ? "1" : "0") + "\r\n"
+          + "barra_laterale_larghezza=" + std::to_string(lroundf(A.sidebar.width)) + "\r\n";
+    return t + "preferiti_aperti=" + (A.favOpen ? "1" : "0") + "\r\n"
+             + "unita_aperte=" + (A.drvOpen ? "1" : "0") + "\r\n"
+             + "anteprima_vista=" + viewText(A.prevZoom) + "\r\n";
 }
-// Una chiave letta (k, v): true se era una delle cinque della finestra, applicata a A
+// Una chiave letta (k, v): true se era una delle cinque della finestra, applicata a A. Da
+// impostazioni.txt quelle della barra le legge il motore (settingsApply) e non arrivano qui; qui da
+// un riquadro di schede.txt o di un profilo (panePrevApply), con gli stessi limiti del motore
 static bool winPrevKey(const std::wstring& k, const std::wstring& v) {
-    if (k == L"barra_laterale") A.sideVisible = v != L"0";
+    if (k == L"barra_laterale") A.sidebar.visible = v != L"0";
     else if (k == L"barra_laterale_larghezza") {
-        int n = _wtoi(v.c_str()); // il massimo lo decide la finestra (layout)
-        if (n >= (int)ui::SIDE_MIN && n <= 8000) A.sideWidth = (float)n;
+        int n = _wtoi(v.c_str()); // il massimo lo decide la finestra (sidebarLayout)
+        if (n >= (int)ui::SIDE_MIN && n <= (int)ui::COL_MAX) A.sidebar.width = (float)n;
     }
     else if (k == L"preferiti_aperti") A.favOpen = v != L"0";
     else if (k == L"unita_aperte") A.drvOpen = v != L"0";
@@ -124,8 +127,8 @@ static void panePrevApply(PaneState& s, const std::vector<std::wstring>& lines) 
 // Le righe di [z]f, tra quelle del motore (dopo animazioni, prima degli aggiornamenti). Con shared, a parte anche quelle che arrivano alle altre
 // finestre: con più finestre nel processo (DESIGN §7) barra laterale e anteprima (aperte, misure,
 // posizione, sezioni della barra, vista delle cartelle nell'anteprima) sono di ogni finestra: le
-// scrivono solo panePrevText e winPrevText, così una chiave nuova non si dimentica altrove, e vanno
-// anche nel suo profilo e in schede.txt; le altre sono di [z]f e arrivano a tutte (settingsShare)
+// scrivono solo panePrevText e winPrevText (le due della barra laterale, qui, il motore), così una
+// chiave nuova non si dimentica altrove, e vanno anche nel suo profilo e in schede.txt; le altre sono di [z]f e arrivano a tutte (settingsShare)
 static void appSettingsText(std::string& d, std::string* shared) {
     auto put = [&](const std::string& k, const std::string& v) { settingsPut(d, shared, k, v); };
     auto b = [](bool v) { return std::string(v ? "1" : "0"); };
@@ -134,10 +137,10 @@ static void appSettingsText(std::string& d, std::string* shared) {
     for (int c : kColOrder)
         if (A.colOn >> c & 1) cols += std::string(cols.empty() ? "" : ",") + kCols[c].key;
     put("colonne", cols);
-    for (int c = 1; c < COL_COUNT; c++) put(std::string("colonna_") + kCols[c].key, std::to_string(lroundf(A.colW[c])));
+    tableColsSettingsText(kCols, A, d, shared);
     put("estensioni", b(A.showExt));
     d += panePrevText(A); // della finestra, non di [z]f: non vanno a `shared`
-    d += winPrevText();
+    d += winPrevText(false); // la barra laterale la scrive il motore
     put("anteprima_formattata", b(A.prevFormat));
     put("carattere_anteprima", toUtf8(FM.face));
     put("annulla_dopo_riavvio", b(A.undoPersist));
@@ -166,10 +169,7 @@ static void appSettingsApply(const std::wstring& k, const std::wstring& v) {
             i = e + 1;
         }
     }
-    else if (k.compare(0, 8, L"colonna_") == 0 && colByKey(k.substr(8)) > 0) {
-        int n = _wtoi(v.c_str()); // il massimo lo decide la finestra (layout), qui solo i valori assurdi
-        if (n >= (int)ui::COL_MIN && n <= 4000) A.colW[colByKey(k.substr(8))] = (float)n;
-    }
+    else if (tableColsSettingsApply(kCols, A, k, v)) {} // il massimo lo decide la finestra (layout), qui solo i valori assurdi
     else if (k == L"estensioni") A.showExt = v != L"0";
     else if (panePrevKey(A, k, v)) {}
     else if (k == L"anteprima_formattata") A.prevFormat = v != L"0";

@@ -50,6 +50,10 @@ static const wchar_t kThisPc[] = L"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
 // LAUNCHER: il menu dei preferiti dell'icona, in una finestra sua (launcher.cpp)
 enum { MENU_LIST, MENU_SIDE, MENU_TAB, MENU_CRUMB, MENU_DROP, MENU_VIEW, MENU_PREVIEW_POS, MENU_HEADER, MENU_FILTER, MENU_GROUP, MENU_TEXT,
        MENU_PROFILE, MENU_LAUNCHER };
+// Gli id della conferma sul posto (UI.confirm, core/draw.cpp), una per finestra: il cestino del
+// preferito i è CONFIRM_FAV + i, l'eliminazione del profilo i CONFIRM_PROFILE + i. A gruppi, perché il
+// preferito 2 non si mostri armato quando lo è il profilo 2 (la barra laterale si disegna sotto la tendina)
+enum { CONFIRM_FAV = 0, CONFIRM_PROFILE = 1 << 20 };
 
 // Un passo della cronologia: la cartella e la voce che era sotto il cursore lasciandola, che
 // Indietro e Avanti ritrovano per nome ("" = la prima)
@@ -109,8 +113,6 @@ struct ListPane : TabList, TableLayout, TableLines, TableFilterBar {
     HoverFade linkFade;
     int linkHover = -1;               // destinazione di un collegamento sotto il mouse (links.cpp)
     float listFade = 1;               // lista nuova che entra in dissolvenza
-    bool draggingThumb = false;
-    float dragOffset = 0;
     bool renaming = false;
     bool renameMerge = false; // rinomina partita da sola dopo Nuova cartella o Nuovo file: con la creazione è una voce sola di Annulla
     TextField renameField;
@@ -322,7 +324,7 @@ struct App : UiState, PaneState, TableWin {
     double gotoOpenMs = 0, gotoSearchMs = 0, gotoSearchMax = 0, gotoReadMs = 0;
     int gotoCands = 0, gotoReadDirs = 0;
 
-    HoverFade sideFade, tabFade;
+    HoverFade tabFade;
     HoverFade tabBtnFade;             // + e × delle schede (0 = +, i + 1 = × della scheda i)
     int wheelAcc = 0;                 // Ctrl+rotellina: rotelline ad alta risoluzione
 
@@ -342,24 +344,23 @@ struct App : UiState, PaneState, TableWin {
     int paneDrag = -1, paneDragAt0 = 0;
     float paneDragFrac0 = 0;
 
-    // Barra laterale
-    bool sideVisible = true;
-    float sideWidth = ui::SIDE_W;     // larghezza scelta (px a scala 100%, in impostazioni.txt)
+    // Barra laterale: aperta, larghezze, scorrimento e hover sono del motore (UI.sidebar, core/ui.h).
+    // Gli indici di hover (UI.sidebar.hover) sono quelli di sideHit: favs, Questo PC, drives; -3 titolo
+    // Preferiti, -2 freccia di Questo PC
     std::vector<SideItem> favs, drives;
-    int sideHover = -1;               // come sideHit: favs, Questo PC, drives; -3 titolo Preferiti, -2 freccia di Questo PC
     bool favOpen = true, drvOpen = true; // barra laterale aperta: preferiti, ramo delle unità sotto Questo PC
     // Preferiti col mouse (sidebar.cpp): premuto (al rilascio ci va; trascinato cambia posto),
     // punto di partenza, posizione d'inserimento durante il trascinamento (0…n, -1 se non si
-    // trascina); cestino sotto il mouse e cestino già cliccato una volta (il secondo clic toglie)
+    // trascina); cestino sotto il mouse. Il cestino già cliccato una volta è la conferma sul posto
+    // del motore (UI.confirm, CONFIRM_FAV)
     int favPress = -1, favPressX = 0, favPressY = 0, favDropAt = -1;
-    int favTrashHover = -1, favTrashArmed = -1;
+    int favTrashHover = -1;
     // Posto del cestino deciso all'ingresso del mouse nel preferito (favTrashPinAt), per percorso: a
     // sinistra della colonna delle frecce se lì c'erano il glifo o l'anello. Due, come HoverFade:
     // la voce sotto il mouse e quella il cui cestino sta uscendo
     struct FavTrashPin { std::wstring path; bool left = false; } favTrashPins[2];
     int sideOffHover = -1; // glifo "non raggiungibile" sotto il mouse (sideOffAt)
     HoverFade sideGlyphFade; // fondo del glifo sotto il mouse: cestino della voce i (2i), "non raggiungibile" (2i + 1)
-    float sideScroll = 0;
     uint64_t sideGen = 0;
     double sideLoadedAt = -1e9;
     double sideMs = 0, sideSlowMs = 0; // F12: lettura delle voci locali, ultimo giro di quelle lente (thread)
@@ -446,7 +447,7 @@ struct App : UiState, PaneState, TableWin {
     float topH, headH;
     float timesH = 0;                 // barra dei tempi (0 se spenta)
     float footH = 0;                  // sotto la lista: barra dei tempi più barra di stato
-    float sideW, sideTop, sideItemH;              // (tabH e capW, la barra del titolo: in UiState, core/ui.h)
+    // (tabH e capW, la barra del titolo, e la barra laterale: in UiState, core/ui.h)
     float btnW, navW;                             // barra del titolo e riga del percorso
     float navMenuW = 0;                           // ˅ della posizione dell'anteprima, accanto a ◨
     float profW = 0, profNameW = 0;               // pulsante dei profili, dopo ⚙, e il nome che mostra (0: niente nome)
@@ -679,6 +680,7 @@ static void drawDrop();                           // drag.cpp
 static void dropRetarget();                       // drag.cpp: la lista sotto un trascinamento è cambiata, senza movimento del mouse
 static void hoverFollowList();                    // input.cpp: hover ricalcolato dal mouse fermo, a ogni frame
 static bool statsAt(int x, int y);                // input.cpp: punto nel pannello F12, che copre ciò che sta sotto
+static bool listThumbEnd(bool keep);               // input.cpp: fine del trascinamento della barra di scorrimento (Esc: keep false)
 static void drawMarquee(bool preview);            // listmouse.cpp: il rettangolo, se è di questa lista
 static void mqReload(const Listing* o, const Listing* l); // listmouse.cpp: ricarica della cartella del rettangolo, che continua
 static void mqFollow(bool viewChanged); // listmouse.cpp: vista o geometria rifatte, l'inizio del rettangolo segue la sua voce

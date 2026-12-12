@@ -685,8 +685,8 @@ static void smartPasteText(const std::wstring& t) {
 
 // L'avviso è del riquadro di App: dentro un PaneOn (osservatore, lettura di un riquadro non attivo)
 // quello da cui viene, che lo mostra nella sua barra (DESIGN §7, "Avvisi dei riquadri")
-static void notice(const std::wstring& text, bool info) {
-    noticeSet(A.note, text, info);
+static void notice(const std::wstring& text, bool info, uint32_t icon) {
+    noticeSet(A.note, text, info, icon);
     // Arrivato durante un caricamento: dice qualcosa di nuovo (l'esito di un lavoro partito prima),
     // non della cartella che si lascia, e resta quando quel caricamento finisce (onListing)
     A.noticeGen = A.loading ? A.gen : 0;

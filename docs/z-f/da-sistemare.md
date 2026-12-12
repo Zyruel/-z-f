@@ -23,6 +23,40 @@ con `/zw:fix` (CLAUDE.md, "Il lavoro"). Il 2/12/2026 10 voci su
 
 ## Da correggere
 
+- [ ] **Le chiavi della barra laterale lette e scritte in due posti** (`/controllo` del prompt
+  094, probabile): `barra_laterale` e `barra_laterale_larghezza`, con i loro limiti, le scrive e le
+  legge il motore (`settingsText`, `settingsApply` in `core/settings.cpp`) e di nuovo [z]f per
+  profili, `schede.txt` e riavvio (`winPrevText`, `winPrevKey` in `app/z-f/settings.cpp`). Da fare,
+  su `dev-core`: due funzioni del motore (il testo delle due righe, una chiave letta) usate dai due.
+  Nello stesso passo, se serve: `SidebarRow::rightText` è una `std::wstring` costruita per ogni
+  unità a ogni frame (dubbio: il frame misurato è uguale a prima).
+
+- [ ] **Lo scorrimento della barra laterale non torna nei limiti quando il contenuto si accorcia**
+  (`/controllo` del prompt 094, dubbio; c'era già prima): `sidebarScrollClamp` si chiama solo
+  chiudendo una sezione (`sideToggleSection`). Con la barra scorsa in fondo, togliere un preferito o
+  ingrandire la finestra lascia un vuoto in fondo finché non si gira la rotellina. Da fare:
+  `sidebarScrollClamp(sideContentH())` dopo il layout.
+
+- [ ] **Un crash alla chiusura del processo principale** (trovato provando il prompt 094; c'era già
+  prima). z-f-dev avviato senza argomenti, con `schede.txt` di prova, e chiuso per PID (`taskkill`
+  senza `/F`) scrive `z-f-crash.txt`: eccezione 0xC0000005 a `+ 0x1EA4E` dell'exe, dopo "chiusura:
+  file salvati" nel registro. Due volte su tre il 12/12: con la build di `dev-zf` prima del 094
+  (commit `9c31301`) e con quella del 094, allo stesso indirizzo. Le finestre aperte con
+  `--new-window` (processi non principali) si sono chiuse senza errori in 12 prove. La mappa della
+  build (`LINK=/MAP`) mette l'indirizzo in `std::unordered_map<uint64_t, DirSize>::try_emplace`
+  (+0x9e), la cache di `dirsize.cpp`: Deduzione, un thread delle dimensioni che scrive nella cache
+  mentre l'uscita del processo la distrugge. Da fare: `/zw:fix`, con `uscita-prova.cpp` per le pile.
+
+- [ ] **Il cursore della barra di scorrimento trascinato non è un gesto in corso** (`input.cpp`,
+  controllo del prompt 088). Col cursore preso, tasti, scorciatoie e rotellina agiscono ancora
+  (con un gesto in corso agisce solo Esc: la voce "Un gesto in corso inibisce tutto…" qui sotto, e
+  `/controllo`, Interazione); il tasto destro su una voce, mosso, trascina i file. Dal 088 Esc torna allo scorrimento di prima
+  della pressione: se intanto Backspace, Alt+← o il tasto laterale hanno cambiato cartella,
+  Ctrl+Tab la scheda o Ctrl+rotellina la vista (anche dell'anteprima, `previewZoom`), la lista
+  nuova salta a quello scorrimento; il tasto destro apre il menu sotto il trascinamento. La strada:
+  trattarlo come la scheda in mano (`A.tdrag.busy()` in `onKey`, `onChar`, rotellina, tasti del
+  mouse, `WM_CONTEXTMENU`), con `listsBusy`.
+
 - [ ] **La fine dell'intestazione di un gruppo in Elenco ricopia i margini del nome** (trovato da
   `/controllo` nel prompt 080, dubbio): `tableGroupHeadsDraw` (`core/table-rows.cpp`) toglie
   `GAP_XS + GAP_S` come fa `listParts` (`app.cpp`) per il nome in una colonna. C'era già, tutto in

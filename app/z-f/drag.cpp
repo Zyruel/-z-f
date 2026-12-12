@@ -149,10 +149,10 @@ static void dropTargetIn(int x, int y) {
     } else if (onPathBar(x, y)) { // segmento del percorso
         int id = crumbHit(x, y);
         if (id >= 0 && id != CRUMB_ELL && !(id & 1) && !CB.segs[id / 2].path.empty()) set(DT_CRUMB, id, CB.segs[id / 2].path);
-    } else if (x < A.sideW && y >= A.sideTop) { // barra laterale
-        float fy = sideFavY(), h = A.sideItemH;
+    } else if (sidebarIn(x, y)) { // barra laterale
+        float fy = sideFavY(), h = A.sidebar.itemH;
         int nf = (int)A.favs.size();
-        if (y >= fy - sideSectionH() && y < fy) { // titolo "Preferiti": in fondo all'elenco
+        if (y >= fy - sidebarSectionH() && y < fy) { // titolo "Preferiti": in fondo all'elenco
             DD.kind = DT_FAVGAP; DD.favAt = nf;
         } else if (A.favOpen && y >= fy && y < fy + nf * h) {
             int i = (int)((y - fy) / h);
@@ -274,8 +274,8 @@ static void dropUpdate() {
     }
     DD.hoverPane = DD.pane;
     int sh = can && DD.kind == DT_SIDE ? DD.index : -1;
-    if (sh != A.sideHover) favTrashPinAt(sh); // il cestino di un preferito entra anche qui: il suo posto, come col mouse (sideHoverAt)
-    A.sideHover = sh;
+    if (sh != A.sidebar.hover) favTrashPinAt(sh); // il cestino di un preferito entra anche qui: il suo posto, come col mouse (sideHoverAt)
+    A.sidebar.hover = sh;
     A.tabHover = can && DD.kind == DT_TAB && !DD.pane ? DD.index : -1;
     A.tabCloseHover = A.tabPlusHover = false;
     dropDescribe();
@@ -312,7 +312,7 @@ static void dropEnd() {
     if (DD.obj) { DD.obj->Release(); DD.obj = nullptr; }
     if (DD.hoverPane) dropHoverOff(DD.hoverPane);
     DD.pane = DD.hoverPane = 0;
-    A.hover = A.sideHover = CB.hover = A.tabHover = -1;
+    A.hover = A.sidebar.hover = CB.hover = A.tabHover = -1;
     if (ListPane* p = pvPane()) p->hover = -1;
     if (!DD.own) KillTimer(A.hwnd, 8);
     A.dirty = true;
@@ -926,7 +926,7 @@ static void drawDrop() {
         rrect(A.listX + px(ui::GAP_S), A.listTop, itemsRight() - A.listX - px(ui::GAP_S) * 2, A.listH, r, C_SEL_EDGE, t);
         break;
     case DT_SIDE:
-        rrect(px(ui::GAP_S), sideItemY(DD.index), A.sideW - 1 - px(ui::GAP_M), A.sideItemH, r, C_SEL_EDGE, t);
+        rrect(px(ui::GAP_S), sideItemY(DD.index), A.sidebar.w - 1 - px(ui::GAP_M), A.sidebar.itemH, r, C_SEL_EDGE, t);
         break;
     case DT_FAVGAP: // linea d'inserimento tra i preferiti
         drawFavGap(DD.favAt);
