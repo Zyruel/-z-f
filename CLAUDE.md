@@ -95,7 +95,7 @@ dice dove).
 ## Convenzioni del codice
 
 - **Disegno:**
-  - primitive: `rect`, `rrect` (angoli arrotondati via shader), `drawText`, `drawUiIcon` (font di icone di Windows), `drawIcon` (icone della shell);
+  - primitive: `rect`, `rrect` (angoli arrotondati via shader), `drawText`, `drawUiIcon` (font di icone di Windows), `drawIcon` (icone della shell), `graphQuad` (un tratto di grafico con l'area sotto, via shader);
   - un frame si disegna solo se `A.dirty`, o se un'animazione ha impostato `A.animActive`.
 - **Animazioni:** solo con `approach` e `hoverFadeUpdate`/`hoverAlpha`, `easeOut` (`core/anim.h`) e
   `fadeA`, con le costanti `ui::TAU_*` e `ui::DUR_*`.
@@ -113,6 +113,11 @@ dice dove).
     l'unica animazione continua, solo dove l'utente guarda (DESIGN §5);
   - le barre in fondo: `drawBarBand`, `drawBarCount`, `drawBarView`/`barViewW` (`core/draw.cpp`),
     disegnate da destra;
+  - il grafico degli ultimi secondi (`core/graph.cpp`, su `dev-core`): la storia `GraphHist` dell'app,
+    solo sul thread dell'interfaccia (`graphInit`, `graphPush` col campione che il thread consegna,
+    `graphAt`, `graphMax`), la scala `graphTop` (fissa, o sul massimo tondo anche nell'unità dei
+    byte), `graphDraw`, il campione sotto il mouse `graphAgeAt` e il tooltip `graphTip`
+    (`core/tooltip.cpp`);
   - l'interruttore `drawSwitch` (`core/draw.cpp`, `ui::TAU_SWITCH`), con un'animazione per
     interruttore dell'app (sotto zero: niente animazione alla comparsa);
   - la conferma sul posto ("Elimina?", "Togli?"), una per finestra in `UI.confirm` con le regole

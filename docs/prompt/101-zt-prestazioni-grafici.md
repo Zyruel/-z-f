@@ -1,5 +1,5 @@
 # 101 · [z]t, sesta fase: Prestazioni, i grafici
-Stato: pronto · Dopo: 100 · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t`
+Stato: pronto · Dopo: — (100 chiuso) · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t`
 
 ## Obiettivo
 La parte Prestazioni di [z]t mostra i grafici degli ultimi 60 secondi di CPU (anche per
