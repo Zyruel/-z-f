@@ -11,6 +11,20 @@ schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando u
 le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
 `docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
 
+## Il motore: il grafico degli ultimi secondi (prompt 100, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]t (101) lo adotti. Provato il 12/12 con i
+messaggi alla finestra, a scala 100%: `build.bat motore avvio` zero avvisi (MSVC e zig, frame 0,05
+ms); a schermo i due grafici nei due temi (`--chiaro`), la crescita da destra (40 campioni su 60),
+la seconda serie arancio, la scala del disco tonda ("su 5 MB/s"), un campione nuovo al secondo.
+Da provare con il mouse vero (con i messaggi l'hover non resta):
+- [ ] sul grafico la linea verticale di 1 px in C_DIM sul campione sotto il mouse, che salta da un
+      campione all'altro; fuori dal grafico sparisce;
+- [ ] fermo, il tooltip: il nome del grafico, una riga per serie ("Lettura", "Scrittura") con il
+      valore, e "12 s fa" ("adesso" sull'ultimo); spostandosi tra i campioni cambia subito; col mouse
+      fermo, al campione nuovo il valore cambia (il grafico si sposta sotto il mouse); fermo sulla
+      parte ancora vuota del "Processore", quando i campioni ci arrivano compaiono linea e tooltip.
+
 ## Il motore: la barra laterale (prompt 093, motore-minimo, dicembre 2026)
 
 Nel programma minimo (`build.bat motore`), prima che [z]f (094) e [z]t (095) la adottino. Provato il

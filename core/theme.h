@@ -62,6 +62,7 @@
     X(C_KNOB_ON,        rgba(0x10, 0x10, 0x10),            rgba(0xff, 0xff, 0xff))         /* pallino di un interruttore acceso, sul fondo C_ACCENT */ \
     X(C_SEL_EDGE_PARENT, rgba(0x3a, 0x8e, 0xd0, 153),      rgba(0x00, 0x78, 0xd4, 153))    /* pillola dell'unità che contiene la cartella aperta (C_SEL_EDGE al 60%) */ \
     X(C_ACCENT_60,      rgba(0x4a, 0xa3, 0xff, 153),       rgba(0x00, 0x5f, 0xb8, 153))    /* guida scelta di una scheda trascinata (C_ACCENT al 60%) */ \
+    X(C_GRAPH_2,        rgba(0xff, 0xa9, 0x4d),            rgba(0xb3, 0x5a, 0x00))         /* seconda serie di un grafico (scrittura, invio), sola linea sopra l'area C_ACCENT: sopra 3:1 su C_INPUT nei due temi */ \
     /* Sintassi nell'anteprima formattata (JSON, e XML con gli stessi: SYN_TAG, SYN_ATTR, SYN_ENTITY in */ \
     /* preview.cpp): punteggiatura e commenti in C_DIM, il resto C_TEXT. */ \
     /* Contrasti su C_BG: scuro 11,4 6,5 10 5,8; chiaro 7,7 7,8 4,6 8,6 */ \
@@ -158,6 +159,12 @@ constexpr int SPIN_DOTS = 8;
 constexpr float SPIN_DOT = 3, SPIN_SIZE = 1.0f, SPIN_MIN_ALPHA = 0.2f;
 // Pallino su ⚙ quando c'è una versione nuova pronta: diametro, distanza dall'angolo in alto a destra
 constexpr float BADGE = 6, BADGE_INSET = 8;
+// Grafico degli ultimi secondi (core/graph.cpp): spessore della linea (con px(), almeno 1: 2 px dal
+// 200%, come il contorno dell'interruttore), opacità dell'area sotto la prima serie, parti tra le
+// righe orizzontali (4: righe a 25, 50 e 75%). I dati stanno a GAP_XS dal bordo del fondo, così
+// l'area non esce dagli angoli arrotondati (R_S)
+constexpr float GRAPH_LINE = 1, GRAPH_AREA_ALPHA = 0.25f;
+constexpr int GRAPH_GRID = 4;
 
 // --- testo ------------------------------------------------------------------------------
 constexpr int FONT_PX = 13, FONT_MIN = 10, FONT_MAX = 24; // una sola dimensione in tutta l'interfaccia

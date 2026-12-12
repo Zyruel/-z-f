@@ -1,6 +1,7 @@
 // Tenere allineato con kShaderSrc in gfx.cpp (usato quando fxc manca).
 cbuffer C : register(b0) { float2 inv; float2 pad; };
-// sh = (half width, half height, radius, border): radius > 0 is a rounded rect, uv = offset from its center
+// sh = (half width, half height, radius, border): radius > 0 is a rounded rect, uv = offset from its center;
+// radius < 0 is a graph stroke (graphQuad in gfx.cpp)
 struct VI { float2 p : POSITION; float2 uv : TEXCOORD0; float4 c : COLOR; float4 sh : TEXCOORD1; };
 struct VO { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float4 c : COLOR; float4 sh : TEXCOORD1; };
 VO vs(VI i) {
@@ -19,6 +20,16 @@ SamplerState s : register(s0);
 struct PO { float4 c : SV_Target0; float4 a : SV_Target1; };
 PO ps(VO i) {
     PO o;
+    if (i.sh.z < 0.0) { // graph stroke: segment from (0,0) to sh.xy (uv = offset from its start), half width -sh.z, area below it with alpha sh.w
+        float2 b = i.sh.xy;
+        float h = saturate(dot(i.uv, b) / dot(b, b));
+        float ln = saturate(0.5 - (length(i.uv - b * h) + i.sh.z));
+        float m = (i.uv.x >= 0.0 && i.uv.x < b.x) ? 1.0 : 0.0; // the area only between the two points: the pixel center decides, so two strokes never both cover a pixel
+        float ar = saturate(i.uv.y - b.y * saturate(i.uv.x / b.x) + 0.5) * m * i.sh.w;
+        o.c = float4(i.c.rgb, 1.0);
+        o.a = ((ln + (1.0 - ln) * ar) * i.c.a).xxxx;
+        return o;
+    }
     if (i.sh.z > 0.0) { // rounded rect: signed distance from the edge, 1 px antialiasing
         float2 q = abs(i.uv) - i.sh.xy + i.sh.z;
         float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - i.sh.z;
