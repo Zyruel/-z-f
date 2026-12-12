@@ -12,7 +12,7 @@
 | [104 · [z]f: l'icona "[f]"](104-zf-icona-f.md) | pronto · ramo `dev-zf` | 103 | 105 |
 | [105 · [z]t: l'icona "[t]"](105-zt-icona-t.md) | pronto · ramo `dev-zt` | 103 (101 chiuso) | 104 |
 
-**In sospeso:** `CLAUDE.md` (la voce `drawFold` tra i componenti del motore) e la riga `drawFold` in `.claude/skills/controllo/SKILL.md`: modifiche della sessione del 106, non committate; le prende il loro commit. Dopo il push, manca lo sguardo di Zyruel al README di suite su GitHub.
+**In sospeso:** dopo il push, manca lo sguardo di Zyruel al README di suite su GitHub.
 
 Il prossimo passo si sceglie con Zyruel da `docs/z-f/idee.md` e diventa un prompt qui.
 
