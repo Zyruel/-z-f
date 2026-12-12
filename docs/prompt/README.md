@@ -8,7 +8,6 @@
 | --- | --- | --- | --- |
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
-| [105 · [z]t: l'icona "[t]"](105-zt-icona-t.md) | in corso · ramo `dev-zt` | — (103 e 101 chiusi; il 104 è chiuso) | — |
 
 **In sospeso:** dopo il push, manca lo sguardo di Zyruel al README di suite su GitHub.
 
