@@ -39,6 +39,11 @@
       "Bash(python -I prove/clic.py:*)",
       "Bash(bash prove/dati-dev.sh:*)",
       "Bash(python -I prove/rotella.py:*)",
+      "Bash(python -I -X utf8 prove/finestra-prova.py:*)",
+      "Bash(python -I -X utf8 .claude/skills/controllo/documenti.py:*)",
+      "Bash(cmd //c '.\\build_zig.bat:*)",
+      "Bash(git grep:*)",
+      "mcp__ccd_session_mgmt__archive_session",
       "mcp__ccd_pr__get_status",
       "mcp__ccd_pr__bind_pr"
     ]

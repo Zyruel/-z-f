@@ -230,6 +230,11 @@ gh auth status
     un blocco tra le finestre e una coda di tentativi: tre ricontrolli, tre volte errori veri nel
     codice appena scritto, e la sessione del rilascio è arrivata a 522k di contesto con 86 giri
     oltre i 400k. Un punto incerto fra le due classi lo decide Zyruel.
+- **`da-sistemare.md` lungo:** dopo il controllo, se `docs/z-f/da-sistemare.md` (e quello di ogni
+  altra app che esce) ha più di 15 voci aperte, si scrive un prompt di correzioni per area (motore,
+  [z]f, [z]t), con le voci raggruppate per modulo e `/zw:fix` nei passi, da fare all'inizio del
+  ciclo dopo; il rilascio non lo aspetta. Nella 1.0.0-beta.14 le voci sono passate da 15 a 41
+  senza nessuna sessione su di loro.
 - **Le prove a mano aperte** in `prove\da-verificare.md` per questa versione: prima di pubblicare
   si propone a Zyruel una sessione di prove a schermo fatta da Claude, quando lui è al PC (per
   premere "Consenti", `/prova` sezione 4), con `/prove-schermo` e quelle sezioni come argomento. Le prove che Claude non può fare (un dialogo

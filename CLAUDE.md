@@ -57,7 +57,10 @@ dice dove).
     Un'app unisce `dev-core` nel suo ramo e lì si adatta;
   - la cartella principale `Projects\-z-` sta su `dev`, il punto d'incontro: lì vivono la coda dei
     prompt, le skill, gli hook, `CLAUDE.md` e `docs/README.md`, e lì un prompt si apre, va in corso
-    e si chiude (commit "Coda: …"). Il codice e i documenti della sua area (ARCHITETTURA, NOVITA, il
+    e si chiude (commit "Coda: …"). **Il commit alla chiusura:** `/zw:close` di un prompt della
+    coda, con le prove e `/controllo` passati, committa senza chiedere sul ramo dell'area e la
+    "Coda:" su `dev`; il push resta su richiesta di Zyruel (nella 1.0.0-beta.14 61 messaggi su 325
+    chiedevano un commit, nessuno rifiutato; due push sì). Il codice e i documenti della sua area (ARCHITETTURA, NOVITA, il
     DESIGN dell'app, le prove da verificare) vanno sul ramo dell'area, nella sua copia; una sessione
     comincia lì con `git merge dev` se `dev` è avanti;
   - su `dev` il codice entra solo con un'unione (`.githooks/pre-commit` lo controlla): il ramo di
@@ -256,8 +259,21 @@ correzioni e plugin in una sessione sola hanno dato 46 giri oltre 400k, gli unic
 Una domanda di Zyruel sul modo di lavorare (sessioni, fasi, ordine) ha sempre una risposta scritta
 prima di ripresentare il piano.
 
+**Le sessioni figlie** (avviate da un'altra sessione; il brief lo ripete): non possono cambiare
+`.claude/` della cartella principale (skill, hook, impostazioni), quindi scrivono la modifica
+esatta (file, testo vecchio, testo nuovo) nel resoconto finale e la applica la sessione madre;
+una decisione presa in una figlia si scrive e si toglie dalla lista "Per Zyruel" del piano; a
+lavoro finito, committato e senza nulla in sospeso, la figlia si archivia da sola (permesso di
+Zyruel). Nella 1.0.0-beta.14: 9 modifiche a `.claude/` rifiutate in 5 sessioni figlie, una
+sessione in più per due righe di `/prova`, circa 24 messaggi di Zyruel per instradare e
+archiviare, una decisione chiesta due volte.
+
 Dopo:
 - misurare e controllare il log (`/prova`);
+- le prove nuove le fa la sessione, prima di `/zw:close`, con `prove/finestra-prova.py` (`/prova`
+  §8): in `prove\da-verificare.md` restano scritte solo quelle che i messaggi non possono fare, e
+  un difetto trovato va in `da-sistemare.md` (nella 1.0.0-beta.14 il file è passato da 174 a 255
+  voci aperte, con una sola sessione di prove);
 - aggiornare `docs/z-f/ARCHITETTURA.md` (funzione, misure, tabella dei moduli), `NOVITA.md` (sezione della
   versione in corso, nella sua parte: Novità, Ottimizzazioni o Correzioni) e il DESIGN (comune o dell'app); il README solo se cambia qualcosa per chi usa [z]f (elenco
   "Cosa sa fare", scorciatoie), restando breve;

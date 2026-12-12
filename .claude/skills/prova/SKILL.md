@@ -429,7 +429,9 @@ Valgono per ogni prova a schermo, con i messaggi o con lo strumento:
     diversi). Ridotta a icona la finestra non ha area interna (0 × 0) e `foto` dice "cattura
     vuota". Per guardare da vicino (antialias, linee di 1 px, bordi) `--ritaglio x y w h --scala
     n`: solo quel rettangolo, ingrandito n volte a pixel netti (fino a 16; dal 100, su
-    `dev-core` e nei rami che l'hanno unito), invece di uno script scritto sul momento;
+    `dev-core` e nei rami che l'hanno unito), invece di uno script scritto sul momento: Pillow
+    con `python -I` non si carica (è nei pacchetti dell'utente, che `-I` esclude; 3 errori nella
+    1.0.0-beta.14);
   - `clic x y [ctrl|maiusc]`, `doppio x y`, `destro x y` (WM_RBUTTONDOWN e UP, come il mouse: il
     menu si apre, e uno aperto altrove si chiude), `muovi x y`, `trascina x0 y0 x1 y1`;
   - `tasto <vk> [ripeti|alt]`, `testo <testo>` (un WM_CHAR per carattere, il filtro) e
@@ -746,6 +748,10 @@ della finestra"), e il codice dice il thread.
 
 ## 8. Cosa resta
 
-Le prove a mano che restano (perché servono Zyruel, un dialogo Apri/Salva, una rete o un disco
-che non c'è) si scrivono subito in `prove\da-verificare.md`, nella sezione della funzione, con
-cosa è già stato provato e da chi. Le misure vanno in `docs/z-f/ARCHITETTURA.md` ("Misurato: …").
+Prima di `/zw:close` la sessione fa lei, con `finestra-prova.py` (sezione 4.1), le prove della
+funzione che scriverebbe in `prove\da-verificare.md`: clic, tasti, menu, foto. Si scrivono lì solo
+quelle che i messaggi non possono fare (4.2) e che Claude può fare con lo schermo, e in
+`prove\solo-zyruel.md` quelle che servono Zyruel (un dialogo Apri/Salva, una rete o un disco che
+non c'è, un giudizio a occhio, 175%), nella sezione della funzione, con cosa è già stato provato e
+da chi; un difetto trovato va in `docs/z-f/da-sistemare.md`. Nella 1.0.0-beta.14 ogni prompt
+lasciava 1–8 prove aperte: `da-verificare.md` da 174 a 255 voci, con una sola sessione di prove. Le misure vanno in `docs/z-f/ARCHITETTURA.md` ("Misurato: …").
