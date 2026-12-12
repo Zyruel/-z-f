@@ -427,7 +427,9 @@ Valgono per ogni prova a schermo, con i messaggi o con lo strumento:
     bordi di DWM: la x è quella dell'area interna più l'origine che dice `misura` (8, 0; il
     12/12 la foto della finestra era quella dell'area interna spostata di 8 pixel, 0 pixel
     diversi). Ridotta a icona la finestra non ha area interna (0 × 0) e `foto` dice "cattura
-    vuota";
+    vuota". Per guardare da vicino (antialias, linee di 1 px, bordi) `--ritaglio x y w h --scala
+    n`: solo quel rettangolo, ingrandito n volte a pixel netti (fino a 16; dal 100, su
+    `dev-core` e nei rami che l'hanno unito), invece di uno script scritto sul momento;
   - `clic x y [ctrl|maiusc]`, `doppio x y`, `destro x y` (WM_RBUTTONDOWN e UP, come il mouse: il
     menu si apre, e uno aperto altrove si chiude), `muovi x y`, `trascina x0 y0 x1 y1`;
   - `tasto <vk> [ripeti|alt]`, `testo <testo>` (un WM_CHAR per carattere, il filtro) e
