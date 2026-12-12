@@ -457,10 +457,17 @@ static void sideLoad(bool media = false) {
     if (workStart<sideRun>(L)) g_sideRunning = true;
 }
 
+// I preferiti cambiano posto o uno se ne va: la conferma del cestino (UI.confirm), che li conta per
+// indice, indicherebbe un altro preferito
+static void favConfirmDrop() {
+    if (UI.confirm.id >= CONFIRM_FAV && UI.confirm.id < CONFIRM_PROFILE) confirmCancel();
+}
+
 // Preferiti letti (dal file o, al primo avvio, quelli predefiniti). Le cartelle aggiunte prima del
 // loro arrivo (Ctrl+D o un trascinamento nei primi istanti) vanno in fondo: favSave le ha tenute
 // solo in memoria, perché salvare allora avrebbe riscritto il file con loro sole. true se ce n'erano.
 static bool favAdopt(std::vector<SideItem>& loaded) {
+    favConfirmDrop();
     bool early = false;
     for (SideItem& f : A.favs) {
         bool dup = false;
@@ -740,6 +747,7 @@ static void sideOpen(const SideItem& it, bool newTab) {
 // Chi chiama salva (favSave) e avvisa: così più cartelle insieme fanno un salvataggio solo.
 static void favPut(const std::wstring& path, int at, bool file = false) {
     if (path.empty()) return;
+    favConfirmDrop();
     int i = favIndex(path);
     at = std::max(0, std::min(at, (int)A.favs.size()));
     if (i >= 0) {
@@ -766,6 +774,7 @@ static void favToggle(const std::wstring& path, bool file = false) {
     file = file || zipNameEnd(path, path.size());
     int i = favIndex(path);
     if (i >= 0) {
+        favConfirmDrop();
         file = A.favs[i].file;
         A.favs.erase(A.favs.begin() + i);
         notice(file ? L"Tolto dai preferiti" : L"Tolta dai preferiti", true);
@@ -780,6 +789,7 @@ static void favToggle(const std::wstring& path, bool file = false) {
 static void favMove(int i, int d) {
     int j = i + d;
     if (i < 0 || j < 0 || i >= (int)A.favs.size() || j >= (int)A.favs.size()) return;
+    favConfirmDrop();
     std::swap(A.favs[i], A.favs[j]);
     favSave();
     A.dirty = true;
@@ -796,41 +806,36 @@ static const SideItem& sidePc() {
     return pc;
 }
 
-static float sideSectionH() { return floorf(A.rowH * ui::SIDE_SECTION_H); }
+// La geometria è del motore (sidebarContentY, sidebarSectionH, UI.sidebar.itemH, sidebarChevronX):
+// qui solo quella del contenuto di [z]f.
 // Preferiti aperti: le voci, o una riga per il suggerimento se non ce ne sono
 static float sideFavH() {
     if (!A.favOpen) return 0;
-    return A.favs.empty() ? A.sideItemH : A.favs.size() * A.sideItemH;
+    return A.favs.empty() ? A.sidebar.itemH : A.favs.size() * A.sidebar.itemH;
 }
 static float sideContentH() {
     size_t n = 1 + (A.drvOpen ? A.drives.size() : 0); // Questo PC e le unità
-    return sideSectionH() + sideFavH() + px(ui::GAP_L) + n * A.sideItemH + px(ui::GAP_M);
-}
-static float sideMaxScroll() {
-    float vis = (float)G.h - A.sideTop;
-    return std::max(0.0f, sideContentH() - vis);
+    return sidebarSectionH() + sideFavH() + px(ui::GAP_L) + n * A.sidebar.itemH + px(ui::GAP_M);
 }
 
 // Posizioni verticali (schermo): prima voce dei preferiti e "Questo PC" (le unità seguono)
-static float sideFavY() { return A.sideTop - floorf(A.sideScroll) + sideSectionH(); }
+static float sideFavY() { return sidebarContentY() + sidebarSectionH(); }
 static float sidePcY() { return sideFavY() + sideFavH() + px(ui::GAP_L); }
 // Bordo superiore della voce i (favs, poi Questo PC e drives), come la indicizza sideHit
 static float sideItemY(int i) {
     int nf = (int)A.favs.size();
-    return i < nf ? sideFavY() + i * A.sideItemH : sidePcY() + (i - nf) * A.sideItemH;
+    return i < nf ? sideFavY() + i * A.sidebar.itemH : sidePcY() + (i - nf) * A.sidebar.itemH;
 }
-// Freccia del ramo di Questo PC: stessa colonna di quella dei titoli
-static float sideChevronX() { return A.sideW - 1 - px(ui::SIDE_PAD) - F.lineH; }
-
-// Indice della voce (favs, poi Questo PC e drives); -3 titolo "Preferiti", -2 freccia di Questo PC; -1 niente
+// Indice della voce (favs, poi Questo PC e drives); -3 titolo "Preferiti", -2 freccia di Questo PC
+// (nella colonna delle frecce dei titoli, sidebarChevronX); -1 niente
 static int sideHit(int x, int y) {
-    if (A.sideW <= 0 || x >= A.sideW || y < A.sideTop || y >= G.h) return -1;
+    if (!sidebarIn(x, y)) return -1;
     float fy = sideFavY(), py = sidePcY();
     int nf = (int)A.favs.size(), nd = (int)A.drives.size();
-    if (y >= fy - sideSectionH() && y < fy) return -3;
-    if (A.favOpen && y >= fy && y < fy + nf * A.sideItemH) return (int)((y - fy) / A.sideItemH);
-    if (y >= py && y < py + A.sideItemH) return x >= sideChevronX() - px(ui::GAP_S) ? -2 : nf;
-    if (A.drvOpen && y >= py + A.sideItemH && y < py + (nd + 1) * A.sideItemH) return nf + (int)((y - py) / A.sideItemH);
+    if (y >= fy - sidebarSectionH() && y < fy) return -3;
+    if (A.favOpen && y >= fy && y < fy + nf * A.sidebar.itemH) return (int)((y - fy) / A.sidebar.itemH);
+    if (y >= py && y < py + A.sidebar.itemH) return x >= sidebarChevronX() - px(ui::GAP_S) ? -2 : nf;
+    if (A.drvOpen && y >= py + A.sidebar.itemH && y < py + (nd + 1) * A.sidebar.itemH) return nf + (int)((y - py) / A.sidebar.itemH);
     return -1;
 }
 
@@ -839,7 +844,7 @@ static void sideToggleSection(int hit) {
     if (hit == -3) A.favOpen = !A.favOpen;
     else if (hit == -2) A.drvOpen = !A.drvOpen;
     else return;
-    A.sideScroll = std::min(A.sideScroll, sideMaxScroll());
+    sidebarScrollClamp(sideContentH());
     settingsSave();
     A.dirty = true;
 }
@@ -857,57 +862,70 @@ static const SideItem* sideItem(int i) {
 // questo il clic vale al rilascio, come nella navigazione di Explorer. Sotto il mouse ha a destra
 // un cestino, nella colonna delle frecce dei titoli (o alla sua sinistra, se lì c'è il glifo "non
 // raggiungibile" o l'anello: favTrashX): il primo clic chiede conferma sul posto
-// ("Togli?" in C_ERR), il secondo toglie. Uscendo dalla voce o con Esc la conferma si annulla:
-// niente dialoghi.
+// ("Togli?" in C_ERR), il secondo, sul cestino o sulla domanda, toglie. È la conferma del motore
+// (confirm*, core/draw.cpp), con le sue regole: niente dialoghi.
 
 static float favTrashX(int i);
+static int favArmed();
+static float favTogliW();
+static float favTogliRight(int i);
 
 // Cestino del preferito sotto il mouse: indice, o -1. Nella colonna delle frecce fino al bordo; con
 // il glifo "non raggiungibile" o l'anello alla sua destra, solo fino a loro (favTrashX, sideOffAt).
-// Il glifo arrivato dopo, alla sinistra del cestino (sideGlyphX), resta fuori da GAP_S in giù
+// Il glifo arrivato dopo, alla sinistra del cestino (sideGlyphX), resta fuori da GAP_S in giù.
+// Armato comprende anche "Togli?" e lo spazio fino al cestino, che confermano come lui (manina,
+// tooltip e clic insieme, come "Elimina?" nella tendina dei profili)
 static int favTrashAt(int x, int y) {
     int si = sideHit(x, y);
     if (si < 0 || si >= (int)A.favs.size()) return -1;
-    float tx = favTrashX(si), chx = sideChevronX();
-    if (x < tx - px(ui::GAP_S)) return -1;
+    float tx = favTrashX(si), chx = sidebarChevronX();
+    float left = favArmed() == si ? favTogliRight(si) - favTogliW() : tx - px(ui::GAP_S);
+    if (x < left || panelEdgeAt(x, y) == EDGE_SIDE) return -1; // la fascia del bordo allarga la barra
     return tx < chx && x >= chx - px(ui::GAP_XS) ? -1 : si;
 }
 
 // Posizione d'inserimento (0…n) più vicina al punto y, tra le voci dei preferiti
 static int favGapAt(int y) {
-    int at = (int)floorf((y - sideFavY()) / A.sideItemH + 0.5f);
+    int at = (int)floorf((y - sideFavY()) / A.sidebar.itemH + 0.5f);
     return std::max(0, std::min((int)A.favs.size(), at));
 }
 
 // Linea d'inserimento tra i preferiti: trascinando un preferito o dei file da fuori (drag.cpp)
 static void drawFavGap(int at) {
-    float ly = sideFavY() + (A.favOpen ? at * A.sideItemH : 0), eh = std::max(1.0f, px(ui::EDGE));
-    rrect(px(ui::GAP_S), floorf(ly - eh * 0.5f), A.sideW - 1 - px(ui::GAP_M), eh, eh * 0.5f, C_SEL_EDGE);
+    float ly = sideFavY() + (A.favOpen ? at * A.sidebar.itemH : 0), eh = std::max(1.0f, px(ui::EDGE));
+    rrect(px(ui::GAP_S), floorf(ly - eh * 0.5f), A.sidebar.w - 1 - px(ui::GAP_M), eh, eh * 0.5f, C_SEL_EDGE);
 }
 
-static bool favDisarm() { // true se c'era una conferma da annullare (Esc)
-    if (A.favTrashArmed < 0) return false;
-    A.favTrashArmed = -1;
-    A.dirty = true;
+// Il preferito con il cestino cliccato una volta (la conferma del motore), o -1
+static int favArmed() {
+    int i = UI.confirm.id - CONFIRM_FAV;
+    return UI.confirm.id >= CONFIRM_FAV && UI.confirm.id < CONFIRM_PROFILE && i < (int)A.favs.size() ? i : -1;
+}
+
+// L'id della conferma del preferito sotto il mouse (sideHit), o -1 fuori dai preferiti
+static int favConfirmId(int si) { return si >= 0 && si < (int)A.favs.size() ? CONFIRM_FAV + si : -1; }
+
+static const wchar_t kFavTogli[] = L"Togli?";
+
+// Una pressione del tasto sinistro nella finestra con una conferma accesa (WM_LBUTTONDOWN), prima di
+// ogni altra cosa sotto il mouse: sul cestino o su "Togli?" del preferito armato toglie il preferito
+// (true: il clic è finito qui), altrove annulla e il clic prosegue (confirmPress)
+static bool favConfirmPress(int x, int y) {
+    int si = x < A.sidebar.w ? sideHit(x, y) : -1, armed = favArmed();
+    bool onAsk = armed >= 0 && favTrashAt(x, y) == armed; // con "Togli?"
+    if (!confirmPress(favConfirmId(si), onAsk, false)) return false;
+    A.favTrashHover = -1;
+    favToggle(A.favs[armed].path); // salva e avvisa ("Tolta dai preferiti", "Tolto" per un file)
     return true;
 }
 
-// Pressione nella barra laterale: true se riguarda un preferito (cestino o voce)
+// Pressione nella barra laterale: true se riguarda un preferito (cestino o voce). Il secondo clic
+// sul cestino l'ha già preso favConfirmPress
 static bool favMouseDown(int x, int y) {
     int t = favTrashAt(x, y);
-    if (t >= 0) {
-        if (A.favTrashArmed == t) { // secondo clic: si toglie
-            A.favTrashArmed = A.favTrashHover = -1;
-            favToggle(A.favs[t].path); // salva e avvisa ("Tolta dai preferiti", "Tolto" per un file)
-        } else {
-            A.favTrashArmed = t;
-        }
-        A.dirty = true;
-        return true;
-    }
+    if (t >= 0) { confirmSet(CONFIRM_FAV + t); return true; } // il primo clic chiede conferma
     int si = sideHit(x, y);
     if (si < 0 || si >= (int)A.favs.size()) return false;
-    favDisarm();
     A.favPress = si;
     A.favPressX = x;
     A.favPressY = y;
@@ -980,7 +998,7 @@ static bool sameShare(const std::wstring& a, const std::wstring& b) {
 // La riga della voce i (come sideHit) si vede tutta, nella parte della barra scorsa fin lì
 static bool sideRowShown(int i) {
     float y = sideItemY(i);
-    return y >= A.sideTop && y + A.sideItemH <= (float)G.h;
+    return y >= A.sidebar.top && y + A.sidebar.itemH <= A.sidebar.bottom;
 }
 
 // Esito della lettura della cartella p (err 0: letta). Se la condivisione non si è aperta, le voci
@@ -999,7 +1017,7 @@ static bool sideNetResult(const std::wstring& p, DWORD err) {
             if (mark ? samePath(f.path, p) || insidePath(p, f.path) || insidePath(f.path, p) : sameShare(f.path, p))
                 sideOffSet(f, mark, now);
     }
-    if (!err || A.sideW <= 0) return false;
+    if (!err || A.sidebar.w <= 0) return false;
     // La spiega il glifo che mostra ora proprio questo errore di rete, o quello di una lettera che non
     // c'è più (ogni errore lì viene da quello). Il glifo di prima, con un altro errore, no: "percorso
     // non trovato" su G: si dice anche se G: aveva ancora il glifo
@@ -1018,11 +1036,10 @@ static bool sideNetResult(const std::wstring& p, DWORD err) {
 // l'hover in dissolvenza, e armato resta; non mentre si riordina
 static float favTrashIn(int i) {
     if (i < 0 || i >= (int)A.favs.size() || A.favDropAt >= 0) return 0;
-    return A.favTrashArmed == i ? 1.0f : hoverAlpha(A.sideFade, i);
+    return favArmed() == i ? 1.0f : hoverAlpha(A.sidebar.fade, i);
 }
 
-// La conferma del cestino armato, accanto al cestino (drawSidebar, sideGlyphX)
-static const wchar_t kFavTogli[] = L"Togli?";
+// La conferma del cestino armato, kFavTogli, accanto al cestino (drawSidebar, sideGlyphX)
 static float favTogliW() { return (float)textWidth(kFavTogli, (int)wcslen(kFavTogli)); }
 
 // Il glifo o l'anello occupano la colonna delle frecce del preferito
@@ -1059,7 +1076,7 @@ static bool favTrashLeft(int i) {
 }
 
 // Il posto a sinistra della colonna delle frecce, a GAP_M: del cestino o del glifo che gli cede la colonna
-static float sideLeftSlotX() { return sideChevronX() - ((float)F.lineH + px(ui::GAP_M)); }
+static float sideLeftSlotX() { return sidebarChevronX() - ((float)F.lineH + px(ui::GAP_M)); }
 
 // Dove sta il cestino del preferito i: nella colonna delle frecce; se lì c'è il glifo "non
 // raggiungibile" (o l'anello di un preferito-file che si apre), che resta fermo, alla sua sinistra.
@@ -1067,15 +1084,16 @@ static float sideLeftSlotX() { return sideChevronX() - ((float)F.lineH + px(ui::
 // del glifo (DESIGN §7). Il posto si decide all'ingresso del mouse (favTrashPinAt): se glifo o anello
 // compaiono dopo (rete lenta, LOADING_AFTER), si mettono loro alla sinistra del cestino
 // (sideGlyphX), che sotto il mouse non salta
-static float favTrashX(int i) { return favTrashLeft(i) ? sideLeftSlotX() : sideChevronX(); }
+static float favTrashX(int i) { return favTrashLeft(i) ? sideLeftSlotX() : sidebarChevronX(); }
+static float favTogliRight(int i) { return favTrashX(i) - px(ui::GAP_M); }
 
 // Dove stanno il glifo "non raggiungibile" e l'anello della voce i (come sideHit): nella colonna
 // delle frecce; in un preferito con il cestino già lì (favTrashPinAt), alla sinistra del cestino, e
 // con il cestino armato anche di "Togli?", che resta accanto al cestino che ha cliccato
 static float sideGlyphX(int i) {
-    if (i < 0 || i >= (int)A.favs.size() || favTrashIn(i) <= 0 || favTrashLeft(i)) return sideChevronX();
+    if (i < 0 || i >= (int)A.favs.size() || favTrashIn(i) <= 0 || favTrashLeft(i)) return sidebarChevronX();
     float x = sideLeftSlotX();
-    if (A.favTrashArmed == i) x -= favTogliW() + px(ui::GAP_M);
+    if (favArmed() == i) x -= favTogliW() + px(ui::GAP_M);
     return x;
 }
 
@@ -1105,130 +1123,90 @@ static int sideFind(const SideItem& it) {
 static bool sideReconnecting(const SideItem& it);
 
 static void drawSidebar(double dt) {
-    if (A.sideW <= 0) return;
-    float x0 = 0, w = A.sideW - 1;
-    float top = A.sideTop, bottom = (float)G.h;
-    float textOff = floorf((A.sideItemH - F.lineH) * 0.5f);
-    float secOff = floorf((sideSectionH() - F.lineH) * 0.5f) + px(ui::GAP_XS);
-    // Fino in fondo alla finestra: il filtro e le barre in basso stanno a destra (render.cpp)
-    rect(x0, top, A.sideW, bottom - top, C_TABBAR);
-    rect(A.sideW - 1, top, 1, bottom - top, A.colDrag == EDGE_SIDE ? C_SEL_EDGE : C_LINE);
+    if (A.sidebar.w <= 0) return;
+    // Superficie, bordo (acceso mentre si trascina) e dissolvenza dell'hover sono del motore
+    SidebarPen pen = sidebarDrawBegin(dt, A.colDrag == EDGE_SIDE);
     std::wstring curPath = A.cur ? A.cur->path : L"\x1";
-    float pad = px(ui::SIDE_PAD), iconS = (float)I.size;
-    float y = top - floorf(A.sideScroll);
-    hoverFadeUpdate(A.sideFade, A.sideHover, dt);
     // Il fondo del glifo sotto il mouse entra in dissolvenza anche passando dalla voce al glifo
     // (DESIGN §5); quello del cestino già cliccato è pieno, senza bisogno del mouse sopra
     hoverFadeUpdate(A.sideGlyphFade, A.favTrashHover >= 0 ? A.favTrashHover * 2
                                      : A.sideOffHover >= 0 ? A.sideOffHover * 2 + 1 : -1, dt);
 
-    auto section = [&](const wchar_t* t, bool hot, bool open) {
-        if (y + sideSectionH() > top && y < bottom) {
-            drawText(x0 + pad, y + secOff, t, (int)wcslen(t), hot ? C_TEXT : C_DIM, w - pad - A.rowH);
-            drawUiIcon(x0 + w - pad - F.lineH, y + px(ui::GAP_XS), (float)F.lineH, sideSectionH(),
-                       open ? IC_CHEVRON_DOWN : IC_CHEVRON_RIGHT, hot ? C_DIM : C_FAINT);
-        }
-        y += sideSectionH();
-    };
-    // indent: rientro delle unità sotto Questo PC; right: dove finisce lo spazio del testo
+    // Una voce con il componente del motore (fondo, pillola, icona, spazio libero, barra d'uso, nome);
+    // qui cosa mostra e, nel lambda, ciò che è solo di [z]f: cestino, "Togli?", glifo e anello.
+    // indent: rientro sotto il titolo o sotto Questo PC; right: dove finisce lo spazio del testo
     auto item = [&](const SideItem& it, int idx, float indent = 0, float right = 0) {
-        if (y + A.sideItemH <= top || y >= bottom) { y += A.sideItemH; return; }
-        bool cur = samePath(it.path, curPath);
-        float ha = hoverAlpha(A.sideFade, idx);
-        float bx = x0 + px(ui::GAP_S), bw2 = w - px(ui::GAP_M), br = px(ui::R_S);
-        if (cur) rrect(bx, y, bw2, A.sideItemH, br, C_SEL);
-        else if (ha > 0) rrect(bx, y, bw2, A.sideItemH, br, fadeA(C_HOVER, ha));
+        SidebarRow r;
+        r.id = idx;
+        r.indent = indent;
+        r.right = right;
+        r.current = samePath(it.path, curPath);
         // Unità o percorso di rete che contiene la cartella aperta: la sua voce, o Questo PC se il
         // ramo è chiuso
-        bool parent = false;
-        if (it.drive || it.place) parent = sideHolds(it, curPath);
+        if (it.drive || it.place) r.parent = sideHolds(it, curPath);
         else if (it.path.empty() && !A.drvOpen)
-            for (const SideItem& d : A.drives) if (sideHolds(d, curPath)) { parent = true; break; }
-        if (cur || parent) {
-            // pillola: cartella corrente, oppure unità su cui si trova (come la navigazione di Windows 11)
-            float pw = px(ui::PILL_W), ph = floorf(A.sideItemH * 0.5f);
-            rrect(bx, y + floorf((A.sideItemH - ph) * 0.5f), pw, ph, pw * 0.5f, cur ? C_SEL_EDGE : C_SEL_EDGE_PARENT);
-        }
-        float iy = y + floorf((A.sideItemH - iconS) * 0.5f);
+            for (const SideItem& d : A.drives) if (sideHolds(d, curPath)) { r.parent = true; break; }
         bool off = sideOff(it) != 0; // non raggiungibile: il glifo al posto dello spazio (che sarebbe vecchio)
-        const IconEntry* ie = it.drive ? iconForKey(it.path, it.path, 0, false, false, slowDriveType(it.driveType))
-                            : it.path.empty() ? iconForKey(L"<questo-pc>", kThisPc, 0, false, false)
-                            : it.file         ? iconForFile(it.path, it.attr, off) // come nella lista: del tipo, o sua (.exe, .lnk)
-                                              : iconForKey(L"<dir>", L"cartella", FILE_ATTRIBUTE_DIRECTORY, true, false);
+        r.icon = it.drive ? iconForKey(it.path, it.path, 0, false, false, slowDriveType(it.driveType))
+               : it.path.empty() ? iconForKey(L"<questo-pc>", kThisPc, 0, false, false)
+               : it.file         ? iconForFile(it.path, it.attr, off) // come nella lista: del tipo, o sua (.exe, .lnk)
+                                 : iconForKey(L"<dir>", L"cartella", FILE_ATTRIBUTE_DIRECTORY, true, false);
         // Un preferito nascosto (file o cartella) ha l'icona attenuata, come nella lista
-        bool hidden = !it.drive && !it.place && it.attr != INVALID_FILE_ATTRIBUTES && (it.attr & FILE_ATTRIBUTE_HIDDEN);
-        if (ie) drawIcon(x0 + pad + indent, iy, *ie, hidden ? C_ICON_HIDDEN : C_ICON);
-        float tx = x0 + pad + indent + iconS + px(ui::GAP_M);
-        if (right <= 0) right = x0 + w - pad;
-        bool space = it.total && !off;
-        if (space) { // unità e percorsi di rete: spazio libero a destra, barra d'uso sotto
+        if (!it.drive && !it.place && it.attr != INVALID_FILE_ATTRIBUTES && (it.attr & FILE_ATTRIBUTE_HIDDEN)) r.iconCol = C_ICON_HIDDEN;
+        if (it.total && !off) { // unità e percorsi di rete: spazio libero a destra, barra d'uso sotto
             wchar_t b[32];
-            int n = fmtSize(it.free, b);
-            float fw = (float)textWidth(b, n);
-            drawText(right - fw, y + textOff - px(ui::GAP_XS), b, n, cur ? C_DIM_SEL : C_DIM);
-            right -= fw + px(ui::GAP_M);
-            float bw = x0 + w - pad - tx, bh = std::max(1.0f, px(ui::EDGE)), by = y + A.sideItemH - bh - px(ui::GAP_XS);
-            double used = 1.0 - (double)it.free / (double)it.total;
-            rrect(tx, by, bw, bh, bh * 0.5f, C_LINE); // barra: estremità arrotondate
-            rrect(tx, by, std::max(bh, floorf(bw * (float)used)), bh, bh * 0.5f, used > 0.9 ? C_ERR : C_SCROLL);
+            r.rightText.assign(b, (size_t)fmtSize(it.free, b));
+            r.used = (float)(1.0 - (double)it.free / (double)it.total);
         }
-        // Preferito sotto il mouse: cestino nella colonna delle frecce (o alla sinistra del glifo,
-        // favTrashX), in dissolvenza con l'hover
-        // (non mentre si riordina); cliccato una volta resta, in C_ERR, con "Togli?" accanto
-        float ta = favTrashIn(idx), g = px(ui::GAP_XS);
-        bool armed = ta > 0 && A.favTrashArmed == idx;
-        if (ta > 0) {
-            bool hot = armed || A.favTrashHover == idx;
-            float ga = armed ? ta : ta * hoverAlpha(A.sideGlyphFade, idx * 2);
-            float tx = favTrashX(idx);
-            if (ga > 0) rrect(tx - g, y + g, (float)F.lineH + g * 2, A.sideItemH - g * 2, px(ui::R_S), fadeA(C_HOVER_STRONG, ga));
-            drawUiIcon(tx, y, (float)F.lineH, A.sideItemH, IC_DELETE, fadeA(armed ? C_ERR : hot ? C_TEXT : C_DIM, ta));
-            right = tx - px(ui::GAP_M);
-        }
-        // "Togli?" subito a sinistra del cestino che l'ha chiesto, prima del glifo che gli ha ceduto la
-        // colonna (sideGlyphX ne tiene conto)
-        if (armed) {
-            float qw = favTogliW();
-            drawText(right - qw, y + textOff, kFavTogli, (int)wcslen(kFavTogli), C_ERR);
-            right -= qw + px(ui::GAP_M);
-        }
-        // Non raggiungibile: fermo nella colonna delle frecce; in un preferito il cestino entra alla
-        // sua sinistra (favTrashX), o, se il glifo è arrivato a cestino già entrato, il glifo alla
-        // sinistra del cestino (sideGlyphX). Si clicca: fondo come il cestino.
-        // Un preferito-file che si sta aprendo ha l'anello allo stesso posto, glifo o no: con la rete
-        // appena caduta il glifo arriverebbe solo dopo l'attesa
-        bool opening = favOpening(it);
-        if (off || opening) {
-            float gx = sideGlyphX(idx);
-            float ga = off ? hoverAlpha(A.sideGlyphFade, idx * 2 + 1) : 0;
-            if (ga > 0) rrect(gx - g, y + g, (float)F.lineH + g * 2, A.sideItemH - g * 2, px(ui::R_S), fadeA(C_HOVER_STRONG, ga));
-            if (opening || sideReconnecting(it)) drawSpinner(gx + F.lineH * 0.5f, y + A.sideItemH * 0.5f, floorf(FI.lineH * ui::SPIN_SIZE), C_DIM);
-            else drawUiIcon(gx, y, (float)F.lineH, A.sideItemH, IC_OFFLINE, C_ERR);
-            right = std::min(right, gx - px(ui::GAP_M));
-        }
-        float lift = space ? px(ui::GAP_XS) : 0; // spazio per la barra d'uso
         // Unità: il nome finisce con " (C:)" (vedi sopra), che resta anche quando il nome non ci sta
         const std::wstring& lb = it.label;
-        bool letter = it.drive && lb.size() > 5 && lb.compare(lb.size() - 2, 2, L":)") == 0;
-        drawTextKeepTail(tx, y + textOff - lift, lb, letter ? 5 : 0, cur ? C_TEXT : C_DIM, right);
-        y += A.sideItemH;
+        r.keepTail = it.drive && lb.size() > 5 && lb.compare(lb.size() - 2, 2, L":)") == 0 ? 5 : 0;
+        sidebarRow(pen, r, lb, [&](SidebarRowAt& at) {
+            float y = at.y, ih = A.sidebar.itemH;
+            // Preferito sotto il mouse: cestino nella colonna delle frecce (o alla sinistra del glifo,
+            // favTrashX), in dissolvenza con l'hover
+            // (non mentre si riordina); cliccato una volta resta, in C_ERR, con "Togli?" accanto
+            float ta = favTrashIn(idx), g = px(ui::GAP_XS);
+            bool armed = ta > 0 && favArmed() == idx;
+            if (ta > 0) {
+                bool hot = armed || A.favTrashHover == idx;
+                float ga = armed ? ta : ta * hoverAlpha(A.sideGlyphFade, idx * 2);
+                float tx = favTrashX(idx);
+                if (ga > 0) rrect(tx - g, y + g, (float)F.lineH + g * 2, ih - g * 2, px(ui::R_S), fadeA(C_HOVER_STRONG, ga));
+                drawUiIcon(tx, y, (float)F.lineH, ih, IC_DELETE, fadeA(armed ? C_ERR : hot ? C_TEXT : C_DIM, ta));
+                at.right = favTogliRight(idx);
+            }
+            // "Togli?" subito a sinistra del cestino che l'ha chiesto, prima del glifo che gli ha ceduto la
+            // colonna (sideGlyphX ne tiene conto)
+            if (armed) at.right = confirmDraw(at.right, y + at.textOff, kFavTogli);
+            // Non raggiungibile: fermo nella colonna delle frecce; in un preferito il cestino entra alla
+            // sua sinistra (favTrashX), o, se il glifo è arrivato a cestino già entrato, il glifo alla
+            // sinistra del cestino (sideGlyphX). Si clicca: fondo come il cestino.
+            // Un preferito-file che si sta aprendo ha l'anello allo stesso posto, glifo o no: con la rete
+            // appena caduta il glifo arriverebbe solo dopo l'attesa
+            bool opening = favOpening(it);
+            if (off || opening) {
+                float gx = sideGlyphX(idx);
+                float ga = off ? hoverAlpha(A.sideGlyphFade, idx * 2 + 1) : 0;
+                if (ga > 0) rrect(gx - g, y + g, (float)F.lineH + g * 2, ih - g * 2, px(ui::R_S), fadeA(C_HOVER_STRONG, ga));
+                if (opening || sideReconnecting(it)) drawSpinner(gx + F.lineH * 0.5f, y + ih * 0.5f, floorf(FI.lineH * ui::SPIN_SIZE), C_DIM);
+                else drawUiIcon(gx, y, (float)F.lineH, ih, IC_OFFLINE, C_ERR);
+                at.right = std::min(at.right, gx - px(ui::GAP_M));
+            }
+        });
     };
 
-    section(L"Preferiti", A.sideHover == -3, A.favOpen);
+    sidebarSection(pen, L"Preferiti", A.sidebar.hover == -3, A.favOpen);
     if (A.favOpen) {
         // Rientrati sotto il titolo come le unità sotto Questo PC: un livello dell'albero
         for (int i = 0; i < (int)A.favs.size(); i++) item(A.favs[i], i, px(ui::SIDE_INDENT));
-        if (A.favs.empty()) { // la scorciatoia da kShortcuts, come nei menu
-            if (y < bottom) drawText(x0 + pad + px(ui::SIDE_INDENT), y + textOff, std::wstring(shortcutFor(M_FAV_TOGGLE)) + L" aggiunge", C_DIM, w - pad);
-            y += A.sideItemH;
-        }
+        // Nessun preferito: la scorciatoia da kShortcuts, come nei menu
+        if (A.favs.empty()) sidebarNote(pen, std::wstring(shortcutFor(M_FAV_TOGGLE)) + L" aggiunge", px(ui::SIDE_INDENT));
     }
-    y += px(ui::GAP_L);
-    float chx = sideChevronX(), pcY = y;
-    item(sidePc(), (int)A.favs.size(), 0, chx - px(ui::GAP_M));
-    if (pcY + A.sideItemH > top && pcY < bottom)
-        drawUiIcon(chx, pcY, (float)F.lineH, A.sideItemH, A.drvOpen ? IC_CHEVRON_DOWN : IC_CHEVRON_RIGHT,
-                   A.sideHover == -2 ? C_DIM : C_FAINT);
+    pen.y += px(ui::GAP_L);
+    float pcY = pen.y;
+    item(sidePc(), (int)A.favs.size(), 0, sidebarChevronX() - px(ui::GAP_M));
+    if (sidebarSeen(pcY, A.sidebar.itemH)) sidebarChevron(pcY, A.sidebar.itemH, A.drvOpen, A.sidebar.hover == -2);
     if (A.drvOpen)
         for (int i = 0; i < (int)A.drives.size(); i++) item(A.drives[i], (int)A.favs.size() + 1 + i, px(ui::SIDE_INDENT));
     // Preferito trascinato: dove andrà (niente linea nei due punti che lo lasciano dov'è)

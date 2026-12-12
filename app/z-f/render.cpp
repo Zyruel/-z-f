@@ -261,12 +261,7 @@ static void drawListItems(double dt, double now, bool preview, bool cursor) {
     // fondo (a sinistra le copre la barra laterale, disegnata dopo)
     if (listView() && !preview) rect(itemsR, A.listTop, A.paneX + A.paneW - itemsR, A.listH, C_BG);
     // Barra di scorrimento: verticale a destra, in Elenco orizzontale in fondo alla lista
-    float tStart, tLen;
-    if (thumbRect(tStart, tLen)) {
-        float pad = px(ui::GAP_XS), th = A.sbW - pad * 2;
-        if (listView()) rrect(tStart, A.listTop + A.listH - A.sbW + pad, tLen, th, th * 0.5f, C_SCROLL);
-        else rrect(listRight + pad, tStart, th, tLen, th * 0.5f, C_SCROLL);
-    }
+    tableScrollBarDraw(A, lines());
     if (A.view.empty() && A.groups.empty()) { // con i gruppi tutti chiusi restano le intestazioni
         const wchar_t* msg = !filtering() ? L"Cartella vuota" : L"Nessun risultato per il filtro";
         drawText(iconX, A.listTop + A.rowH * 0.5f, msg, (int)wcslen(msg), C_DIM);
@@ -396,9 +391,15 @@ static void paneDraw(double dt, double now) {
         }
         float leftMax = rightX - px(ui::GAP_L);
         // L'avviso è del riquadro: si legge nella sua barra, anche se non è attivo (DESIGN §7)
-        if (!A.note.text.empty()) drawText(leftX, y, A.note.text, A.note.info ? C_ACCENT : C_ERR, leftMax);
+        if (!A.note.text.empty()) drawNotice(leftX, sy0, A.statusH, leftMax, A.note);
         else if (A.loading && nowMs() - A.loadStart > ui::LOADING_AFTER) drawText(leftX, y, L"caricamento\x2026", 12, C_DIM, leftMax);
     }
+}
+
+// F12 si apre o si chiude (statsToggle): i peggiori di [z]f ripartono da zero, come quelli del motore
+static void appStatsReset() {
+    A.prevPaneMax = A.dropUiMax = A.mqMax = A.crumbMax = 0;
+    A.th.texMax = A.th.syncMax = A.th.cellsMax = 0;
 }
 
 // Le righe di [z]f nel pannello F12 (core/stats.cpp): la cartella corrente in cima, poi

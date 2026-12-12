@@ -271,7 +271,7 @@ static void paneTreePlace(int n, float x, float y, float w, float h) {
 // barra laterale; ⚙, profili e ▯ stanno lì (le sue schede cominciano a paneX, o dopo il blocco con la
 // barra nascosta: titleLayout), – □ × in quello in alto a destra (DESIGN §7)
 static void panesLayout() {
-    float x0 = A.sideW, W = (float)G.w, H = (float)G.h;
+    float x0 = A.sidebar.w, W = (float)G.w, H = (float)G.h;
     if (A.paneTree.empty()) { A.paneX = x0; A.paneY = 0; A.paneW = W - x0; A.paneH = H; }
     else paneTreePlace(0, x0, 0, W - x0, H);
     for (int k = 0; k < (int)A.panes.size(); k++) {
@@ -299,10 +299,10 @@ static float minScaleK() { return g_dpiTo > 0 ? g_dpiTo / A.scale : 1.0f; }
 // finestra nessun riquadro scende sotto PANE_MIN_W × PANE_MIN_H. Con un riquadro solo l'altezza resta
 // quella della finestra (WINDOW_MIN_H), ma la larghezza conta la barra laterale: le schede cominciano
 // dopo di lei, e senza questo la fila scenderebbe sotto TAB_MIN e DRAG_MIN con la barra aperta. La
-// barra conta al suo minimo (SIDE_MIN), non com'è ora: si restringe fino a lì (sideMaxW) per lasciare
+// barra conta al suo minimo (SIDE_MIN), non com'è ora: si restringe fino a lì (sidebarMaxW) per lasciare
 // il posto ai riquadri, e un minimo che dipendesse dalla larghezza di adesso cambierebbe stringendo
 static void panesMinSize(float* w, float* h) {
-    float side = A.sideVisible ? px(ui::SIDE_MIN) : 0;
+    float side = A.sidebar.visible ? px(ui::SIDE_MIN) : 0;
     *w = *h = 0;
     if (A.paneTree.empty()) { *w = (side + px(ui::PANE_MIN_W)) * minScaleK(); return; }
     *w = (side + paneMinW(0)) * minScaleK();
@@ -393,7 +393,7 @@ static void paneActivate(int i) {
     colDragEnd(true);
     paneDragEnd(true);
     dragDisarm();
-    A.draggingThumb = PV.pane.draggingThumb = false;
+    A.thumbDrag = PV.pane.thumbDrag = false;
     if (GetCapture() == A.hwnd) ReleaseCapture();
     paneEnter(i);
     A.rowFade = HoverFade();

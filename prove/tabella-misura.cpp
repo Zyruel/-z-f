@@ -392,7 +392,7 @@ static void colsVerify() {
 // posizioni lungo l'asse, voce e intestazione sotto i punti di una griglia con cinque scorrimenti, lo
 // scorrimento che porta in vista il cursore da tre scorrimenti
 static uint64_t rowsGeomHash() {
-    float g[5] = { A.cellX, A.cellW, A.cellH, contentLen(), viewLen() };
+    float g[5] = { A.cellX, A.cellW, A.cellH, tableContentLen(A, lines()), viewLen() };
     uint64_t h = fnvF(g, 5, 1469598103934665603ull);
     h = fnvI(A.perLine, h);
     for (const Group& gr : A.groups) h = fnvF(&gr.at, 1, h);
@@ -406,7 +406,7 @@ static uint64_t rowsGeomHash() {
             h = fnvI(pageStep(vi, d, viewLen()), h);
         }
     }
-    float len = contentLen();
+    float len = tableContentLen(A, lines());
     for (float a = -50; a < len + 50; a += len / 211 + 1) {
         int f, l;
         itemsInSpan(a, a + viewLen(), f, l);

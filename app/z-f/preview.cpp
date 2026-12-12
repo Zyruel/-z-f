@@ -1940,7 +1940,7 @@ static void previewKeysToggle() {
 // La lista dell'anteprima, da usare in un PaneScope: c'è una cartella e non si è già dentro uno scope
 static ListPane* pvPane() { return !g_inPane && PV.pane.cur ? &PV.pane : nullptr; }
 // L'altra lista è in PV.pane: fuori da uno scope l'anteprima, dentro (una voce dell'anteprima) la principale
-static bool listsBusy() { return A.renaming || A.draggingThumb || PV.pane.renaming || PV.pane.draggingThumb; }
+static bool listsBusy() { return A.renaming || A.thumbDrag || PV.pane.renaming || PV.pane.thumbDrag; }
 static bool previewHasKeys() { return PV.keys && !g_inPane && PV.pane.cur && A.prevW > 0; }
 static void previewKeysFor(bool preview) {
     if (PV.keys != preview) A.dirty = true;
@@ -2122,8 +2122,7 @@ static void previewZoom(int zoom) {
 // La barra della lista dell'anteprima non si trascina più (la lista cambia o sparisce): il mouse,
 // catturato alla pressione, torna libero
 static void pvThumbDragStop() {
-    if (PV.pane.draggingThumb && GetCapture() == A.hwnd) ReleaseCapture();
-    PV.pane.draggingThumb = false;
+    tableScrollBarEnd(PV.pane, PV.pane, true);
 }
 
 // La cartella non è più mostrata: via la sua lista (e la tastiera torna alla lista principale)
@@ -4019,6 +4018,9 @@ static void drawPreview(double dt) {
     PV.paneShown = false;
     PV.textShown = false;
     PV.viewW = 0;
+    // Il campo del filtro della cartella: lo rimette drawBarFilter se si disegna. Senza posto, o con
+    // "caricamento…", tooltip e clic (tableFilterFieldAt) non lo trovano dov'era all'ultimo disegno
+    PV.pane.fltW = 0;
     drawPreviewBody(dt);
     if (!PV.paneShown) thumbsPreviewIdle(); // in Icone la sua lista chiede miniature solo quando si vede
 }

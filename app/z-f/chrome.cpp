@@ -65,12 +65,11 @@ static int favIndex(const std::wstring& path); // sidebar.cpp
 
 // ▯, Ctrl+B, opzioni: mostra o nasconde la barra laterale (la lista si sposta: niente hover vecchio)
 static void sidebarToggle() {
-    A.sideVisible = !A.sideVisible;
-    A.sideHover = -1;
     A.hover = -1;
-    if (A.sideVisible && !g_inPane && !g_paneOther) panesFit(); // una finestra stretta non ha posto per la barra e per la fila di schede: si allarga
-    settingsSave();
-    A.dirty = true;
+    // sidebarShow salva e toglie l'hover della barra; una finestra stretta non ha posto per la barra e
+    // per la fila di schede: si allarga
+    sidebarShow(!A.sidebar.visible);
+    if (A.sidebar.visible && !g_inPane && !g_paneOther) panesFit();
 }
 
 static void chromeExec(int id) {
@@ -135,7 +134,7 @@ static void drawChromeButton(int id, bool toolbar) {
     uint32_t cp = 0;
     switch (id) {
     case CH_OPTIONS: cp = IC_SETTINGS; break;
-    case CH_SIDEBAR: cp = IC_SIDEBAR; col = A.sideVisible ? C_TEXT : C_DIM; break; // aperta: come ◨ con l'anteprima
+    case CH_SIDEBAR: cp = IC_SIDEBAR; col = A.sidebar.visible ? C_TEXT : C_DIM; break; // aperta: come ◨ con l'anteprima
     case CH_BACK:    cp = IC_BACK; break;
     case CH_FWD:     cp = IC_FORWARD; break;
     case CH_UP:      cp = IC_UP; break;

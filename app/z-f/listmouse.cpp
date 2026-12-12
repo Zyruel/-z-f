@@ -348,7 +348,7 @@ static void drawMarquee(bool preview) {
 // l'altezza)
 static void colSetWidth(int b, float w) {
     if (b == EDGE_SIDE) {
-        tableEdgeSet(colChosen(b), w, px(ui::SIDE_MIN), sideMaxW());
+        sidebarWidthSet(w);
         return;
     }
     if (b == EDGE_PREVIEW) {
@@ -396,7 +396,8 @@ static void colDragMove(int x, int y) { FileEdges e; tableDragMove(A, e, x, y); 
 static bool colDragEnd(bool keep) { FileEdges e; return tableDragEnd(A, e, keep); }
 
 static void panelEdgeReset(int b) { // doppio clic sul bordo di un pannello
-    colChosen(b) = b == EDGE_SIDE ? ui::SIDE_W : edgeVertical(b) ? ui::PREVIEW_H : ui::PREVIEW_W;
+    if (b == EDGE_SIDE) { sidebarEdgeReset(); return; }
+    colChosen(b) = edgeVertical(b) ? ui::PREVIEW_H : ui::PREVIEW_W;
     settingsSave();
     A.dirty = true;
 }

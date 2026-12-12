@@ -12,7 +12,7 @@
 #include "messaggi.h" // messaggi interni di [z]f, i suoi campi in WinLive (WinLiveExtra)
 #include "../../core/work.h"  // lavoro sui thread: avvio, consegna, liberazione alla chiusura (prima dei moduli: gfx.cpp lo usa già)
 #include "../../core/theme.h" // colori, misure e tempi dell'interfaccia (regole in docs/core/DESIGN.md)
-#include "theme.h"    // misure e tempi degli elementi solo di [z]f (barra laterale, schede, colonne dei file, anteprima…)
+#include "theme.h"    // misure e tempi degli elementi solo di [z]f (schede, colonne dei file, anteprima…)
 #include "../../core/gfx.cpp" // D3D11: device, swapchain, shader, quad
 #include "../../core/text.cpp" // glifi, testo, casella di testo, appunti
 #include "../../core/table.h" // la tabella, i dati: ordine, filtri, valori, gruppi su righe qualsiasi (prima di core/ui.h: il menu del filtro ha i suoi valori)
@@ -29,6 +29,7 @@
 #include "../../core/menu.cpp" // il menu: misura, posto, scorrimento, tastiera, disegno
 #include "../../core/table-cols.cpp" // la tabella, le colonne: definizioni, disposizione, larghezze, intestazione
 #include "../../core/table-rows.cpp" // la tabella, le righe: selezione, geometria a linee e gruppi, scorrimento, tastiera, fondo e cursore, barra del filtro
+#include "../../core/sidebar.cpp"    // la barra laterale: stato, larghezza e bordo, scorrimento, sezioni e voci
 #include "../../core/notice.h" // gli avvisi: testo, tipo, scadenza
 #include "../../core/stats.cpp" // il pannello F12: righe comuni, righe dell'app, colonne
 #include "../../core/chrome.cpp" // la cornice: area non client, – □ ×, menu di sistema, icona della finestra
@@ -38,6 +39,7 @@
 #include "../../core/update.cpp" // aggiornamento dalle Release di GitHub, riavvio di tutte le finestre, icona di stato
 #include "../../core/hybrid.cpp" // WARP all'avvio, poi GPU; GPU persa; il device di una finestra che parte
 #include "../../core/loop.cpp" // il frame, il ciclo e i messaggi comuni della finestra (uiWindowProc)
+#include "../../core/avvio.cpp" // l'avvio di una finestra: DPI, d3d11 in parallelo, classe, comparsa senza attivarsi, prime letture
 #include "app.h"      // stato e dichiarazioni condivise
 #include "columns.cpp" // colonne della lista: ordine, titoli, contenuto, quali si vedono
 #include "app.cpp"    // layout, selezione, navigazione, ricariche

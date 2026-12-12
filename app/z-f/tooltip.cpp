@@ -343,13 +343,8 @@ static bool tipBuild() {
         tipRow(L"", L"Clic: scegli");
         break;
     }
-    case TIP_HEADER: {
-        if (T.index < 0 || T.index >= COL_COUNT) return false;
-        T.title = kCols[T.index].sortBy;
-        if (A.sortCol == T.index) tipRow(L"", A.sortDesc ? L"Ora: decrescente. Clic: crescente" : L"Ora: crescente. Clic: decrescente");
-        tipRow(L"", L"Tasto destro: colonne da mostrare e raggruppamento"); // il menu delle colonne, in ogni vista
-        break;
-    }
+    case TIP_TABLE_SORT: // il menu delle colonne, in ogni vista, ha i gruppi con una cartella (menuOpenHeader)
+        return tableTipSort(kCols, A, T.index, A.cur ? TIP_MENU_GROUPS : TIP_MENU_COLS);
     case TIP_GROUP: { // intestazione di un gruppo: chiude o apre
         if (T.index < 0 || T.index >= (int)A.groups.size() || T.owner != (const void*)A.cur) return false;
         const Group& g = A.groups[T.index];
@@ -363,15 +358,8 @@ static bool tipBuild() {
     case TIP_NODE: // quadratino di un nodo del JSON o dell'XML: chiude o apre
         if (!previewNodeTip(T.index, T.owner)) return false;
         break;
-    case TIP_COLFILTER: { // imbuto del filtro di una colonna
-        if (!colFilterable(T.index)) return false;
-        T.title = kCols[T.index].filterBy;
-        if (A.colFilter.on(T.index)) {
-            tipRow(L"Mostra", tableFilterText(FileRows(A.cur), A.colFilter, T.index));
-            tipRow(L"Togli il filtro", L"\x201CTutti\x201D nel menu \x00B7 " + shortcutsOf(M_FILTER_CLEAR) + L" (tutte le colonne)");
-        }
-        break;
-    }
+    case TIP_TABLE_COLFILTER: // imbuto del filtro di una colonna
+        return colFilterable(T.index) && tableTipColFilter(kCols, A, FileRows(A.cur), T.index, shortcutsOf(M_FILTER_CLEAR));
     case TIP_PATH: {
         int id = T.index;
         if (id == CRUMB_ELL) { T.title = L"Livelli superiori"; break; }
@@ -404,7 +392,7 @@ static bool tipBuild() {
             tipRow(L"Scorciatoia", shortcutsOf(M_OPTIONS));
             if (updBadge()) tipRow(L"", updMenuLabel()); // il pallino: cosa c'è da fare nelle opzioni
             break;
-        case CH_SIDEBAR: T.title = A.sideVisible ? L"Nascondi la barra laterale" : L"Mostra la barra laterale"; tipRow(L"Scorciatoia", shortcutsOf(M_SIDEBAR)); break;
+        case CH_SIDEBAR: T.title = A.sidebar.visible ? L"Nascondi la barra laterale" : L"Mostra la barra laterale"; tipRow(L"Scorciatoia", shortcutsOf(M_SIDEBAR)); break;
         case CH_BACK:
             T.title = L"Indietro";
             if (!A.back.empty()) tipRow(L"Va a", A.back.back().path.empty() ? L"Questo PC" : A.back.back().path);
@@ -454,13 +442,12 @@ static bool tipBuild() {
         tipRow(L"", L"Clic per scegliere la vista");
         tipRow(L"Zoom", L"Ctrl+rotellina sulla lista, o la rotellina qui");
         break;
-    case TIP_FILTER:
-        T.title = A.filter.empty() ? L"Filtro" : L"Filtro: " + A.filter;
+    case TIP_TABLE_FILTER:
         if (g_inPane) { // nel suo PaneScope (tipBuild)
-            tipRow(L"", L"Con la tastiera nell'anteprima scrivi per filtrare i nomi");
-            tipRow(L"Tastiera qui", shortcutsOf(M_PANE_KEYS));
-        } else tipRow(L"", L"Scrivi in qualsiasi punto della lista per filtrare i nomi");
-        tipRow(L"Togli il filtro", shortcutsOf(M_FILTER_CLEAR) + L" \x00B7 \x00D7");
+            InfoRows keys;
+            infoRow(keys, L"Tastiera qui", shortcutsOf(M_PANE_KEYS));
+            tableTipFilter(A, L"Con la tastiera nell'anteprima scrivi per filtrare i nomi", shortcutsOf(M_FILTER_CLEAR), &keys);
+        } else tableTipFilter(A, L"Scrivi in qualsiasi punto della lista per filtrare i nomi", shortcutsOf(M_FILTER_CLEAR));
         break;
     case TIP_STATS:
         T.title = L"Tempi misurati";
@@ -537,11 +524,8 @@ static void tipTarget(int x, int y, int& kind, int& index, bool& preview) {
     int chId = chromeHit(x, y);
     if (chId != CH_NONE && chId != CH_MIN && chId != CH_MAX && chId != CH_CLOSE) { kind = TIP_CHROME; index = chId; return; }
     if (paneOutside(x, y)) return; // un riquadro non attivo: il tooltip è del riquadro attivo (il clic lo rende attivo)
-    if (fltFieldAt(x, y)) { kind = TIP_FILTER; return; }
-    if (ListPane* p = pvPane(); p && inPreview(x, y)) { // quello dell'anteprima
-        PaneScope ps(p);
-        if (fltFieldAt(x, y)) { kind = TIP_FILTER; preview = true; return; }
-    }
+    if (tableFilterFieldAt(A, x, y)) { kind = TIP_TABLE_FILTER; return; }
+    if (ListPane* p = pvPane(); p && tableFilterFieldAt(*p, x, y)) { kind = TIP_TABLE_FILTER; preview = true; return; } // quello dell'anteprima
     if (viewCtlAt(x, y)) { kind = TIP_VIEW; return; }
     if (pvViewAt(x, y)) { kind = TIP_VIEW; index = 1; return; }
     if (A.timesH > 0 && inListFoot(x, y) && y < A.footY - A.statusH) { kind = TIP_STATS; return; }
@@ -560,10 +544,11 @@ static void tipTarget(int x, int y, int& kind, int& index, bool& preview) {
         return;
     }
     if (x < A.listX || x >= itemsRight()) return;
+    // L'intestazione: in Dettagli quella del motore (titoli e imbuti; sul bordo il clic non ordina:
+    // niente "Ordina per…"), in Elenco e Icone le etichette di [z]f per ordinare (colAt)
     if (y >= A.bodyY && y < A.listTop) {
-        if (colBorderAt(x, y) >= 0 || A.colDrag >= 0) return; // sul bordo il clic non ordina: niente "Ordina per…"
-        if (int fc = colGlyphAt(x, y); fc >= 0) { kind = TIP_COLFILTER; index = fc; return; }
-        kind = TIP_HEADER; index = colAt(x);
+        if (A.zoom == ZOOM_DETAILS) tableTipHeadAt(kCols, A, A, A, colHead(), x, y, A.padX, colFltMenu(), kind, index);
+        else if (A.colDrag < 0) { kind = TIP_TABLE_SORT; index = colAt(x); }
         return;
     }
     if (int lh = linkHit(x, y); lh >= 0) { kind = TIP_LINK; index = (int)A.view[lh]; return; }
@@ -618,34 +603,23 @@ static bool tipRowStale() {
     return false;
 }
 
+// A ogni movimento del mouse: l'elemento sotto il mouse al tooltip del motore (tipAllowed, tipTrack;
+// DESIGN comune, "Tooltip"), con l'owner di [z]f: la cartella per voci, collegamenti e gruppi, il file
+// mostrato per un nodo dell'anteprima
 static void tipMouseMove(int x, int y) {
-    // Niente tooltip col menu aperto né a finestra non attiva, come quelli di Windows senza
-    // TTS_ALWAYSTIP: dopo Alt+Tab verso un'app che non copre il mouse (un altro monitor) il
-    // movimento che Windows manda al cambio di finestra attiva lo riaccenderebbe subito dopo il
-    // tipHide di WM_ACTIVATEAPP. Si esce prima degli hit test: con T.kind già TIP_NONE i timer sono spenti
-    if (A.menu.open || GetForegroundWindow() != A.hwnd) {
-        if (T.kind != TIP_NONE) tipHide();
-        return;
-    }
+    if (!tipAllowed()) return; // menu aperto o finestra non attiva: prima degli hit test, che costano
     int kind, index;
     bool preview;
     tipTarget(x, y, kind, index, preview);
     const void* owner = kind == TIP_ROW || kind == TIP_LINK ? (preview ? (const void*)pvPane()->cur : (const void*)A.cur)
                       : kind == TIP_GROUP ? (const void*)A.cur // un gruppo è della cartella
                       : kind == TIP_NODE ? previewNodeOwner() : nullptr; // un nodo, del file mostrato
-    if (kind == T.kind && index == T.index && owner == T.owner) return;
-    bool wasVisible = T.visible;
-    tipHide();
-    if (kind == TIP_NONE) return;
-    T.kind = kind; T.index = index; T.owner = owner; T.preview = preview;
+    if (!tipTrack(x, y, kind, index, owner)) return;
+    T.preview = preview;
     T.rowName.clear();
     T.rowDir.clear();
     if (kind == TIP_ROW) { // per ritrovarla dopo una ricarica (tipRowStale)
         PaneScope ps(preview ? pvPane() : nullptr);
         if (A.cur) { T.rowName = A.cur->lowerName(A.cur->e[index]); T.rowDir = A.cur->path; }
     }
-    T.mx = x; T.my = y;
-    // Appena chiuso un tooltip, il successivo compare quasi subito (scorrendo tra elementi vicini)
-    bool quick = wasVisible || nowMs() - T.hiddenAt < ui::TIP_NEAR_WINDOW;
-    SetTimer(A.hwnd, TIMER_TIP, quick ? ui::TIP_DELAY_NEAR : ui::TIP_DELAY, nullptr);
 }

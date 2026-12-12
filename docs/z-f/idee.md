@@ -699,6 +699,14 @@ la parola dice da sola che Ctrl+Z non lo rimette (DESIGN §7). Non scelti:
 
 ## Codice
 
+### Confrontare due catture in `finestra-prova.py` (12/12/2026, prompt 099; Proposta di Claude)
+
+Nel 099 le catture "prima" e "dopo" delle opzioni si sono confrontate quattro volte con uno script
+scritto sul momento (i pixel dei due PNG uguali o no), e una volta ritagliando e ingrandendo
+l'interruttore. Un comando `confronta <a.png> <b.png> [x0 y0 x1 y1]` dello script direbbe "uguali" o
+il rettangolo che cambia, e salverebbe il ritaglio ingrandito. Serve a ogni prompt che porta un
+componente nel motore con "le catture uguali".
+
 ### Il lavoro sui thread: le strade non prese (10/12/2026, prompt 060)
 
 Il piano è in `locale/piani/thread.md` (Proposta di Claude). Non scelti:
@@ -905,14 +913,14 @@ Il piano è in `locale/piani/079-colonne.md` (Proposta di Claude). Non scelti:
   altrove, con un filtro, un ordine o F12, Maiusc da solo che non annulla): messa nel motore da
   Claude e tolta; Zyruel ha scelto le regole attuali di [z]f. Restano di [z]t, che le tiene da sé o
   le propone al motore quando lo adotta (prompt per ramo, "Dopo: 090").
+- **Canc con "Togli?" acceso** (prompt 091): Zyruel ha scelto che tolga solo la domanda. Non
+  scelte: Canc che conferma "Togli?" come nei profili (il preferito sparirebbe anche col mouse
+  altrove), e Canc che annulla e arriva alla lista (la regola del motore pura: i file selezionati
+  andrebbero nel Cestino).
 - **Da decidere quando [z]t adotta `confirm*`:** [z]t arma da tastiera (Canc), e il motore annulla
   quando il mouse esce dall'elemento: un pixel di mouse mosso fuori dalla riga armata la annulla.
   Con le regole di [z]f o [z]t annulla solo uscendo dalla riga, o il motore ha un modo "armata da
   tastiera"?
-- **Le funzioni nuove del motore (`confirm*`, `iconBigForKey`/`drawIconBig`, `clipSetNotice`) non
-  sono ancora in `CLAUDE.md` ("Componenti da riusare del motore")**: si aggiungono con l'adozione
-  nelle app, quando esistono anche su `dev` (091 e 092). Sono `[[maybe_unused]]`: un'app che non le
-  usa non ha avvisi dello zig.
 
 ### La barra laterale del motore: le strade non prese (12/12/2026, prompt 093)
 
@@ -938,14 +946,9 @@ Scelte di Claude nel 093 (Proposta), con le alternative:
 - **Le chiavi `barra_laterale` e `barra_laterale_larghezza` restano con lo stesso nome**, ora del
   motore: il file di chi usa [z]f non cambia. Il massimo letto è `COL_MAX` (4000) invece di 8000.
 
-Per il 094 ([z]f adotta la barra): togliere da `App` `sideVisible`, `sideWidth`, `sideScroll`,
-`sideHover`, `sideFade`, `sideW`, `sideTop`, `sideItemH` e da `appSettingsText`/`appSettingsApply` le
-due chiavi; `EDGE_SIDE` in `FileEdges` passa alle funzioni `sidebar*`; `sideMaxW` diventa
-`sidebarMaxW` con il minimo dei riquadri; l'icona attenuata di un preferito nascosto è
-`SidebarRow::iconCol`; la soglia `0.9` della barra d'uso (`app/z-f/sidebar.cpp`) diventa
-`ui::USE_FULL`, e l'elenco delle chiavi in testa a `app/z-f/settings.cpp` perde le due della barra.
-Finché il 094 non c'è, un [z]f compilato con questo motore non legge più larghezza e "nascosta"
-della barra e le scrive due volte. Su `dev-core` [z]f non compila già per `appStatsReset`, che manca.
+Il 094 ([z]f adotta la barra) l'ha fatto: campi, chiavi, bordo, larghezza massima e soglia della
+barra d'uso passano al motore; le due chiavi restano in `winPrevText`/`winPrevKey` per profili,
+`schede.txt` e riavvio (`docs/z-f/ARCHITETTURA.md`, "Barra laterale").
 
 ### [z]t: le strade non prese (Zyruel, 10/12/2026, prompt 063)
 

@@ -11,6 +11,70 @@ schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando u
 le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
 `docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
 
+## L'icona "[f]" di [z]f (prompt 104, z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo: `build.bat z-f dev` senza avvisi; della finestra di prova
+(100%) ho chiesto con `WM_GETICON` le due icone che ha ricevuto e le ho disegnate: 16 e 32 px sono
+"[f]", e a 32 px la "f" si distingue dalla "T" (stacco di 4 px fra gancio e traversa). Da vedere
+con lo schermo, a 175% (28 e 56 px, le misure che i messaggi non mostrano):
+- [ ] l'icona nella barra delle applicazioni e in Alt+Tab è "[f]" e la "f" si legge;
+- [ ] l'icona vicino all'orologio (`z-f.exe --icona`, stessa risorsa) è "[f]" a 175%;
+- [ ] il file `z-f.exe` in Esplora risorse e in [z]f ha l'icona "[f]" (la copia sul Desktop dopo la
+      prossima build di rilascio).
+
+## [z]f adotta la barra laterale del motore (prompt 094, z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, scala 100%),
+confrontando i pixel con la build di prima, stessi dati: barra all'avvio (larghezza da
+`impostazioni.txt`), rotellina, "Preferiti" e il ramo di Questo PC chiusi e riaperti, bordo
+trascinato e doppio clic, voce corrente con la pillola, unità che la contiene, barre d'uso,
+riordino di un preferito, ▯ nasconde e riapre, barra nascosta e larghezza da `schede.txt`: nella
+barra tutto uguale; in `impostazioni.txt` le due chiavi della barra una volta sola. Da provare con
+il mouse vero (i messaggi non tengono l'hover, `/prova` §4.2):
+- [ ] l'hover di una voce e del titolo "Preferiti" entra ed esce in dissolvenza come prima;
+- [ ] cestino di un preferito in dissolvenza con l'hover, primo clic "Togli?", secondo clic che
+      toglie; il glifo "non raggiungibile" e il suo fondo sotto il mouse;
+- [ ] il cursore ↔ sul bordo della barra e il bordo acceso mentre si trascina; Esc durante il
+      trascinamento che torna alla larghezza di prima;
+- [ ] Ctrl+B nasconde e riapre la barra; a 175% le misure come prima.
+
+## [z]f con `TABLE_COLS` a 24 (`dev-core` unito in `dev-zf`, z-f-dev, dicembre 2026)
+
+Provato l'11/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, scala 100%,
+cartella di `prove\colonne-prova.py`): menu delle colonne (sei voci e "Raggruppa per…"), colonna
+nascosta e rimostrata con `colonne=` riscritto, imbuto di Tipo con i valori e i conteggi (somma
+123 = 3 cartelle + 12 senza estensione + 7 tipi da 12 + JPG 24), filtro JPG e ZIP (36 righe) e
+"Tutti", ordine per Tipo, gruppi per Tipo, F12 senza righe fuori posto, registro senza voci nuove. Il confronto di
+`tabella-misura.cpp` con il commit di prima dà "verifica: uguali (163 righe)". Da provare con lo
+schermo:
+- [ ] col mouse vero: l'imbuto compare passando sul titolo di Tipo (con i messaggi l'hover non
+      resta: `hoverFollowList` rilegge il mouse vero a ogni frame, quindi l'imbuto si è cliccato
+      con movimento e clic mandati di seguito).
+
+## [z]f adotta la conferma sul posto e l'avviso degli appunti del motore (prompt 091, z-f-dev, dicembre 2026)
+
+Provato l'11/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, finestra spostata
+via dal mouse): cestino di un preferito (primo clic, doppio clic, ↓ ripetuto, Maiusc, Esc, clic su
+"Togli?", nello spazio tra "Togli?" e il cestino, altrove, secondo clic sul cestino) e tendina dei
+profili (primo clic sul glifo, doppio clic, ↓ ripetuto, Maiusc, Esc e Invio che tolgono solo la
+domanda, uscita dalla voce, Canc, Canc ripetuto, Canc di nuovo, clic su "Elimina?"): tutto come
+atteso. Da provare con lo schermo:
+- [ ] col mouse vero: "Togli?" sparisce uscendo dalla voce e dalla finestra, resta muovendosi
+      sulla voce; sopra "Togli?" la manina, il fondo del cestino e il tooltip del cestino;
+- [ ] Canc con "Togli?" acceso e file selezionati nella lista: sparisce solo la domanda, anche con
+      Canc ripetuto (`rep`), e i file restano; un Canc nuovo dopo li manda nel Cestino; con il menu
+      del tasto destro aperto sopra la domanda Canc chiude anche il menu; con una rinomina rimasta
+      aperta (nome con ":") Canc cancella nella casella;
+- [ ] tendina dei profili aperta: col mouse fuori dalla finestra e dentro due volte, "Elimina?"
+      sparisce anche alla seconda uscita;
+- [ ] un preferito non raggiungibile con il glifo arrivato dopo il cestino (alla sua sinistra):
+      cestino cliccato, poi un clic sul glifo (a sinistra di "Togli?") apre il menu del glifo;
+- [ ] tendina dei profili con più profili di quanti ne stanno (finestra bassa): "Elimina?" su una
+      voce, poi la rotellina: la domanda sparisce con l'altra voce sotto il mouse;
+- [ ] "Copia percorso" e Ctrl+C in una casella: avviso "Percorso copiato" / "Testo copiato";
+      con gli appunti occupati (`prove\appunti-prova.cpp occupa 3`) l'avviso dice da chi, e un
+      Taglia nella casella rimette il testo.
+
 ## Il motore: il grafico degli ultimi secondi (prompt 100, motore-minimo, dicembre 2026)
 
 Nel programma minimo (`build.bat motore`), prima che [z]t (101) lo adotti. Provato il 12/12 con i
@@ -64,6 +128,32 @@ e tastiera (la riga prima va selezionata con un clic):
 - [ ] a 125% e a 175% (Zyruel): l'icona grande è nitida (40 e 56 px dai 48 della shell; a 100%, 32 px,
       vista nitida) e la fascia in cima all'atlante non rovina le icone della riga (aprire un menu
       con icone).
+
+## [z]f sul motore del 086: avvio, barra, F12, larghezze, tooltip (prompt 088, z-f-dev, dicembre 2026)
+
+Provato il 10/12: `--prova-avvio` come prima (`prove/avvio-confronto.sh`, 5 giri: contenuto 45,1 →
+44,1 ms, primo fuoco 7,9 → 7,8, icone 64,8 → 65,6; "primo fuoco" 1 nel registro) e
+`prove/confronto.sh prove/tabella-misura.cpp` dal commit prima dell'unione: verifica uguale su 163
+righe. Da provare con lo schermo, in z-f-dev:
+- [ ] barra di scorrimento della lista, in Dettagli (verticale) e in Elenco (orizzontale): il
+      cursore preso segue il mouse; un clic sulla traccia lo porta lì e lo si trascina senza
+      rilasciare; Esc durante il trascinamento torna a prima; un clic a destra delle voci, fuori
+      dalla barra, non seleziona niente; rilasciato fuori dalla finestra non segue più il mouse;
+- [ ] la stessa barra nell'anteprima di una cartella, con Esc;
+- [ ] tooltip in Dettagli: titolo di una colonna "Ordina per…" con "Tasto destro: colonne da
+      mostrare e raggruppamento"; sull'imbuto il filtro della colonna, con "Togli il filtro" e
+      la scorciatoia che li toglie tutti, se filtra; sul bordo niente; in Elenco e Icone sulle etichette "Ordina per…";
+- [ ] tooltip del campo del filtro, nella lista ("Scrivi in qualsiasi punto…") e nell'anteprima di
+      una cartella (con "Tastiera qui"); con l'anteprima chiusa, o con "caricamento…" (una
+      sottocartella lenta), sul punto dove stava il suo campo nessun tooltip e il clic non lo prende;
+- [ ] col cursore della barra preso, tasto destro sulla barra (non su una voce) o tasto Menu: il
+      menu si apre; rilasciato il
+      sinistro, la lista non segue più il mouse e il primo Esc chiude il menu;
+- [ ] F12 due volte: i "peggiore", anche quelli di [z]f (percorso, rettangolo, miniature),
+      ripartono da zero; sopra il pannello niente hover e niente clic sotto;
+- [ ] una larghezza di colonna trascinata resta dopo la riapertura e arriva a un'altra finestra;
+- [ ] un collegamento a z-f-dev con "Esegui: ridotta a icona" lo apre ridotto a icona (deduzione
+      del prompt: oggi lo stesso valore di prima).
 
 ## Il motore per la seconda app: avvio, barra, F12, larghezze, tooltip (prompt 086, motore-minimo, dicembre 2026)
 
