@@ -1,5 +1,5 @@
 # 105 · [z]t: l'icona "[t]"
-Stato: pronto · Dopo: — (103 chiuso, commit 979a5b8 su `dev-core`; 101 chiuso) · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t`
+Stato: pronto · Dopo: — (103 chiuso, commit 979a5b8 su `dev-core`, e d1910ed che corregge la "f"; 101 chiuso) · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zt`, in `-z-\.claude\worktrees\z-t`
 
 ## Obiettivo
 [z]t ha la sua icona, "[t]", in `app\z-t\z-t.ico`, e non usa più quella di [z]f.
