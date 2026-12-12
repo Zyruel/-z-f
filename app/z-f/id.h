@@ -1,7 +1,7 @@
 // [z]f — chi è l'app: versione, nome con cui le sue finestre si riconoscono, registro.
 // Incluso per primo da z-f.cpp, prima di core/base.h (che usa ZF_LOG_NAME e ZF_NAME): niente tipi di Windows.
 
-#define ZF_VERSION L"1.0.0-beta.13" // versione (SemVer) mostrata in fondo alle opzioni
+#define ZF_VERSION L"1.0.0-beta.14" // versione (SemVer) mostrata in fondo alle opzioni
 #define ZF_NAME L"[z]f"  // il nome nei testi del motore ("[z]f 1.0.0 è l'ultima versione")
 #define ZF_FILE L"z-f"   // il nome nei file: l'exe di una Release (z-f-1.0.0.exe), il programma per GitHub
 // Dove escono le versioni (core/update.cpp, D-013 e D-014): il repository è di tutta la suite, e ogni

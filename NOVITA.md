@@ -13,7 +13,7 @@ Dalla 1.0.0-beta.11 ogni versione è divisa in tre parti, le stesse delle note d
 **Novità** (funzioni che prima non c'erano), **Ottimizzazioni** (ciò che c'era e ora funziona
 meglio o in modo diverso) e **Correzioni** (errori sistemati). Una parte senza voci si toglie.
 
-## 1.0.0-beta.14 (in corso)
+## 1.0.0-beta.14 (dicembre 2026)
 
 ### Novità
 
