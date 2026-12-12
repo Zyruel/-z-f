@@ -644,8 +644,10 @@ avviso e F12: se un file di `core/` usa qualcosa di [z]f, non compila.
   con l'ID `ZF_ICON` in `app\z-f\risorse.h`, incluso sia dal .rc sia da `messaggi.h`), compilata da `rc`
   in `build.bat` e da zig stesso in `build_zig.bat`. Ci sono le misure di ogni DPI comune fino a
   225% (28 e 56 per 175%, 36 e 72 per 225%), tutte in PNG.
-  - la scrive `strumenti\icona.py`, uno script Pillow usato una volta come `strumenti\firma.cpp`,
-    che legge i due colori da `theme.h` (i valori scuri): 16 e 20 px disegnate a pixel, le altre
+  - la scrive `python strumenti\icona.py z-f` (dal prompt 104 l'icona è "[f]", prima "[z]"; lo script
+    è del motore e disegna anche "[t]" per [z]t), uno script Pillow usato una volta come
+    `strumenti\firma.cpp`, che legge i due colori da `theme.h` (i valori scuri; Pillow sta nel sito
+    utente di Python, quindi si lancia senza `-I`): 16 e 20 px disegnate a pixel, le altre
     dalla stessa geometria agganciata ai pixel, disegnata a 4× e ridotta con una media esatta (BOX:
     niente aloni scuri);
   - *Perché tutte le misure:* una che manca Windows la ricava riducendone un'altra, con bordi

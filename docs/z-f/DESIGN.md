@@ -1173,22 +1173,9 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     le sottocartelle, Esc prima svuota il testo e poi chiude;
   - mouse: la voce sotto il mouse diventa attiva; clic apre, clic centrale o Ctrl+clic in una
     nuova scheda; clic fuori chiude e basta, come i menu; tooltip con il percorso completo.
-- **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[z]" in `C_ACCENT` su un
-  quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e due i
-  temi; `strumenti\icona.py` li legge da `theme.h`). Forma geometrica, senza font:
-  parentesi quadre con asta e grazie dello stesso spessore, "z" minuscola centrata fra le due.
-  - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
-    28/56, 200% 32/64, 225% 36/72), più 256, tutte in PNG: una misura che manca Windows la
-    ricaverebbe riducendone un'altra, con i bordi sfumati;
-  - 16 e 20 hanno un disegno a pixel fatto a mano, tratti di 2 px tranne le grazie delle
-    parentesi, di 1 px: ridotto da quello
-    grande, "[z]" diventerebbe una macchia. Dalla 24 in su la stessa geometria con i bordi agganciati ai
-    pixel, angolo `0,22 ×` la misura; dalla 32 un margine trasparente di 1/32 della misura;
-  - la finestra la prende alla misura del suo schermo (`winIconSet`, `core/chrome.cpp`), dopo il
-    primo frame e a ogni cambio di DPI;
-  - si rigenera con `python strumenti\icona.py` (serve Pillow; `--anteprima <cartella>` scrive
-    le misure ingrandite in un PNG). I due colori lo script li legge da `theme.h`: se cambiano
-    lì, basta rigenerarla.
+- **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[f]", nel DESIGN
+  comune (`docs/core/DESIGN.md` §7, "Icona dell'applicazione": disegno, misure, come si rigenera con
+  `python strumenti\icona.py z-f`). Fino al prompt 104 era "[z]".
 
 ---
 

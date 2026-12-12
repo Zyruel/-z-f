@@ -39,6 +39,9 @@ meglio o in modo diverso) e **Correzioni** (errori sistemati). Una parte senza v
 
 ### Ottimizzazioni
 
+- **L'icona di [z]f è "[f]":** nella finestra, nella barra delle applicazioni e vicino
+  all'orologio. Prima era "[z]", la sigla della suite; ora ogni app ha la sua lettera fra le
+  parentesi quadre, nello stesso blu del tema. Il file pesa 7,4 KB (prima 8,7).
 - **La conferma sul posto uguale per preferiti e profili:** "Togli?" accanto al cestino di un
   preferito si clicca come il cestino, come già "Elimina?" nella tendina dei profili. La conferma si
   toglie allo stesso modo nei due posti: uscendo dalla voce o dalla finestra, con Esc o con un

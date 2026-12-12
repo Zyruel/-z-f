@@ -11,6 +11,17 @@ schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando u
 le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
 `docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
 
+## L'icona "[f]" di [z]f (prompt 104, z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo: `build.bat z-f dev` senza avvisi; della finestra di prova
+(100%) ho chiesto con `WM_GETICON` le due icone che ha ricevuto e le ho disegnate: 16 e 32 px sono
+"[f]", e a 32 px la "f" si distingue dalla "T" (stacco di 4 px fra gancio e traversa). Da vedere
+con lo schermo, a 175% (28 e 56 px, le misure che i messaggi non mostrano):
+- [ ] l'icona nella barra delle applicazioni e in Alt+Tab è "[f]" e la "f" si legge;
+- [ ] l'icona vicino all'orologio (`z-f.exe --icona`, stessa risorsa) è "[f]" a 175%;
+- [ ] il file `z-f.exe` in Esplora risorse e in [z]f ha l'icona "[f]" (la copia sul Desktop dopo la
+      prossima build di rilascio).
+
 ## [z]f adotta la barra laterale del motore (prompt 094, z-f-dev, dicembre 2026)
 
 Provato il 12/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, scala 100%),
