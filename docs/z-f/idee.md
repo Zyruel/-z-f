@@ -753,6 +753,17 @@ Il 076 è nel commit `e72e805` su `dev-zt`. Restano tre lavori fuori dal suo ram
   icona nel motore, prompt 097 e 098). Non scelti: il testo corto "Servono i diritti di
   amministratore" senza scudo (Proposta di Claude), o lasciarlo com'è, lungo e troncato a 984 px.
 
+### Lasciati dal prompt 101 ([z]t, Prestazioni, 12/12/2026)
+
+Zyruel ha scelto i numeri in due forme, la barra di scorrimento della pagina e Ctrl+1…4 per le
+parti (`locale/scelte-design.md`). Non scelti:
+- **Un formato solo dei numeri:** tutto arrotondato come la barra laterale (si perde precisione
+  sotto 10 MB/s o con pochi GB), o tutto con un decimale come la pagina (i testi della barra si
+  allungano e a 210 px si tagliano).
+- **La pagina senza barra di scorrimento:** solo rotellina e tasti; non si vede quanto resta sotto.
+- **Ctrl+Tab per le parti** (la dopo e la prima, come le schede: tre colpi da Processi a
+  Prestazioni), o **nessun tasto** (solo il mouse).
+
 ## Altre app con lo stesso motore
 
 ### Task manager, peso delle cartelle, file aperti (Zyruel, 02/12/2026)
@@ -983,6 +994,35 @@ vero è 32 perché le maschere sono `uint32_t`) e in `dev-zt` Tipo è una colonn
   il DESIGN §4 (filtro su Utente, Tipo, Priorità) andava corretto.
 - **Alzare la costante dentro il 093** (il motore della barra laterale): una sola sessione sul
   motore, ma la colonna Tipo sarebbe arrivata dopo il 093.
+
+### Il grafico del motore e Prestazioni di [z]t: le strade non prese (12/12/2026, prompt 077)
+
+Zyruel ha scelto area con linea, scale fisse per le percentuali e tonde sul massimo per i byte al
+secondo, due serie sovrapposte, tooltip dell'istante, righe leggere, crescita da destra, il
+componente anche nel dettaglio, tutti i grafici insieme (DESIGN comune §7, "Grafico degli ultimi
+secondi"; il prompt 101, "Design deciso"). Le altre strade:
+
+- **Forma:** barre come `detGraph` (nessuna primitiva nuova, ma con 32 processori le barre
+  diventano di 1–2 px); area a gradini, solo `rect` (aspetto più tecnico).
+- **Scala:** tutte sul massimo, come `detGraph` (3% di CPU sembra un picco); le stesse scale dei
+  totali della barra laterale (la rete a 12 KB/s su 1 Gb/s è una linea piatta).
+- **Due serie:** due grafici separati (il doppio del posto); a specchio sopra e sotto lo zero (un
+  colore solo, meno familiare).
+- **Mouse:** niente (il valore attuale e il massimo stanno già sopra); solo il tooltip, senza la
+  linea verticale.
+- **Griglia:** a quadretti con le verticali ogni 10 s, come Windows (più rumore); nessuna riga (non
+  si stima la metà).
+- **Prima di 60 campioni:** zero a sinistra (inventa valori); i campioni che si allargano (la scala
+  del tempo cambia per un minuto).
+- **Dettaglio di [z]t:** tenere le barre (due modi di disegnare un grafico nella stessa app).
+- **La pagina:** un grafico grande scelto dai totali, come Windows (un clic per ogni risorsa); tutti
+  in colonna a tutta larghezza (strisce su un monitor largo).
+- **CPU per processore:** sempre visibile (con 32 processori metà pagina); al posto del totale con
+  un interruttore (non si vedono insieme).
+- **Sotto ogni grafico:** niente (tutto nel tooltip); tutti i valori di Windows (velocità base,
+  socket, cache: letture in più che non si guardano).
+- **Clic su un totale:** Prestazioni dall'alto, senza portare al grafico (i quattro totali farebbero
+  la stessa cosa).
 
 ### Il launcher come [z]l, la prima app della suite (Zyruel, 10/12/2026)
 

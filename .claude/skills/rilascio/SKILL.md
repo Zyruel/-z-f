@@ -251,14 +251,15 @@ gh auth status
 - `app/z-f/id.h`: `#define ZF_VERSION L"$V"`; se il ponte è già uscito e c'è ancora
   `#define ZF_TAG_RELEASE ZF_TAG_OLD`, diventa `#define ZF_TAG_RELEASE ZF_TAG` (la Release di
   questa versione, che si apre dalle opzioni, avrà il tag `z-f-v$V`).
-- `README.md`: la riga `**Versione attuale: $V.**`.
+- `docs/z-f/LEGGIMI.md`: la riga `**Versione attuale: $V.**` (il README di suite in radice non porta
+  versioni: rimanda alle Release).
 - `NOVITA.md`: `## $V (in corso)` (o, nei cicli di prima, `## Prossima versione (in preparazione)`)
   diventa `## $V (<mese> <anno>)`, con il mese in italiano e minuscolo
   (`## 1.0.0-beta.3 (novembre 2026)`). Non si aggiunge una sezione vuota per la versione dopo: la
   apre la prima funzione nuova, con le tre parti.
 - Se `prove\da-verificare.md` parla della versione come "in preparazione" o "in corso", si aggiorna.
 - **Verifica:** `git diff` mostra solo queste righe; `grep -rn "in preparazione\|$V (in corso)"
-  CLAUDE.md NOVITA.md README.md` non trova più la versione che si sta pubblicando.
+  CLAUDE.md NOVITA.md docs/z-f/LEGGIMI.md` non trova più la versione che si sta pubblicando.
 
 ## 4. Build di rilascio (MSVC)
 
@@ -313,7 +314,7 @@ Se `build/firma.exe` non c'è, si compila prima: `cmd //c '.\build.bat firma'`.
 ## 7. Commit "Versione $V" su `dev`
 
 ```
-git add app/z-f/id.h README.md NOVITA.md        # più prove/da-verificare.md se cambiato al passo 3
+git add app/z-f/id.h docs/z-f/LEGGIMI.md NOVITA.md        # più prove/da-verificare.md se cambiato al passo 3
 git commit                                    # titolo "Versione $V"
 git show --stat HEAD
 ```
