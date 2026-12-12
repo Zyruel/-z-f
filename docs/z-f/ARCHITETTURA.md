@@ -2840,6 +2840,9 @@ Qui ci sono il menu, il processo con l'icona nell'area di notifica (`--icona`), 
 l'opzione che la accende a ogni accesso a Windows; il menu si apre anche con `--menu=x,y` dalla riga
 di comando.
 
+- **Non ancora uscito:** nella build di rilascio la riga dell'opzione non si vede (`kIconAutoShown`,
+  `integration.cpp`; il `case` di `OPT_ICON_AUTO` resta, senza una riga che lo colpisca); il codice
+  e `--icona`, `--menu=x,y` restano. Nella build di prova l'opzione c'è.
 - **L'opzione "Icona di [z]f all'avvio di Windows"** (`integration.cpp`, in fondo): la voce `Run` di
   HKCU (`Software\Microsoft\Windows\CurrentVersion\Run`, valore `z-f`, dato `"<exe>" --icona`) è lo
   stato dell'opzione, senza niente in `impostazioni.txt`: `iconAutoState` la legge all'apertura del

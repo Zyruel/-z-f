@@ -668,6 +668,7 @@ static void drawOptions(double dt) {
         // Come "[z]f al posto di Explorer": con un altro eseguibile l'interruttore è spento e la spiegazione,
         // in C_ACCENT, dice cosa fa il clic. La build di prova scrive una chiave sua, non quella di Windows
         bool iconNote = kIconAutoTest || OP.iconAuto == 2;
+        if constexpr (kIconAutoShown) // nascosta nella versione pubblicata, finché il launcher non esce (integration.cpp)
         opt(L"Icona di [z]f all'avvio di Windows",
             kIconAutoTest ? L"Build di prova: la voce va in una chiave di prova, Windows non la legge"
             : OP.iconAuto == 2 ? L"Attiva con un altro eseguibile di [z]f: un clic la assegna a questo"

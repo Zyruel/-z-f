@@ -24,18 +24,6 @@ meglio o in modo diverso) e **Correzioni** (errori sistemati). Una parte senza v
   cartella aperta, poi nel PATH e tra i programmi registrati. Una cartella resta una navigazione; ↓
   passa alle cartelle trovate. Sotto "Esegui:" non c'è più la riga che ripeteva il comando con
   l'icona di una cartella.
-- **Il launcher, l'icona e il menu dei preferiti** (si accende con l'opzione "Icona di [z]f
-  all'avvio di Windows", in Avvio e aggiornamenti, spenta di predefinito: accesa avvia subito l'icona e la
-  tiene a ogni accesso a Windows, spenta la toglie; a mano si avvia con `z-f.exe --icona`): un'icona di
-  [z]f nell'area di notifica, tenuta da un
-  processo a parte che non apre finestre e non usa Direct3D (1,7 MB di memoria privata, pronta in
-  circa 22 ms). Se all'accesso a Windows l'area di notifica non è ancora pronta, l'icona riprova ogni
-  3 secondi. Un clic, col sinistro o col destro, apre una finestra senza cornice col menu dei
-  preferiti, un separatore e Nuova finestra, Opzioni… e Chiudi (che toglie l'icona). Con [z]f acceso
-  la apre il processo che c'è; con [z]f spento parte un processo solo per il menu (WARP, primo frame
-  in circa 42 ms, 20 MB di memoria privata) e finisce con lui; si apre anche con `--menu=x,y`. Una
-  cartella si apre in [z]f, un file con la sua app, un errore compare come avviso nella finestra di
-  [z]f; Esc, un clic fuori o un'altra finestra lo chiudono.
 
 ### Ottimizzazioni
 
