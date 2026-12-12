@@ -8,10 +8,8 @@
 | --- | --- | --- | --- |
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
-| [077 · [z]t, sesta fase: Prestazioni, i grafici](077-zt-prestazioni.md) | bozza | 098 (076 chiuso, commit `e72e805` su `dev-zt`) | — |
-| [097 · Motore: l'interruttore e l'avviso con un'icona](097-motore-interruttore-avviso-icona.md) | pronto | — | — |
-| [098 · [z]t adotta l'interruttore e l'avviso con lo scudo; il PID collegamento; la misura di accendi/spegni](098-zt-interruttore-avviso-misura.md) | bozza | 097 (096 chiuso) | 099 |
-| [099 · [z]f adotta l'interruttore del motore](099-zf-interruttore-motore.md) | bozza | 097 | 098 |
+| [100 · Motore: il grafico degli ultimi secondi](100-motore-grafico.md) | pronto | — (077 chiuso) | — |
+| [101 · [z]t, sesta fase: Prestazioni, i grafici](101-zt-prestazioni-grafici.md) | pronto | 100 | — |
 
 Il prossimo passo si sceglie con Zyruel da `docs/z-f/idee.md` e diventa un prompt qui.
 

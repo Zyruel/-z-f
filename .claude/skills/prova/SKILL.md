@@ -117,9 +117,11 @@ altri script di `prove\` (sezione 3) e le voci normali del registro (sezione 6).
   prova non parlano con quelle di Zyruel (un'opzione cambiata in prova non arriva alle sue).
 - **Una finestra nuova prende la tastiera:** se Zyruel sta scrivendo (anche in chat a Claude),
   i suoi tasti finiscono nel filtro della finestra di prova (29/11: "o chi" di "ho chiuso"). Per le
-  prove a messaggi (sezione 4) non succede: la finestra si avvia ridotta, `cmd //c 'start /min ""
-  <exe> …'`, e `finestra-prova.py <pid> dietro` la rimette com'era sotto tutte le altre, senza
-  attivarla. Con lo strumento dello schermo, prima di avviarla uno screenshot; se c'è testo che non
+  prove a messaggi (sezione 4) non succede: la finestra si avvia ridotta da PowerShell,
+  `Start-Process build\z-f-dev.exe -ArgumentList "--new-window" -WindowStyle Minimized -PassThru`
+  (dà il PID), e `finestra-prova.py <pid> dietro` la rimette com'era sotto tutte le altre, senza
+  attivarla. Non con `cmd //c 'start …""…'` da Bash: Git Bash rovina le virgolette vuote del titolo
+  e Windows mostra a Zyruel "Impossibile trovare '\\'" (successo più volte, l'ultima nel 099). Con lo strumento dello schermo, prima di avviarla uno screenshot; se c'è testo che non
   è nostro, la si chiude per PID e si aspetta.
 - **`build\z-f-dev.exe` in uso da una finestra non nostra** (il link fallisce con LNK1104): non la
   si chiude. Si rinomina l'exe (`mv build/z-f-dev.exe build/z-f-dev-in-uso-<pid>.exe`: Windows lo
