@@ -745,6 +745,17 @@ Il 076 è nel commit `e72e805` su `dev-zt`. Restano tre lavori fuori dal suo ram
   icona nel motore, prompt 097 e 098). Non scelti: il testo corto "Servono i diritti di
   amministratore" senza scudo (Proposta di Claude), o lasciarlo com'è, lungo e troncato a 984 px.
 
+### Lasciati dal prompt 101 ([z]t, Prestazioni, 12/12/2026)
+
+Zyruel ha scelto i numeri in due forme, la barra di scorrimento della pagina e Ctrl+1…4 per le
+parti (`locale/scelte-design.md`). Non scelti:
+- **Un formato solo dei numeri:** tutto arrotondato come la barra laterale (si perde precisione
+  sotto 10 MB/s o con pochi GB), o tutto con un decimale come la pagina (i testi della barra si
+  allungano e a 210 px si tagliano).
+- **La pagina senza barra di scorrimento:** solo rotellina e tasti; non si vede quanto resta sotto.
+- **Ctrl+Tab per le parti** (la dopo e la prima, come le schede: tre colpi da Processi a
+  Prestazioni), o **nessun tasto** (solo il mouse).
+
 ## Altre app con lo stesso motore
 
 ### Task manager, peso delle cartelle, file aperti (Zyruel, 02/12/2026)
