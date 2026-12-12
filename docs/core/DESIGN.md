@@ -538,7 +538,11 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   suite e il colore sta in un posto solo). Forma geometrica, senza font: parentesi quadre con asta
   e grazie dello stesso spessore, la lettera minuscola centrata fra le due, dello stesso spessore
   dei tratti (disegno approvato da Zyruel sulle anteprime, 12 dicembre 2026):
-  - "f": asta, gancio in cima a destra, traversa all'altezza della x;
+  - "f": asta, gancio in cima a destra, traversa all'altezza della x. È più alta della "t" (0,46 della
+    misura contro 0,42) e la traversa sta più in basso (0,26 dal fondo contro 0,32): fra gancio e
+    traversa resta uno stacco di almeno 3 px da 24 px in su, senza il quale a 32 px la lettera si
+    legge come una "T" (corretta il 12 dicembre 2026 su richiesta di Zyruel; 16 e 20 px, a pixel,
+    erano già leggibili);
   - "t": asta, traversa all'altezza della x, piede in fondo a destra; l'asta parte un po' più in
     basso dell'ascendente della "f";
   - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
