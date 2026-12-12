@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
-| [104 · [z]f: l'icona "[f]"](104-zf-icona-f.md) | pronto · ramo `dev-zf` | — (103 chiuso, commit 979a5b8 su `dev-core`) | 105 |
+| [104 · [z]f: l'icona "[f]"](104-zf-icona-f.md) | in corso · ramo `dev-zf` | — (103 chiuso, commit 979a5b8 su `dev-core`) | 105 |
 | [105 · [z]t: l'icona "[t]"](105-zt-icona-t.md) | pronto · ramo `dev-zt` | — (103 e 101 chiusi) | 104 |
 
 **In sospeso:** dopo il push, manca lo sguardo di Zyruel al README di suite su GitHub.

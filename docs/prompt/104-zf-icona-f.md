@@ -1,5 +1,5 @@
 # 104 · [z]f: l'icona "[f]"
-Stato: pronto · Dopo: — (103 chiuso, commit 979a5b8 su `dev-core`) · In parallelo con: 105 · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zf`, in `-z-\.claude\worktrees\z-f`
+Stato: in corso · Dopo: — (103 chiuso, commit 979a5b8 su `dev-core`) · In parallelo con: 105 · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-zf`, in `-z-\.claude\worktrees\z-f`
 
 ## Obiettivo
 L'exe di [z]f ha l'icona "[f]" disegnata dallo script del 103.
