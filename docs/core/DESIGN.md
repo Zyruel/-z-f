@@ -420,9 +420,10 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
     icone della lista e il testo in quella dei nomi; vuoto mostra "Filtra N elementi…" in
     `C_FAINT`, con N le voci della vista, il punto delle migliaia, "+" se la lista è letta in
     parte e il singolare per una ("Filtra 1 elemento…"); con la lista vuota niente suggerimento;
-    attivo ha la sottolineatura `C_ACCENT` e la × per toglierlo. Si scrive in qualsiasi punto della
-    lista (§8, "Digitare filtra subito"). Il tooltip del campo: "Filtro" ("Filtro: …" con il
-    filtro scritto), come si filtra, "Togli il filtro" con i tasti e la ×.
+    attivo ha la sottolineatura `C_ACCENT` e la × per toglierlo;
+  - **scrivere nel filtro:** in qualsiasi punto della lista (§8, "Digitare filtra subito");
+  - **tooltip del campo:** "Filtro" ("Filtro: …" con il filtro scritto), come si filtra, "Togli il
+    filtro" con i tasti e la ×.
 - **Pannello delle opzioni** (⚙ · Ctrl+,): pannello sovrapposto
   centrato, con il resto della finestra attenuato da `C_SHADOW`.
   - barra del titolo con ×; sezioni col titolo in `C_DIM`, sul bordo sinistro del fondo delle righe (`GAP_M` prima delle etichette);
@@ -454,13 +455,14 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - **caso semplice:** `drawFold`, freccia larga una riga e nome a `GAP_XS`; dice dove finisce il
     nome, per il clic;
   - ogni titolo così si disegna con questi, non a mano.
-- **Interruttore** (`drawSwitch`, `core/draw.cpp`): pillola 32×16 come in Windows 11: spento è un
-  contorno `C_DIM` con il pallino `C_DIM`; acceso è pieno `C_ACCENT` con il pallino `C_KNOB_ON`
-  (scuro nel tema scuro, bianco nel chiaro). Il pallino scorre (`TAU_SWITCH`); un interruttore che
-  compare mostra il suo stato senza animarlo. Su una voce selezionata o che non c'è più l'app cambia
-  i colori (in [z]t: selezionata, lo spento in `C_DIM_SEL`; che non c'è più, spento e acceso in
-  `C_FAINT`). Il contorno è spesso quanto la scala (2 px dal 200%), un'eccezione ai bordi di 1 px
-  (§3), come in Windows 11. Tutta la riga è cliccabile.
+- **Interruttore** (`drawSwitch`, `core/draw.cpp`): pillola 32×16 come in Windows 11.
+  - spento è un contorno `C_DIM` con il pallino `C_DIM`; acceso è pieno `C_ACCENT` con il pallino
+    `C_KNOB_ON` (scuro nel tema scuro, bianco nel chiaro);
+  - il pallino scorre (`TAU_SWITCH`); un interruttore che compare mostra il suo stato senza animarlo;
+  - su una voce selezionata o che non c'è più l'app cambia i colori (in [z]t: selezionata, lo spento
+    in `C_DIM_SEL`; che non c'è più, spento e acceso in `C_FAINT`);
+  - il contorno è spesso quanto la scala (2 px dal 200%), un'eccezione ai bordi di 1 px (§3), come in
+    Windows 11. Tutta la riga è cliccabile.
 - **Grafico degli ultimi secondi** (`core/graph.cpp`): gli ultimi N campioni di una o due
   serie (in [z]t 60, uno al secondo: Prestazioni e i grafici del pannello di dettaglio, che
   prendono il posto delle barre di oggi).
@@ -530,19 +532,17 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - come negli altri pannelli sovrapposti, a ciò che sta sotto non arriva niente: né il tooltip
     (coprirebbe i valori), né hover, manina, clic e rotellina. Un gesto già cominciato (rettangolo,
     bordo trascinato) continua anche passandoci sopra.
-- **Icona dell'applicazione** (`app\<app>\<app>.ico`, risorsa di `app\<app>\<app>.rc`): ogni app
-  ha la sua lettera fra parentesi quadre, "[f]" per [z]f e "[t]" per [z]t, in `C_ACCENT` su un
-  quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e due i
-  temi; `strumenti\icona.py` li legge da `theme.h`). Lo stesso colore per tutte le app della suite
-  (*Deciso*, 12 dicembre 2026; motivo, mio e da confermare: l'icona resta riconoscibile come della
-  suite e il colore sta in un posto solo). Forma geometrica, senza font: parentesi quadre con asta
-  e grazie dello stesso spessore, la lettera minuscola centrata fra le due, dello stesso spessore
-  dei tratti (disegno approvato da Zyruel sulle anteprime, 12 dicembre 2026):
+- **Icona dell'applicazione** (`app\<app>\<app>.ico`, risorsa di `app\<app>\<app>.rc`):
+  - ogni app ha la sua lettera fra parentesi quadre, "[f]" per [z]f e "[t]" per [z]t, in `C_ACCENT`
+    su un quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e
+    due i temi; `strumenti\icona.py` li legge da `theme.h`);
+  - lo stesso colore per tutte le app della suite;
+  - forma geometrica, senza font: parentesi quadre con asta e grazie dello stesso spessore, la
+    lettera minuscola centrata fra le due, dello stesso spessore dei tratti;
   - "f": asta, gancio in cima a destra, traversa all'altezza della x. È più alta della "t" (0,46 della
     misura contro 0,42) e la traversa sta più in basso (0,26 dal fondo contro 0,32): fra gancio e
     traversa resta uno stacco di almeno 3 px da 24 px in su, senza il quale a 32 px la lettera si
-    legge come una "T" (corretta il 12 dicembre 2026 su richiesta di Zyruel; 16 e 20 px, a pixel,
-    erano già leggibili);
+    legge come una "T";
   - "t": asta, traversa all'altezza della x, piede in fondo a destra; l'asta parte un po' più in
     basso dell'ascendente della "f";
   - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
