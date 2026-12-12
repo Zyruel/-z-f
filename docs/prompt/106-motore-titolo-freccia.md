@@ -1,5 +1,5 @@
 # 106 · Il motore: il titolo con la freccia che apre e chiude
-Stato: pronto · Dopo: — · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-core`, in `-z-\.claude\worktrees\core`
+Stato: in corso · Dopo: — · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-core`, in `-z-\.claude\worktrees\core`
 
 ## Obiettivo
 Il titolo che apre e chiude qualcosa con la freccia ˅/› (il gruppo della tabella, la sezione della
