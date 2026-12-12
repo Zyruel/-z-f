@@ -8,7 +8,7 @@
 // (/Ibuild: gli shader precompilati da build.bat z-f; senza, si compilano all'avvio)
 // Con zig, le opzioni di build_zig.bat più -Wno-unused-function: il programma non usa tutte le
 // funzioni static del motore (workDrain, fontLineH…), e zig avvisa per ognuna; MSVC no.
-// Uso: build\motore-minimo.exe [--prova-avvio]
+// Uso: build\motore-minimo.exe [--prova-avvio] [--chiaro]   (--chiaro: il tema chiaro, anche con Windows scuro)
 //   - a sinistra la tabella (core/table*): 300 righe lette "su un thread", che il primo frame
 //     aspetta (firstWait); clic sul titolo ordina, il bordo della colonna Numero si trascina (Esc
 //     torna a prima; il doppio clic qui non adatta la colonna: niente tableColFit), la barra di
@@ -27,6 +27,10 @@
 //     è quello del motore (clipSetNotice)
 //   - in fondo al pannello l'interruttore (drawSwitch), che un lavoro periodico del motore
 //     (workEveryStart) accende e spegne ogni TICK_MS: il pallino scorre
+//   - sotto, due grafici degli ultimi secondi (core/graph.cpp), con un campione finto al secondo da un
+//     altro lavoro periodico: una serie su scala fissa al 100% (parte con 40 campioni su 60: cresce da
+//     destra), due serie su scala sul massimo arrotondato; il mouse sopra: la linea verticale e,
+//     fermo, il tooltip (graphTip)
 //   - a sinistra la barra laterale (core/sidebar.cpp): tre sezioni con titolo e freccia (clic: si
 //     chiudono e si aprono), voci con icona e hover in dissolvenza, la corrente col fondo e la
 //     pillola (clic su una voce: diventa lei la corrente), le unità con lo spazio libero a destra e la
@@ -53,6 +57,7 @@
 #include "../core/base.h"
 #define WM_APP_ROWS (WM_APP + 1) // le righe della tabella "lette" su un thread: lParam RowsLoad*
 #define WM_APP_TICK (WM_APP + 2) // un giro del lavoro periodico (WorkEvery): l'interruttore cambia, nessun dato
+#define WM_APP_SAMPLE (WM_APP + 3) // un campione dei grafici: nessun dato, i valori finti li fa la finestra
 struct WinLiveExtra {};
 #include "../core/work.h"
 #include "../core/theme.h"
@@ -66,6 +71,7 @@ struct MenuExtra {};
 #include "../core/icons.cpp"
 #include "../core/shortcuts.cpp"
 #include "../core/draw.cpp"
+#include "../core/graph.cpp"
 #include "../core/menu.cpp"
 #include "../core/table-cols.cpp"
 #include "../core/table-rows.cpp"
@@ -129,7 +135,11 @@ const int SIDE_SECS = 3;                              // le sezioni della barra 
 static const wchar_t kAskText[] = L"Elimina?"; // la domanda della conferma sul posto
 static const wchar_t kLongPath[] = L"C:\\Users\\utente\\Documenti\\Progetti\\una cartella con spazi\\e una sottocartella\\prova.txt";
 enum { TIMER_NOTICE = 1, TIMER_PROBE };               // l'avviso scade: si ridisegna; --prova-avvio: sveglia il ciclo
-enum { TIP_PANEL = 1 };                                // il tooltip del pannello
+enum { TIP_PANEL = 1, TIP_GRAPH };                     // il tooltip del pannello e quello dei grafici (index: age; owner: il grafico)
+const int GRAPHS = 2, GRAPH_N = 60;                    // i grafici del pannello, campioni a vista
+const DWORD SAMPLE_MS = 1000;                          // un campione al secondo, come in [z]t
+static const wchar_t* const kGraphName[GRAPHS] = { L"Processore", L"Disco" };
+static const wchar_t* const kGraphSeries[GRAPHS][2] = { { L"Uso", nullptr }, { L"Lettura", L"Scrittura" } };
 
 struct Mini : UiState, TableState, TableLines, TableWin, TableLayout, TableFilterBar {
     Notice note;
@@ -145,6 +155,11 @@ struct Mini : UiState, TableState, TableLines, TableWin, TableLayout, TableFilte
     bool switchOn = false;                   // l'interruttore del pannello, che il lavoro periodico cambia
     float switchAnim = -1;                   // drawSwitch: sotto zero, al primo frame niente animazione
     std::shared_ptr<WorkEvery> ticker;       // il lavoro periodico (core/work.h): un giro ogni TICK_MS
+    GraphHist graph[GRAPHS];                 // i grafici: Processore (una serie, 100%), Disco (due serie, sul massimo)
+    Box graphBox[GRAPHS] = {};               // dove sono, all'ultimo frame
+    int graphHover[GRAPHS] = { -1, -1 };     // il campione sotto il mouse (graphAgeAt)
+    uint32_t seed = 12345;                   // i valori finti
+    std::shared_ptr<WorkEvery> sampler;      // un campione ogni SAMPLE_MS
 };
 static thread_local Mini* t_mini = nullptr;
 #define M ZF_WIN(t_mini, "M")
@@ -261,6 +276,50 @@ static void rowsLoadRun(std::unique_ptr<RowsLoad> L) {
 struct Tick { HWND hwnd; };
 const DWORD TICK_MS = 1500;
 static void tickRun(Tick& t) { PostMessageW(t.hwnd, WM_APP_TICK, 0, 0); }
+// I campioni dei grafici: in un'app il thread legge i valori e consegna solo il campione nuovo;
+// qui i valori sono finti e li fa la finestra
+static void sampleRun(Tick& t) { PostMessageW(t.hwnd, WM_APP_SAMPLE, 0, 0); }
+
+// Un numero finto tra 0 e 1
+static float fakeRand() {
+    M.seed = M.seed * 1664525u + 1013904223u;
+    return (float)(M.seed >> 8) / 16777216.0f;
+}
+// I valori come li scriverebbe l'app: "4,2%" e "1,5 MB/s", con la virgola
+static std::wstring percentText(float v) {
+    wchar_t b[32];
+    _snwprintf(b, 31, L"%.1f%%", v);
+    for (wchar_t* c = b; *c; c++) if (*c == L'.') *c = L',';
+    return b;
+}
+static std::wstring rateText(float v) {
+    const wchar_t* u[] = { L"B/s", L"KB/s", L"MB/s", L"GB/s" };
+    int i = 0;
+    while (v >= 1024 && i < 3) { v /= 1024; i++; }
+    wchar_t b[32];
+    _snwprintf(b, 31, i && v != floorf(v) ? L"%.1f %s" : L"%.0f %s", v, u[i]); // una scala tonda senza decimale: "5 MB/s"
+    for (wchar_t* c = b; *c; c++) if (*c == L'.') *c = L',';
+    return b;
+}
+static std::wstring graphValueText(int i, float v) { return i == 0 ? percentText(v) : rateText(v); }
+
+static void graphHoverAt(int x, int y); // più sotto, con il mouse
+static void tipMouseMove(int x, int y);
+
+// Un campione nuovo per ogni grafico: il processore oscilla con qualche picco, il disco legge a
+// raffiche e scrive meno
+static void graphSample() {
+    float cpu = std::min(100.0f, 4 + fakeRand() * 10 + (fakeRand() < 0.12f ? fakeRand() * 70 : 0));
+    float rd = fakeRand() < 0.3f ? fakeRand() * 3e6f : fakeRand() * 2e4f, wr = fakeRand() * fakeRand() * 8e5f;
+    graphPush(M.graph[0], cpu);
+    graphPush(M.graph[1], rd, wr);
+    // Il grafico si è spostato sotto il mouse fermo (DESIGN §6): mentre cresce da destra un campione
+    // può arrivare dove prima non c'era niente; il tooltip che si vede ha un altro valore
+    // (non durante un gesto o col menu aperto, come WM_MOUSEMOVE)
+    if (M.mx >= 0 && !appBusy() && !UI.menu.open) { graphHoverAt(M.mx, M.my); tipMouseMove(M.mx, M.my); }
+    if (T.visible && T.kind == TIP_GRAPH) tipShow();
+    UI.dirty = true;
+}
 static void onRows(RowsLoad* raw) {
     std::unique_ptr<RowsLoad> L(raw);
     M.loaded = true;
@@ -487,7 +546,7 @@ static void appDrawWindow(double dt, double) {
     float half = W - M.listR;
     M.pw = half - px(ui::GAP_XL) * 2;
     float head = (float)I.bigSize + px(ui::GAP_M) * 2; // l'intestazione: l'icona grande e il titolo
-    M.ph = head + UI.rowH * 7;
+    M.ph = head + UI.rowH * 7 + (UI.rowH * 4 + px(ui::GAP_M)) * GRAPHS + px(ui::GAP_M);
     M.px0 = M.listR + floorf((half - M.pw) * 0.5f);
     M.py0 = floorf((H - M.ph) * 0.5f) + e.dy;
     drawPanel(M.px0, M.py0, M.pw, M.ph, px(ui::R_M), e.k);
@@ -512,6 +571,27 @@ static void appDrawWindow(double dt, double) {
     float sy = M.py0 + head + UI.rowH * 6;
     drawText(tx, sy + floorf((UI.rowH - F.lineH) * 0.5f), std::wstring(L"Interruttore (drawSwitch, WorkEvery)"), fadeA(C_TEXT, e.k), te - px(ui::SWITCH_W) - px(ui::GAP_M));
     drawSwitch(te - px(ui::SWITCH_W), sy, UI.rowH, M.switchOn, M.switchAnim, dt, e.k);
+    // I grafici (core/graph.cpp): sopra il nome e, a destra, il valore attuale, il massimo a vista e
+    // per la scala sul massimo la scala (DESIGN §7)
+    float gy = sy + UI.rowH + px(ui::GAP_M);
+    for (int i = 0; i < GRAPHS; i++) {
+        const GraphHist& g = M.graph[i];
+        float top = graphTop(g, i == 0 ? 100.0f : 0.0f, 1024, 1024); // il disco in byte al secondo, scritti in KB/s, MB/s
+        float ly = gy + floorf((UI.rowH - F.lineH) * 0.5f);
+        drawText(tx, ly, std::wstring(kGraphName[i]), fadeA(C_DIM, e.k), te);
+        std::wstring v = g.count ? graphValueText(i, graphAt(g, 0, 0)) + L" \x00B7 max " + graphValueText(i, graphMax(g)) : std::wstring();
+        float vr = te; // la scala sul massimo, in C_DIM, dopo il valore
+        if (i == 1) {
+            std::wstring sc = L" \x00B7 su " + rateText(top);
+            drawTextRight(tx, te, ly, sc.c_str(), (int)sc.size(), fadeA(C_DIM, e.k));
+            vr = te - (float)textWidth(sc.c_str(), (int)sc.size());
+        }
+        drawTextRight(tx, vr, ly, v.c_str(), (int)v.size(), fadeA(C_TEXT, e.k));
+        M.graphBox[i] = { tx, gy + UI.rowH, te - tx, UI.rowH * 3 };
+        const Box& b = M.graphBox[i];
+        graphDraw(g, b.x, b.y, b.w, b.h, top, M.graphHover[i], e.k);
+        gy += UI.rowH * 4 + px(ui::GAP_M);
+    }
 
     // La barra in fondo, a destra della barra laterale: il filtro della tabella (del motore), poi l'avviso
     float y0 = M.footY - UI.statusH;
@@ -543,21 +623,36 @@ static void appFrameBegin(double dt) {
     UI.dirty = true;
 }
 
-// Il tooltip dell'elemento sotto il mouse: titolo o imbuto di una colonna, filtro, pannello
+// Il campione sotto il mouse in ogni grafico (x -1: il mouse è uscito)
+static void graphHoverAt(int x, int y) {
+    for (int i = 0; i < GRAPHS; i++) {
+        const Box& b = M.graphBox[i];
+        int h = x < 0 || !inPanel(x, y) ? -1 : graphAgeAt(M.graph[i], b.x, b.y, b.w, b.h, (float)x, (float)y);
+        if (h != M.graphHover[i]) { M.graphHover[i] = h; UI.dirty = true; }
+    }
+}
+
+// Il tooltip dell'elemento sotto il mouse: titolo o imbuto di una colonna, filtro, grafico, pannello
 static void tipMouseMove(int x, int y) {
     if (!tipAllowed()) return;
     int kind = 0, index = -1;
+    const void* owner = nullptr;
     if (!statsCovers(x, y) && !tableTipHeadAt(kCols, M, M, M, headBox(), x, y, UI.padX, -1, kind, index)) {
         if (tableFilterFieldAt(M, x, y)) kind = TIP_TABLE_FILTER;
-        else if (inPanel(x, y)) kind = TIP_PANEL;
+        else if (inPanel(x, y)) {
+            kind = TIP_PANEL;
+            for (int i = 0; i < GRAPHS; i++)
+                if (M.graphHover[i] >= 0) { kind = TIP_GRAPH; index = M.graphHover[i]; owner = &M.graph[i]; }
+        }
     }
-    tipTrack(x, y, kind, index, nullptr);
+    tipTrack(x, y, kind, index, owner);
 }
 
 static LRESULT CALLBACK appWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_APP_ROWS: onRows((RowsLoad*)lp); return 0;
     case WM_APP_TICK: M.switchOn = !M.switchOn; UI.dirty = true; return 0;
+    case WM_APP_SAMPLE: graphSample(); return 0;
     case WM_APP_CLIPSET: { // il nome è negli appunti, o no: l'avviso è quello del motore
         std::unique_ptr<ClipSet> c((ClipSet*)lp);
         clipSetNotice(*c);
@@ -579,6 +674,7 @@ static LRESULT CALLBACK appWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         mouseHover(x, y);
+        graphHoverAt(x, y);
         tipMouseMove(x, y);
         return 0;
     }
@@ -586,6 +682,7 @@ static LRESULT CALLBACK appWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         UI.trackingMouse = false;
         if (appBusy()) return 0; // il gesto ha il mouse catturato: lo segue anche fuori
         M.mx = M.my = -1;
+        graphHoverAt(-1, -1);
         tipHide();
         confirmHover(-1); // fuori dalla finestra la conferma si annulla
         sidebarHoverSet(-1);
@@ -728,6 +825,7 @@ static LRESULT CALLBACK appWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         break;
     case WM_DESTROY:
         if (M.ticker) workEveryStop(*M.ticker); // il thread non si aspetta: finisce il giro e smette
+        if (M.sampler) workEveryStop(*M.sampler);
         PostQuitMessage(0);
         return 0;
     }
@@ -737,6 +835,7 @@ static void appInput(UINT, WPARAM, LPARAM) {}
 // Ridotta a icona il lavoro periodico si ferma; riaperta riparte con un giro subito (workEveryPause)
 static void appResized() {
     if (M.ticker) workEveryPause(*M.ticker, IsIconic(UI.hwnd) != 0);
+    if (M.sampler) workEveryPause(*M.sampler, IsIconic(UI.hwnd) != 0);
     layout();
 }
 static void appDpiChanged() { layout(); }
@@ -789,6 +888,10 @@ static bool appTipBuild() {
         tipRow(L"Da", L"core/tooltip.cpp (tipRow)");
         tipRow(L"Menu", shortcutsOf(CMD_MENU));
         return true;
+    case TIP_GRAPH: {
+        int i = T.owner == &M.graph[1] ? 1 : 0;
+        return graphTip(kGraphName[i], M.graph[i], T.index, kGraphSeries[i], SAMPLE_MS, [i](float v) { return graphValueText(i, v); });
+    }
     }
     return false;
 }
@@ -804,12 +907,15 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     LARGE_INTEGER f;
     QueryPerformanceFrequency(&f);
     g_qpcFreq = (double)f.QuadPart;
-    bool probe = false;
-    for (int i = 1; __wargv && i < __argc; i++)
+    bool probe = false, light = false;
+    for (int i = 1; __wargv && i < __argc; i++) {
         if (!wcscmp(__wargv[i], L"--prova-avvio")) probe = true;
+        if (!wcscmp(__wargv[i], L"--chiaro")) light = true;
+    }
     d3dPreloadStart();
     enableDpiAwareness();
     themeStart();
+    if (light) themeColors(true); // il tema chiaro anche con Windows scuro (qui non c'è impostazioni.txt)
     winClassRegister(inst);
     saveInit();
     winsInit();
@@ -840,6 +946,17 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     if (!workEveryStart<tickRun>(M.ticker, tick, TICK_MS, TICK_MS)) {
         DWORD err = GetLastError(); // subito, prima di altro (workEveryStart)
         notice(L"Il lavoro periodico non parte (codice " + std::to_wstring(err) + L")", false);
+    }
+    // I grafici: il processore con 40 campioni su 60 (cresce da destra), il disco già pieno
+    graphInit(M.graph[0], GRAPH_N, 1);
+    graphInit(M.graph[1], GRAPH_N, 2);
+    for (int i = 0; i < GRAPH_N; i++) graphSample();
+    graphInit(M.graph[0], GRAPH_N, 1);
+    for (int i = 0; i < 40; i++) graphSample();
+    std::unique_ptr<Tick> samp(new Tick{ UI.hwnd });
+    if (!workEveryStart<sampleRun>(M.sampler, samp, SAMPLE_MS, SAMPLE_MS)) {
+        DWORD err = GetLastError();
+        notice(L"I campioni dei grafici non partono (codice " + std::to_wstring(err) + L")", false);
     }
     winShowFirst(UI.hwnd, startShow());
     UpdateWindow(UI.hwnd);

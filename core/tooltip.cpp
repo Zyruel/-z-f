@@ -140,6 +140,31 @@ static void drawTooltip() {
     }
 }
 
+// --- il tooltip di un grafico -------------------------------------------------------------------
+// Il campione sotto il mouse (graphAgeAt, core/graph.cpp) lo dà l'app a tipTrack come index, con un
+// kind suo per grafico; in appTipBuild lo scrive graphTip. A ogni campione nuovo il tooltip che si
+// vede mostra un altro valore (il grafico si è spostato sotto il mouse fermo): l'app lo rifà con
+// tipShow
+
+// Il campione di age passi fa: title (il nome del grafico), una riga per serie con il suo nome
+// (names[s]) e il valore come lo scrive l'app (fmt, da float a std::wstring: percentuale, byte al
+// secondo), poi quanto tempo fa ("12 s fa"), con periodMs tra due campioni. Template anche sulla
+// storia (GraphHist): così un'app senza grafici non deve includere core/graph.cpp prima di questo file
+template <class Hist, class Fmt>
+static bool graphTip(const wchar_t* title, const Hist& g, int age, const wchar_t* const* names, double periodMs, Fmt fmt) {
+    if (age < 0 || age >= g.count) return false;
+    T.rows.clear();
+    T.title = title;
+    for (int s = 0; s < g.series; s++) tipRow(names[s], fmt(graphAt(g, s, age)));
+    long long sec = llround(age * periodMs / 1000.0);
+    wchar_t when[32];
+    if (sec <= 0) wcscpy(when, L"adesso");
+    else if (sec < 60) _snwprintf(when, 31, L"%lld s fa", sec);
+    else _snwprintf(when, 31, L"%lld min %lld s fa", sec / 60, sec % 60);
+    tipRow(L"", when);
+    return true;
+}
+
 // --- i tooltip della tabella ----------------------------------------------------------------------
 // Uguali in ogni app: il titolo di una colonna (ordina), il suo imbuto (filtra), il campo del filtro
 // per testo con la sua ×. I tipi sono del motore, da TIP_TABLE in su: quelli dell'app stanno sotto.

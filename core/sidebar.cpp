@@ -116,7 +116,7 @@ struct SidebarPen { float y, w, pad; };
 
 // La freccia ˅ (aperto) o › (chiuso) nella colonna delle frecce, alta h da y: C_FAINT, C_DIM sotto il mouse
 [[maybe_unused]] static void sidebarChevron(float y, float h, bool open, bool hot) {
-    drawUiIcon(sidebarChevronX(), y, (float)F.lineH, h, open ? IC_CHEVRON_DOWN : IC_CHEVRON_RIGHT, hot ? C_DIM : C_FAINT);
+    drawFoldArrow(sidebarChevronX(), y, (float)F.lineH, h, open, hot);
 }
 
 // Il titolo di una sezione: il nome in C_DIM (C_TEXT sotto il mouse) e la freccia; il clic lo
@@ -125,7 +125,7 @@ struct SidebarPen { float y, w, pad; };
     float sh = sidebarSectionH();
     if (sidebarSeen(p.y, sh)) {
         float off = floorf((sh - F.lineH) * 0.5f) + px(ui::GAP_XS);
-        drawText(p.pad, p.y + off, t, (int)wcslen(t), hot ? C_TEXT : C_DIM, p.w - p.pad - UI.rowH);
+        drawFoldName(p.pad, p.y + off, t, (int)wcslen(t), hot, p.w - p.pad - UI.rowH);
         sidebarChevron(p.y + px(ui::GAP_XS), sh, open, hot);
     }
     p.y += sh;

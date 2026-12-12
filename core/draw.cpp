@@ -128,6 +128,27 @@ static void drawSpinner(float cx, float cy, float d, uint32_t col) {
     rrect(kx, ty + floorf((th - kn) * 0.5f), kn, kn, kn * 0.5f, fadeA(a > 0.5f ? C_KNOB_ON : off, k));
 }
 
+// Il titolo che apre e chiude qualcosa (DESIGN §7): il gruppo di una tabella, la sezione della barra
+// laterale, "File aperti" di [z]t. La freccia ˅ (aperto) o › (chiuso) è C_FAINT, C_DIM sotto il mouse; il
+// nome C_DIM, C_TEXT sotto il mouse (hot). Il clic è dell'app, che ricorda se è aperto. Le colonne
+// dove stanno freccia e nome le decide chi li mette (la tabella: icone e nomi; la barra laterale: la
+// freccia a destra); drawFold è il caso semplice, freccia e nome affiancati.
+// La freccia, centrata in [x, x + w) × [y, y + h)
+[[maybe_unused]] static void drawFoldArrow(float x, float y, float w, float h, bool open, bool hot) {
+    drawUiIcon(x, y, w, h, open ? IC_CHEVRON_DOWN : IC_CHEVRON_RIGHT, hot ? C_DIM : C_FAINT);
+}
+// Il nome da x, con y il bordo alto del testo, accorciato con "…" a maxX; dice dove finisce
+[[maybe_unused]] static float drawFoldName(float x, float y, const wchar_t* t, int n, bool hot, float maxX) {
+    return drawText(x, y, t, n, hot ? C_TEXT : C_DIM, maxX);
+}
+// Freccia larga una riga e nome a GAP_XS, centrati nell'altezza h da y; dice dove finisce il nome, e
+// x..fine è la larghezza per il clic
+[[maybe_unused]] static float drawFold(float x, float y, float h, bool open, bool hot, const std::wstring& t, float maxX) {
+    float aw = (float)F.lineH;
+    drawFoldArrow(x, y, aw, h, open, hot);
+    return drawFoldName(x + aw + px(ui::GAP_XS), y + floorf((h - F.lineH) * 0.5f), t.c_str(), (int)t.size(), hot, maxX);
+}
+
 // Testo allineato a destra in [left, right]; se non ci sta, da left con "…"
 static void drawTextRight(float left, float right, float y, const wchar_t* s, int n, uint32_t c) {
     float w = (float)textWidth(s, n);
