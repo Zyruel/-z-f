@@ -9,15 +9,10 @@ constexpr float TAB_TOP = 5;       // spazio sopra le schede, nella barra del ti
 constexpr float NAV_MENU_W = 0.75f; // ˅ accanto a ◨ (posizione dell'anteprima), in righe: metà pulsante doppio
 constexpr float PROFILE_NAME_MAX = 160; // pulsante dei profili: il nome del profilo in uso, al massimo (poi "…")
 constexpr float PROFILE_MENU_W = 220;   // tendina dei profili, larghezza minima: la casella del nome ci sta
-// Barra laterale: larghezza predefinita e minima (impostazioni.txt la cambia), massima in frazione della finestra
-constexpr float SIDE_W = 210, SIDE_MIN = 150, SIDE_MAX = 0.35f;
 // Riquadri (DESIGN §7): la misura sotto cui un riquadro non scende, larghezza e altezza.
 // Ci stanno una scheda col suo +, ← → ↑ con qualche segmento del percorso e ☆ ˅ ◨, l'intestazione,
 // qualche riga e la barra in fondo; sotto, "Dividi" non divide e un avviso lo dice
 constexpr float PANE_MIN_W = 340, PANE_MIN_H = 240;
-constexpr float SIDE_PAD = 10;     // barra laterale: margine orizzontale delle voci
-constexpr float SIDE_SECTION_H = 1.25f; // barra laterale: titolo di sezione ("Preferiti"), in righe
-constexpr float SIDE_INDENT = 16;  // barra laterale: rientro dei preferiti sotto il titolo e delle unità sotto "Questo PC" (un livello dell'albero)
 constexpr float DATE_W = 150, SIZE_W = 100;     // colonne: larghezze predefinite (impostazioni.txt le cambia); DATE_W anche Data creazione
 constexpr float TYPE_W = 110, ATTR_W = 80;      // colonne Tipo (ci sta "Percorso di rete" di Questo PC) e Attributi
 constexpr float LINK_W = 300;      // colonna Destinazione (cartelle con collegamenti): larghezza predefinita

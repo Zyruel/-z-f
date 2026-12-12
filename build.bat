@@ -6,6 +6,9 @@ rem   build.bat <app> dev      (build di prova: build\<app>-dev.exe, con ZF_DEV)
 rem   build.bat firma          (strumenti\firma.cpp: firma dei rilasci)
 rem   build.bat prova prove\x.cpp [librerie e opzioni di cl]
 rem                            (un programma di prova: build\x.exe)
+rem   build.bat motore [avvio] (prove\motore-minimo.cpp, la prova del motore su dev-core: MSVC e
+rem                            zig senza avvisi; con "avvio" anche --prova-avvio e le sue righe
+rem                            del registro)
 rem <app> e' il nome della cartella in app\ (z-f): si compila app\<app>\<app>.cpp, che include i
 rem file di core\. Il nome e' obbligatorio: senza, l'uso ed esce.
 rem Da Bash, nella cartella del progetto:  cmd //c '.\build.bat z-f dev'
@@ -23,6 +26,11 @@ if /i "%APP%"=="prova" (
 )
 if /i "%APP%"=="firma" (
     set "MODE=firma"
+    goto :findcl
+)
+if /i "%APP%"=="motore" (
+    set "MODE=motore"
+    set "AVVIO=%~2"
     goto :findcl
 )
 if "%APP%"=="" goto :uso
@@ -54,6 +62,8 @@ if not %errorlevel%==0 goto :nocpp
 
 :havecl
 if not exist build mkdir build
+rem Le opzioni dei programmi di prova, uguali per tutti (anche per il programma minimo del motore)
+set "PROVA=/nologo /std:c++17 /utf-8 /EHsc /W3 /O2 /MT /DUNICODE /D_UNICODE /Fo:build\ /Fe:build\"
 if /i "%MODE%"=="prova" goto :prova
 if /i "%MODE%"=="firma" (
     cl /nologo /std:c++17 /utf-8 /EHsc /W3 /O2 /DUNICODE /D_UNICODE /Fo:build\ /Fe:build\firma.exe strumenti\firma.cpp || goto :fail
@@ -72,6 +82,9 @@ echo [avviso] fxc non trovato: gli shader saranno compilati all'avvio.
 del /q build\shader_vs.h build\shader_ps.h 2>nul
 
 :compile
+rem Il programma minimo usa gli shader appena compilati di questa cartella (in una copia di lavoro
+rem build\ e' sua)
+if /i "%MODE%"=="motore" goto :motore
 rem Risorse dell'exe (l'icona): rc e' nel Windows SDK, come fxc, ma non e' facoltativo: senza, la
 rem compilazione si ferma (l'exe resterebbe senza icona)
 rc /nologo /fo build\%APP%.res app\%APP%\%APP%.rc || goto :fail
@@ -104,13 +117,45 @@ if "%ARGS%"=="" (
     echo Uso: build.bat prova prove\x.cpp [librerie e opzioni di cl]
     exit /b 1
 )
-cl /nologo /std:c++17 /utf-8 /EHsc /W3 /O2 /MT /DUNICODE /D_UNICODE /Fo:build\ /Fe:build\ %ARGS% || goto :fail
+cl %PROVA% %ARGS% || goto :fail
 echo.
 echo Fatto: programma di prova in build\
 exit /b 0
 
+:motore
+rem Su dev-core le app possono non compilare: il motore si prova con il programma minimo, che
+rem include solo core\. Zero avvisi con tutti e due i compilatori; l'uscita di cl si tiene per
+rem cercarli (cl non cambia l'esito per un avviso)
+set "ERR=0"
+set "OUTM=%TEMP%\motore-msvc-%RANDOM%.txt"
+echo MSVC
+cl %PROVA% /Ibuild prove\motore-minimo.cpp /link /SUBSYSTEM:WINDOWS > "%OUTM%" 2>&1 || set "ERR=1"
+type "%OUTM%"
+findstr /c:": warning " "%OUTM%" >nul && set "ERR=1"
+del /q "%OUTM%" 2>nul
+echo zig
+where zig >nul 2>nul
+if %errorlevel%==0 (
+    call "%~dp0build_zig.bat" motore || set "ERR=1"
+) else (
+    echo [avviso] zig non trovato: controllati solo gli avvisi di MSVC. winget install zig.zig
+)
+if not "%ERR%"=="0" (
+    echo.
+    echo Motore: avvisi o errori, sopra.
+    exit /b 1
+)
+echo.
+echo Motore: zero avvisi. build\motore-minimo.exe
+if /i not "%AVVIO%"=="avvio" exit /b 0
+rem La prova apre una finestra per qualche secondo e si chiude da sola (PROBE_FRAME_WAIT al piu'):
+rem le misure sono le ultime righe "prova avvio" del registro
+start "" /wait build\motore-minimo.exe --prova-avvio
+powershell -NoProfile -Command "Select-String -Path build\z-motore-minimo-log.txt -Pattern 'prova avvio' | Select-Object -Last 2 | ForEach-Object { $_.Line }"
+exit /b 0
+
 :uso
-echo Uso: build.bat ^<app^> [dev^|debug]  ^|  build.bat firma  ^|  build.bat prova prove\x.cpp [...]
+echo Uso: build.bat ^<app^> [dev^|debug]  ^|  build.bat firma  ^|  build.bat prova prove\x.cpp [...]  ^|  build.bat motore [avvio]
 echo      ^<app^> e' una cartella di app\ con ^<app^>.cpp:
 for /d %%d in (app\*) do if exist "%%d\%%~nxd.cpp" echo        %%~nxd
 exit /b 1

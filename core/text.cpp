@@ -91,6 +91,7 @@ enum : uint32_t {
     IC_SYNC = 0xE895, IC_DOWNLOAD = 0xE896, IC_DONE = 0xEC61, // aggiornamento: controlla, scarica, aggiornato
     IC_OFFLINE = 0xE8CD, // DisconnectDrive: unità o percorso di rete scollegato (barra laterale)
     IC_PROFILE = 0xE7C4, IC_SAVE = 0xE74E, // TaskView: i profili (barra del titolo); Save: aggiorna un profilo
+    IC_SHIELD = 0xEA18, // Shield: servono i diritti di amministratore (l'avviso, drawNotice)
 };
 
 static void glyphReset() {
@@ -464,9 +465,10 @@ static float drawText(float x, float y, const wchar_t* s, int n, uint32_t col, f
 }
 
 // Testo su più righe (spiegazioni delle opzioni): fine della riga che comincia in start e sta in
-// maxW. A capo dopo l'ultimo spazio che ci sta, altrimenti dove finisce lo spazio. Gli spazi
+// maxW. A capo dopo l'ultimo carattere di rottura che ci sta (breaks: di solito solo lo spazio;
+// L" \\" anche dopo un "\", per i percorsi), altrimenti dove la riga non ci sta più. Gli spazi
 // all'inizio della riga dopo li salta chi chiama.
-static int textLineEnd(const wchar_t* s, int n, int start, float maxW) {
+static int textLineEnd(const wchar_t* s, int n, int start, float maxW, const wchar_t* breaks = L" ") {
     float w = 0;
     int brk = -1;
     for (int i = start; i < n;) {
@@ -475,7 +477,7 @@ static int textLineEnd(const wchar_t* s, int n, int start, float maxW) {
         float a = (float)glyphGet(cp).adv;
         if (w + a > maxW && i > start) return brk > start ? brk : i;
         w += a;
-        if (cp == L' ') brk = j;
+        if (cp && cp < 0x10000 && wcschr(breaks, (wchar_t)cp)) brk = j; // cp 0: wcschr troverebbe il terminatore
         i = j;
     }
     return n;
@@ -588,8 +590,9 @@ static void clipAskText(HWND h, void* target) {
 // Anche scrivere il testo (Copia e Taglia nelle caselle, "Copia percorso") lo fa un thread:
 // OpenClipboard fallisce finché un altro programma tiene aperti gli appunti, ed EmptyClipboard
 // manda WM_DESTROYCLIPBOARD a chi li possedeva, un altro processo che può essere fermo. L'esito
-// torna alla finestra (WM_APP_CLIPSET, onClipSet in input.cpp), che solo allora dice "copiato", o
-// perché non lo è. Il testo arriva negli appunti pochi millisecondi dopo il tasto: un Ctrl+V così
+// torna alla finestra (WM_APP_CLIPSET), che solo allora dice "copiato", o perché non lo è
+// (clipSetNotice, core/notice.h; l'app rimette anche il testo tagliato). Il testo arriva negli
+// appunti pochi millisecondi dopo il tasto: un Ctrl+V così
 // vicino non lo fa una persona.
 struct ClipSet {
     HWND hwnd;

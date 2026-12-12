@@ -62,6 +62,7 @@
     X(C_KNOB_ON,        rgba(0x10, 0x10, 0x10),            rgba(0xff, 0xff, 0xff))         /* pallino di un interruttore acceso, sul fondo C_ACCENT */ \
     X(C_SEL_EDGE_PARENT, rgba(0x3a, 0x8e, 0xd0, 153),      rgba(0x00, 0x78, 0xd4, 153))    /* pillola dell'unità che contiene la cartella aperta (C_SEL_EDGE al 60%) */ \
     X(C_ACCENT_60,      rgba(0x4a, 0xa3, 0xff, 153),       rgba(0x00, 0x5f, 0xb8, 153))    /* guida scelta di una scheda trascinata (C_ACCENT al 60%) */ \
+    X(C_GRAPH_2,        rgba(0xff, 0xa9, 0x4d),            rgba(0xb3, 0x5a, 0x00))         /* seconda serie di un grafico (scrittura, invio), sola linea sopra l'area C_ACCENT: sopra 3:1 su C_INPUT nei due temi */ \
     /* Sintassi nell'anteprima formattata (JSON, e XML con gli stessi: SYN_TAG, SYN_ATTR, SYN_ENTITY in */ \
     /* preview.cpp): punteggiatura e commenti in C_DIM, il resto C_TEXT. */ \
     /* Contrasti su C_BG: scuro 11,4 6,5 10 5,8; chiaro 7,7 7,8 4,6 8,6 */ \
@@ -111,7 +112,16 @@ constexpr float DRAG_MIN = 48;     // spazio minimo per trascinare la finestra n
 constexpr float PAD_X = 12;        // margine orizzontale dei contenuti
 constexpr float SCROLL_W = 10, THUMB_MIN = 24;
 constexpr float COL_MIN = 48;      // colonne dopo la prima: larghezza minima
-constexpr float COL_GRIP = 4;      // bordo tra due colonne: fascia per afferrarlo, per lato
+constexpr float COL_MAX = 4000;    // colonne e barra laterale: larghezza massima letta da impostazioni.txt (oltre, un numero scritto a mano sbagliato)
+constexpr float COL_GRIP = 4;      // bordo tra due colonne: fascia per afferrarlo, per lato (anche il bordo della barra laterale)
+// Barra laterale (core/sidebar.cpp): larghezza predefinita e minima (impostazioni.txt la cambia),
+// massima in frazione della finestra; margine orizzontale delle voci; titolo di sezione, in righe;
+// rientro di un livello dell'albero (in [z]f i preferiti sotto il titolo, le unità sotto "Questo PC")
+constexpr float SIDE_W = 210, SIDE_MIN = 150, SIDE_MAX = 0.35f;
+constexpr float SIDE_PAD = 10;
+constexpr float SIDE_SECTION_H = 1.25f;
+constexpr float SIDE_INDENT = 16;
+constexpr float USE_FULL = 0.9f;   // barra d'uso: oltre questa parte occupata il pieno è C_ERR (disco quasi pieno)
 constexpr float GROUP_GAP = 8;     // gruppi della lista: spazio prima di ogni gruppo tranne il primo, lungo l'asse dello scorrimento
 constexpr float MENU_PAD_X = 14, MENU_PAD_Y = 5, MENU_SEP = 9, MENU_KEYS_GAP = 40;
 constexpr float TIP_PAD = 10, TIP_MAX_W = 520, TIP_COL_GAP = 14, TIP_OFFSET_X = 12, TIP_OFFSET_Y = 22;
@@ -132,6 +142,8 @@ constexpr float WINDOW_MIN_W = 420, WINDOW_MIN_H = 240;
 constexpr float ICON_FONT = 1.15f; // font delle icone (⚙, ←, ×…): un po' più grande del testo, come nelle app di Windows
 constexpr float LINE_GAP = 3;      // interlinea del testo su più righe (tooltip, testo nell'anteprima)
 constexpr float LIST_ICON = 16;    // icone della shell in lista, barra laterale e menu (arrotondate alla scala DPI)
+constexpr float BIG_ICON = 32;     // l'icona grande della shell (iconBigForKey): l'intestazione di un pannello (arrotondata alla scala DPI)
+constexpr float BIG_ICON_MAX = 64; // lato massimo dell'icona grande: la shell la dà a 48 px, oltre si ingrandirebbe troppo
 // Segnaposto delle icone in lista (prima che arrivi l'icona vera), in frazioni del lato dell'icona:
 // cartella = linguetta (da PH_TAB_Y, larga PH_TAB_W, alta PH_TAB_H) più corpo (da PH_BODY_Y, largo
 // tutto il lato, alto il lato meno PH_BODY_CUT); file = foglio (da PH_FILE_X, largo PH_FILE_W, alto tutto)
@@ -147,6 +159,12 @@ constexpr int SPIN_DOTS = 8;
 constexpr float SPIN_DOT = 3, SPIN_SIZE = 1.0f, SPIN_MIN_ALPHA = 0.2f;
 // Pallino su ⚙ quando c'è una versione nuova pronta: diametro, distanza dall'angolo in alto a destra
 constexpr float BADGE = 6, BADGE_INSET = 8;
+// Grafico degli ultimi secondi (core/graph.cpp): spessore della linea (con px(), almeno 1: 2 px dal
+// 200%, come il contorno dell'interruttore), opacità dell'area sotto la prima serie, parti tra le
+// righe orizzontali (4: righe a 25, 50 e 75%). I dati stanno a GAP_XS dal bordo del fondo, così
+// l'area non esce dagli angoli arrotondati (R_S)
+constexpr float GRAPH_LINE = 1, GRAPH_AREA_ALPHA = 0.25f;
+constexpr int GRAPH_GRID = 4;
 
 // --- testo ------------------------------------------------------------------------------
 constexpr int FONT_PX = 13, FONT_MIN = 10, FONT_MAX = 24; // una sola dimensione in tutta l'interfaccia
@@ -157,6 +175,7 @@ constexpr float TAU_HOVER_IN = 20, TAU_HOVER_OUT = 50; // evidenziazione al pass
 constexpr float TAU_CURSOR = 24;   // cursore che scivola tra le righe
 constexpr float TAU_LIST_IN = 35;  // cartella nuova che entra
 constexpr float TAU_SCROLL = 45;   // scorrimento con la rotellina
+constexpr float TAU_SWITCH = 30;   // pallino dell'interruttore che scorre (drawSwitch)
 constexpr int WHEEL_LINES = 3;     // righe per scatto della rotellina (lista, menu, pannelli; non Icone ed Elenco, che scorrono di una riga o colonna di voci)
 // Durate fisse (ease-out)
 constexpr float DUR_MENU = 90, DUR_TIP = 80, DUR_ICON = 110;
@@ -193,6 +212,9 @@ constexpr int GPU_SWITCH_IDLE = 150, GPU_SWITCH_WAIT = 2000, GPU_SWITCH_TICK = 5
 // --prova-avvio (main.cpp): quanto si aspettano le prime icone, e la GPU o i frame della serie di
 // misura, prima di chiudere lo stesso (ms)
 constexpr int PROBE_ICON_WAIT = 2000, PROBE_FRAME_WAIT = 5000;
+// All'avvio il primo frame aspetta le prime letture (in [z]f cartella e barra laterale, in [z]t
+// processi e impostazioni.txt) al massimo così tanto: così compare già pieno (core/avvio.cpp, firstWait)
+constexpr int FIRST_WAIT = 100;
 // Aggiornamento (update.cpp): primo controllo così tanto dopo il primo frame, poi al massimo uno
 // ogni UPD_EVERY secondi (anche a [z]f aperto: la condizione si guarda ogni UPD_TICK ms)
 constexpr int UPD_DELAY = 30000, UPD_TICK = 3600 * 1000;

@@ -27,6 +27,7 @@ non coincidono, si corregge uno dei due nello stesso momento.
    barra di stato. Anche chiudere non chiede niente: con un'operazione sui file in corso la
    finestra sparisce subito e il processo esce a operazione finita. Eccezioni:
    - le conferme della shell di Windows (per esempio l'eliminazione definitiva);
+   - la conferma sul posto, che non è una finestra: il secondo gesto sull'elemento stesso (§7);
    - se Direct3D non parte all'avvio, un `MessageBox` (non c'è altro modo);
    - solo nella build di prova, lo stato di una finestra usato da un thread di lavoro: un
      `MessageBox` non in primo piano sulle altre app, poi [z]f si chiude (`winStateMissing`,
@@ -78,6 +79,7 @@ e cambia tutto subito, anche la cornice e il menu completo di Windows.
 | `C_KNOB_ON` | pallino di un interruttore acceso, sul fondo `C_ACCENT` |
 | `C_SEL_EDGE_PARENT` | pillola dell'unità che contiene la cartella aperta (`C_SEL_EDGE` al 60%) |
 | `C_ACCENT_60` | guida scelta di una scheda trascinata (`C_ACCENT` al 60%) |
+| `C_GRAPH_2` | seconda serie di un grafico (scrittura, invio), sola linea sopra l'area `C_ACCENT`: un arancio, *Proposta* #FFA94D scuro, #B35A00 chiaro (sopra 3:1 su `C_INPUT` nei due temi, il minimo per una grafica) |
 | `C_SYN_KEY`, `C_SYN_STRING`, `C_SYN_NUMBER`, `C_SYN_LITERAL` | sintassi nell'anteprima formattata: nel JSON chiave, stringa, numero, true/false/null; l'XML usa gli stessi (`docs/z-f/DESIGN.md` §7, "Pannello di anteprima"). Tutti sopra 4,5:1 nei due temi (il più vicino al minimo: il numero nel chiaro, 4,6:1) |
 | `C_CODE` | fondo del codice nel Markdown letto (in linea e a blocchi) e delle righe alterne delle tabelle |
 
@@ -120,7 +122,9 @@ così i bordi cadono su pixel interi.
   100%. L'utente li cambia con Ctrl +/−, Ctrl+0, `impostazioni.txt` (Ctrl+rotellina è lo zoom della
   lista, non il testo). Le eccezioni di un'app sono nel suo DESIGN, §4.
 - **Testo su più righe** (tooltip, testo nell'anteprima, spiegazioni delle opzioni): interlinea
-  `LINE_GAP` (3); a capo dopo l'ultimo spazio che ci sta (`textLineEnd`).
+  `LINE_GAP` (3); a capo dopo l'ultimo spazio che ci sta (`textLineEnd`); un percorso a capo anche
+  dopo un `\` (i caratteri di rottura sono un parametro di `textLineEnd`, `L" \\"`; il tooltip di
+  [z]f resta a capo solo dopo gli spazi).
 - **ClearType** se Windows lo usa, altrimenti scala di grigi.
 - **Testo troncato** con "…" alla fine; il testo completo nel tooltip (anche per le etichette delle
   opzioni, che finiscono a `GAP_M` dal loro controllo).
@@ -174,6 +178,7 @@ cambiata. Mai per decorazione, mai così lente da farsi aspettare.
 | cartella nuova che entra | τ 35 ms, parte da 25% di opacità e 6 px più in basso |
 | cambio di scheda | come la cartella nuova, da 55% di opacità |
 | indicatore della scheda attiva | τ 30 ms |
+| pallino dell'interruttore | τ 30 ms |
 | scorrimento con la rotellina | τ 45 ms |
 | menu / tooltip / icona | 90 / 80 / 110 ms |
 | anello di punti: un giro | 900 ms, finché il lavoro è in corso e almeno un giro |
@@ -217,9 +222,58 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
 - **Icone:** dal font di icone di Windows (Segoe Fluent Icons, Segoe MDL2 Assets su Windows 10),
   scala di grigi, dimensione 1,15 × testo; codici in `text.cpp` (`IC_*`). Niente immagini nel
   programma. Le icone di file e cartelle restano quelle della shell.
-- **Avvisi** (`notice`): una riga a sinistra nella barra di stato.
+  - **Icona grande della shell** (`iconBigForKey`, `drawIconBig`): `BIG_ICON` (32, al più 64 px alla
+    scala), per l'intestazione di un pannello. Le chiavi sono quelle della riga; la shell la dà a
+    48 px, quindi sopra i 48 px è un po' ingrandita (la vera icona jumbo di [z]f, `pvBigIcon`, è
+    un'altra cosa: l'anteprima). Poche tessere che girano (una riga in cima all'atlante): serve per
+    un'icona alla volta; finché non arriva dal thread non si disegna niente.
+- **Avvisi** (`notice`, disegnati da `drawNotice` in `core/notice.h`): una riga a sinistra nella
+  barra di stato.
   - informazione in `C_ACCENT` per 2,5 s, errore in `C_ERR` per 4 s;
-  - ogni azione che non ha un effetto visibile immediato dà un avviso ("Percorso copiato", "Aggiunta ai preferiti").
+  - un avviso può avere un'icona prima del testo (`IC_*`, per ciò che il font del testo non ha: lo
+    scudo `IC_SHIELD` dei diritti di amministratore): larga quanto l'altezza del testo e centrata
+    nella barra come le icone della barra di stato, dello stesso colore del testo, che la segue a
+    `GAP_S`;
+  - ogni azione che non ha un effetto visibile immediato dà un avviso ("Percorso copiato", "Aggiunta ai preferiti");
+  - copiare negli appunti non riesce sempre (un altro programma li tiene aperti): l'esito arriva da
+    un thread e l'avviso lo dà `clipSetNotice` (il testo è quello comune: "Impossibile copiare il
+    percorso: gli appunti sono aperti da rdpclip.exe (codice 5)"), solo per l'ultima copia chiesta.
+- **Conferma sul posto** (`confirm*`, `UI.confirm`, `core/draw.cpp`): niente finestre di dialogo
+  (§1, "Mai interrompere"). Il primo gesto cambia l'elemento in una domanda in `C_ERR` ("Elimina?",
+  "Togli?"), a destra del nome o accanto al glifo, che l'app disegna con `confirmDraw`; il secondo la
+  conferma, con un clic sulla domanda (`confirmAt`) o con il tasto che l'ha chiesta. Una sola per
+  finestra, con le stesse regole in ogni app:
+  - **si annulla** uscendo dall'elemento o dalla finestra col mouse (`confirmHover`), con Esc o con
+    un altro tasto (`confirmKey`), premendo altro (`confirmPress`: solo un clic sulla domanda
+    conferma). `confirmCancel` per ciò che l'app sa annullare da sé;
+  - un tasto **tenuto premuto** non annulla né conferma (la ripetizione automatica non conta);
+  - il secondo clic di un **doppio clic** non conferma e non annulla: il primo ha armato.
+- **Barra laterale** (`sidebar*`, `UI.sidebar`, `core/sidebar.cpp`): la colonna a sinistra della
+  finestra, sotto le righe in alto e fino in fondo; le barre in fondo stanno alla sua destra. Il
+  motore la disegna e ne tiene lo stato; il contenuto (sezioni, voci, che cosa fa un clic) è dell'app.
+  - **superficie** `C_TABBAR` con il bordo di 1 px a destra, `C_LINE` (`C_SEL_EDGE` mentre si
+    trascina); larghezza `SIDE_W` (210), da `SIDE_MIN` (150) al 35% della finestra (`SIDE_MAX`) e a
+    quello che lascia l'app; ricordata in `impostazioni.txt` (`barra_laterale_larghezza`), per
+    finestra. Il bordo si trascina con il gesto dei bordi della tabella (fascia `COL_GRIP` per lato,
+    cursore ↔, Esc torna a prima, si salva al rilascio); doppio clic: la larghezza predefinita;
+  - **si nasconde** (in [z]f ▯ e la sua scorciatoia): `barra_laterale`, per finestra;
+  - **titolo di sezione** alto `SIDE_SECTION_H` righe: il nome in `C_DIM` (`C_TEXT` sotto il mouse)
+    e a destra la freccia ˅ (aperta) o › (chiusa) in `C_FAINT` (`C_DIM` sotto il mouse); il clic
+    apre e chiude, e l'app lo ricorda. La stessa colonna delle frecce serve a una voce che apre un
+    ramo e a ciò che l'app mette in fondo alla voce;
+  - **voce** alta una riga, margine `SIDE_PAD`, rientro `SIDE_INDENT` per un livello dell'albero:
+    icona della shell e nome in `C_DIM`; la corrente ha il fondo `C_SEL`, il nome in `C_TEXT` e la
+    pillola `C_SEL_EDGE` (`PILL_W`, alta mezza riga); una voce che contiene la corrente ha solo la
+    pillola, `C_SEL_EDGE_PARENT`. Il fondo sotto il mouse (`C_HOVER`) entra in dissolvenza, largo
+    quanto la barra anche per le voci rientrate. Il nome si accorcia con "…", o tiene le sue ultime
+    lettere (in [z]f " (C:)");
+  - **testo a destra** in `C_DIM` (`C_DIM_SEL` sulla corrente) e **barra d'uso** sotto il nome,
+    alta `EDGE`, dal nome al margine, con le estremità arrotondate: binario `C_LINE`, pieno
+    `C_SCROLL`, `C_ERR` oltre il 90%. Con la barra, nome e testo salgono di `GAP_XS`;
+  - una sezione senza voci può avere una **nota** in `C_DIM` (in [z]f la scorciatoia che aggiunge un
+    preferito);
+  - **la rotellina** scorre la barra se il contenuto non ci sta; la voce che arriva sotto il mouse
+    fermo prende l'hover.
 - **Menu di elenco** (sottocartelle, livelli nascosti): stesso pannello del menu contestuale, con
   icona per voce; gli elementi nascosti in `C_FAINT`; l'elemento corrente già evidenziato. Se le
   voci non stanno nella finestra il menu scorre voce per voce (rotellina, frecce, PagSu/PagGiù),
@@ -257,7 +311,9 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   seleziona, il doppio clic seleziona la parola (tra i separatori di Ctrl+frecce). La tastiera
   resta a chi l'aveva.
 - **Barra di scorrimento:** solo il cursore, `C_SCROLL`, largo `SCROLL_W` (10) con margine; alto
-  almeno `THUMB_MIN` (24).
+  almeno `THUMB_MIN` (24). Nelle liste (la tabella) il cursore si prende e segue il mouse; un clic
+  sulla traccia lo porta lì, centrato sotto il mouse, e lo prende, così si continua a trascinare.
+  Esc durante il trascinamento torna allo scorrimento di prima.
 - **La tabella** (`core/table.h`, `core/table-cols.cpp`, `core/table-rows.cpp`): righe, colonne,
   intestazione, filtri e gruppi, uguali in ogni app. Quali colonne ci sono, i loro valori, i testi
   e dove si ricordano le scelte li dice il DESIGN dell'app (in [z]f §7, "Lista").
@@ -330,7 +386,8 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
     - **intestazione del gruppo:** alta una riga, larga quanto lo sfondo delle righe, come il
       titolo di una sezione della barra laterale: freccia ˅ (aperto) o › (chiuso) in `C_FAINT`
       nella colonna delle icone, il valore in `C_DIM` nella colonna dei nomi, poi " · " e il numero
-      di voci in `C_DIM`; sotto il mouse nome in `C_TEXT` e freccia in `C_DIM`, senza fondo;
+      di voci in `C_DIM`; sotto il mouse nome in `C_TEXT` e freccia in `C_DIM`, senza fondo (il
+      titolo che apre e chiude è un componente: vedi più sotto);
     - **posto dei gruppi:** prima di ogni gruppo tranne il primo, `GROUP_GAP` (8) di spazio vuoto
       lungo l'asse dello scorrimento. L'intestazione è una riga a sé sopra le voci del gruppo, che
       cominciano su una riga nuova; in una lista che scorre in orizzontale (in [z]f Elenco) la
@@ -364,7 +421,8 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
     `C_FAINT`, con N le voci della vista, il punto delle migliaia, "+" se la lista è letta in
     parte e il singolare per una ("Filtra 1 elemento…"); con la lista vuota niente suggerimento;
     attivo ha la sottolineatura `C_ACCENT` e la × per toglierlo. Si scrive in qualsiasi punto della
-    lista (§8, "Digitare filtra subito").
+    lista (§8, "Digitare filtra subito"). Il tooltip del campo: "Filtro" ("Filtro: …" con il
+    filtro scritto), come si filtra, "Togli il filtro" con i tasti e la ×.
 - **Pannello delle opzioni** (⚙ · Ctrl+,): pannello sovrapposto
   centrato, con il resto della finestra attenuato da `C_SHADOW`.
   - barra del titolo con ×; sezioni col titolo in `C_DIM`, sul bordo sinistro del fondo delle righe (`GAP_M` prima delle etichette);
@@ -386,9 +444,71 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - in fondo la versione in `C_DIM` (collegamento alla sua Release), seguita dall'icona di stato
     dell'aggiornamento (cliccabile, vedi `docs/z-f/DESIGN.md` §7, "Versione e aggiornamento");
   - si chiude con Esc (prima svuota la ricerca), con la × o cliccando fuori.
-- **Interruttore:** pillola 32×16 come in Windows 11: spento è un contorno `C_DIM` con il pallino
-  `C_DIM`; acceso è pieno `C_ACCENT` con il pallino `C_KNOB_ON` (scuro nel tema scuro, bianco nel chiaro). Il pallino scorre (τ come l'indicatore
-  della scheda). Tutta la riga è cliccabile.
+- **Titolo che apre e chiude** (`drawFoldArrow`, `drawFoldName`, `drawFold`, `core/draw.cpp`):
+  l'intestazione di un gruppo della tabella, il titolo di una sezione della barra laterale, un titolo
+  con le sue righe sotto (in [z]t "File aperti", "Per processore"). Freccia ˅ (aperto) o › (chiuso) in
+  `C_FAINT`, nome in `C_DIM`; sotto il mouse la freccia in `C_DIM` e il nome in `C_TEXT`, senza
+  fondo. Il clic è dell'app, che ricorda lo stato.
+  - **posto:** la freccia sta nella colonna che l'allineamento chiede (le icone nella tabella, le
+    frecce a destra nella barra laterale): `drawFoldArrow` e `drawFoldName` separati;
+  - **caso semplice:** `drawFold`, freccia larga una riga e nome a `GAP_XS`; dice dove finisce il
+    nome, per il clic;
+  - ogni titolo così si disegna con questi, non a mano.
+- **Interruttore** (`drawSwitch`, `core/draw.cpp`): pillola 32×16 come in Windows 11: spento è un
+  contorno `C_DIM` con il pallino `C_DIM`; acceso è pieno `C_ACCENT` con il pallino `C_KNOB_ON`
+  (scuro nel tema scuro, bianco nel chiaro). Il pallino scorre (`TAU_SWITCH`); un interruttore che
+  compare mostra il suo stato senza animarlo. Su una voce selezionata o che non c'è più l'app cambia
+  i colori (in [z]t: selezionata, lo spento in `C_DIM_SEL`; che non c'è più, spento e acceso in
+  `C_FAINT`). Il contorno è spesso quanto la scala (2 px dal 200%), un'eccezione ai bordi di 1 px
+  (§3), come in Windows 11. Tutta la riga è cliccabile.
+- **Grafico degli ultimi secondi** (`core/graph.cpp`): gli ultimi N campioni di una o due
+  serie (in [z]t 60, uno al secondo: Prestazioni e i grafici del pannello di dettaglio, che
+  prendono il posto delle barre di oggi).
+  - **le funzioni:** la storia `GraphHist` è dell'app, una per grafico, e si usa solo dal thread
+    dell'interfaccia: il thread che legge consegna il campione nuovo e la finestra lo aggiunge con
+    `graphPush` (`graphInit` per N e le serie, `graphAt`, `graphMax`); la scala con `graphTop`; il
+    disegno con `graphDraw`; il campione sotto il mouse con `graphAgeAt`; il tooltip con `graphTip`
+    (`core/tooltip.cpp`, da `appTipBuild`). A ogni campione nuovo l'app rifà la linea e il tooltip sotto il
+    mouse fermo (§6), e con `tipShow` il valore del tooltip che si vede;
+  - **forma:** area piena leggera (`C_ACCENT` a `GRAPH_AREA_ALPHA`, *Proposta* 25%) con la linea in alto in
+    `C_ACCENT` pieno, di 1 px alla scala (`GRAPH_LINE`: 2 px dal 200%, come il contorno
+    dell'interruttore). Si leggono il valore e la tendenza, come nel task manager di Windows.
+    *Deciso.* I tratti obliqui li disegna lo shader: un quadrato per coppia di campioni vicini
+    (`graphQuad`, `core/gfx.cpp`) con il segmento in antialias e l'area sotto, non strisce
+    verticali di `rect` larghe 1 px, che sono a gradini e costano di più (sotto, **costo**).
+    *Deciso;*
+  - **margine:** i dati stanno a `GAP_XS` dal bordo del fondo, così l'area non esce dagli angoli
+    arrotondati. *Proposta;*
+  - **scala:** fissa al 100% per le percentuali (CPU, GPU, memoria sul totale); sul massimo dei
+    campioni a vista per i byte al secondo (I/O, rete), arrotondato in su a una cifra tonda (1, 2, 5
+    × 10ⁿ), così non salta a ogni campione: 3% di CPU non sembra un picco, e la rete a 12 KB/s non è
+    una linea piatta. Il componente accetta le due scale; sotto il minimo dell'app (in [z]t 1 KB/s)
+    la scala non scende. *Deciso;*
+  - **scala dei byte:** l'arrotondamento si fa nell'unità in cui il valore si scrive (KB/s, MB/s,
+    da 1024; `graphTop` con `unit`): "su 5 MB/s", non "su 4,8 MB/s"; a 1000 di un'unità si passa a
+    1 della dopo. *Proposta;*
+  - **due serie** nello stesso grafico (lettura e scrittura, ricezione e invio): la prima con area e
+    linea in `C_ACCENT`, la seconda solo linea in `C_GRAPH_2`, sopra; si confrontano a colpo
+    d'occhio. *Deciso;*
+  - **fondo e righe:** fondo `C_INPUT` arrotondato `R_S`; tre righe orizzontali di 1 px a 25, 50 e
+    75% in `C_LINE`, niente assi e niente numeri dentro il grafico: si stima la metà senza rumore.
+    *Deciso;*
+  - **testo sopra** (lo scrive l'app, a sinistra e a destra di una riga): il nome in `C_DIM`, a
+    destra il valore attuale e il massimo dei campioni a vista ("4,2% · max 12,0%") e, per le
+    scale sul massimo, la scala in `C_DIM` ("su 2 MB/s"). *Proposta;*
+  - **prima di N campioni** il grafico cresce da destra: i campioni che ci sono stanno a destra, il
+    resto è solo fondo e righe; non si inventano valori. *Deciso;*
+  - **il mouse:** sul campione sotto il mouse una linea verticale di 1 px in `C_DIM` e il tooltip
+    del motore (`tipTrack`, `tipRow`): il valore (le due serie con il loro nome) e quanto tempo fa
+    ("12 s fa"). Così si legge un picco passato senza stimarlo. *Deciso.* L'ultimo campione è
+    "adesso". *Proposta;*
+  - **movimento:** a ogni campione nuovo il grafico si sposta di un passo, senza animazione (niente
+    scorrimento continuo: costerebbe un frame per vsync, §5). *Proposta;*
+  - **costo** (`prove\grafico-misura.cpp`, scala 175%, Ryzen 9 7900 e RTX 5070 Ti, mediane): 8
+    grafici da 60 campioni con due serie, 800 × 240 px, 977 quadrati, CPU 0,012–0,026 ms (tra un
+    giro e l'altro) e GPU 0,030 ms; 32 grafici piccoli con una serie, 200 × 110 px, CPU
+    0,025–0,055 ms e GPU 0,024 ms. Le strisce di `rect` per gli 8 grafici: 19.089 quadrati, CPU
+    0,32–0,50 ms e GPU 0,11–0,13 ms.
 - **Selettore:** "−  13 px  +" o "‹  Segoe UI  ›": su un fondo `C_INPUT` arrotondato `R_S`
   attorno a tutto il selettore, come una casella, così si vede che il valore si cambia; pulsanti
   quadrati alti una riga, testo `C_DIM`, hover `C_HOVER_PANEL`; il valore al centro in `C_TEXT`.
@@ -400,7 +520,8 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - lo spazio vuoto trascina la finestra (doppio clic: ingrandisci; tasto destro: il menu di
     sistema); il bordo superiore ridimensiona.
 - **Pannello F12** (`core/stats.cpp`): diagnostica, stile dei pannelli sovrapposti, largo
-  `STATS_W` (440); compare come il menu. In fondo "F12 chiude" in `C_DIM`.
+  `STATS_W` (440); compare come il menu. In fondo "F12 chiude" in `C_DIM`. I "peggiore" ripartono
+  da zero a ogni apertura e chiusura: dicono cosa succede da quando lo si guarda.
   - sta sempre nella finestra, tra le righe in alto e le barre in fondo (dove sono lo dice l'app):
     le righe che non ci stanno in una colonna vanno in colonne affiancate verso sinistra, larghe
     `STATS_W` (o quanto permette una finestra più stretta), a `GAP_XL` l'una dall'altra, della
@@ -409,6 +530,34 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - come negli altri pannelli sovrapposti, a ciò che sta sotto non arriva niente: né il tooltip
     (coprirebbe i valori), né hover, manina, clic e rotellina. Un gesto già cominciato (rettangolo,
     bordo trascinato) continua anche passandoci sopra.
+- **Icona dell'applicazione** (`app\<app>\<app>.ico`, risorsa di `app\<app>\<app>.rc`): ogni app
+  ha la sua lettera fra parentesi quadre, "[f]" per [z]f e "[t]" per [z]t, in `C_ACCENT` su un
+  quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e due i
+  temi; `strumenti\icona.py` li legge da `theme.h`). Lo stesso colore per tutte le app della suite
+  (*Deciso*, 12 dicembre 2026; motivo, mio e da confermare: l'icona resta riconoscibile come della
+  suite e il colore sta in un posto solo). Forma geometrica, senza font: parentesi quadre con asta
+  e grazie dello stesso spessore, la lettera minuscola centrata fra le due, dello stesso spessore
+  dei tratti (disegno approvato da Zyruel sulle anteprime, 12 dicembre 2026):
+  - "f": asta, gancio in cima a destra, traversa all'altezza della x. È più alta della "t" (0,46 della
+    misura contro 0,42) e la traversa sta più in basso (0,26 dal fondo contro 0,32): fra gancio e
+    traversa resta uno stacco di almeno 3 px da 24 px in su, senza il quale a 32 px la lettera si
+    legge come una "T" (corretta il 12 dicembre 2026 su richiesta di Zyruel; 16 e 20 px, a pixel,
+    erano già leggibili);
+  - "t": asta, traversa all'altezza della x, piede in fondo a destra; l'asta parte un po' più in
+    basso dell'ascendente della "f";
+  - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
+    28/56, 200% 32/64, 225% 36/72), più 256, tutte in PNG: una misura che manca Windows la
+    ricaverebbe riducendone un'altra, con i bordi sfumati;
+  - 16 e 20 hanno un disegno a pixel fatto a mano, tratti di 2 px tranne le grazie delle
+    parentesi, di 1 px: ridotte da quello grande, le lettere diventerebbero una macchia. Dalla 24 in
+    su la stessa geometria con i bordi agganciati ai pixel, angolo `0,22 ×` la misura; dalla 32 un
+    margine trasparente di 1/32 della misura;
+  - la finestra la prende alla misura del suo schermo (`winIconSet`, `core/chrome.cpp`), dopo il
+    primo frame e a ogni cambio di DPI;
+  - si rigenera con `python strumenti\icona.py z-f|z-t` (serve Pillow; `--anteprima <cartella>`
+    scrive le misure ingrandite in un PNG e non il `.ico`). I due colori lo script li legge da
+    `theme.h`: se cambiano lì, basta rigenerarla. Un'app nuova aggiunge la sua lettera a
+    `LETTERE` e i suoi disegni a 16 e 20 px.
 
 ---
 

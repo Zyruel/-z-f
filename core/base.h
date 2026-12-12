@@ -25,7 +25,7 @@
 #include <dbt.h>            // solo tipi: le unità arrivate e tolte (WM_DEVICECHANGE)
 #include <shellapi.h>
 #include <shlobj.h>
-#include <winnetwk.h>       // solo tipi: mpr.dll si carica al primo uso (unità di rete, sidebar.cpp)
+#include <winnetwk.h>       // solo tipi: mpr.dll si carica al primo uso (unità di rete, in [z]f app/z-f/sidebar.cpp)
 #include <ole2.h>
 #include <objbase.h>
 #include <commctrl.h>       // solo tipi (IImageList): nessuna funzione di comctl32 è usata

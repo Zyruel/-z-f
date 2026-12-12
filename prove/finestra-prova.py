@@ -8,9 +8,11 @@
 #   python -I -X utf8 prove/finestra-prova.py <pid> misura                   area interna, suo angolo nella finestra, DPI
 #   python -I -X utf8 prove/finestra-prova.py <pid> dietro                   una finestra avviata con `start /min` torna com'era e va sotto tutte le
 #                                                                            altre, senza attivarsi: non prende la tastiera di chi sta scrivendo
-#   python -I -X utf8 prove/finestra-prova.py <pid> foto <file.png> [--finestra] [--attesa <ms>]
+#   python -I -X utf8 prove/finestra-prova.py <pid> foto <file.png> [--finestra] [--attesa <ms>] [--ritaglio <x> <y> <w> <h>] [--scala <n>]
 #                                                                            cattura l'area interna: la x y della foto è la x y del clic;
-#                                                                            con --finestra anche cornice e bordi (x y più l'angolo di misura)
+#                                                                            con --finestra anche cornice e bordi (x y più l'angolo di misura);
+#                                                                            --ritaglio tiene solo quel rettangolo (x y della cattura), --scala
+#                                                                            lo ingrandisce n volte a pixel netti: per guardare antialias e bordi
 #   python -I -X utf8 prove/finestra-prova.py <pid> clic <x> <y> [ctrl|maiusc]   un clic sinistro (muovi, preme, rilascia: di seguito)
 #   python -I -X utf8 prove/finestra-prova.py <pid> doppio <x> <y>           un doppio clic sinistro
 #   python -I -X utf8 prove/finestra-prova.py <pid> destro <x> <y>           un clic destro (apre il menu, come il mouse vero)
@@ -61,7 +63,7 @@ G.GetDIBits.argtypes = [W.HDC, W.HBITMAP, W.UINT, W.UINT, ctypes.c_void_p, ctype
 G.DeleteObject.argtypes = [W.HGDIOBJ]
 G.DeleteDC.argtypes = [W.HDC]
 
-PROVA = ("z-f-dev", "z-t-dev")  # le classi delle finestre di prova (ZF_ID con ZF_DEV)
+PROVA = ("z-f-dev", "z-t-dev", "z-motore-minimo")  # le classi delle finestre di prova (ZF_ID con ZF_DEV; il programma minimo del motore)
 VERE = ("z-f", "z-t")           # quelle di Zyruel: mai
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_LBUTTONDBLCLK = 0x200, 0x201, 0x202, 0x203
 WM_RBUTTONDOWN, WM_RBUTTONUP = 0x204, 0x205
@@ -117,7 +119,7 @@ def finestra(pid, hwnd=None):
     """La finestra di prova del PID (o quella dell'HWND dato, se è di quel PID). Mai una di Zyruel."""
     tutte = [t for t in finestre() if t[1] == pid]
     if not tutte:
-        sys.exit("nessuna finestra di z-f-dev o z-t-dev con PID %d (`elenco` dice quelle aperte)" % pid)
+        sys.exit("nessuna finestra di prova (%s) con PID %d (`elenco` dice quelle aperte)" % (", ".join(PROVA), pid))
     if hwnd is not None:
         tutte = [t for t in tutte if t[0] == hwnd]
         if not tutte:
@@ -158,7 +160,21 @@ def png(out, w, hh, raw):
         f.write(dati)
 
 
-def foto(h, out, intera, attesa_ms):
+def ritaglia(raw, w, hh, rit, scala):
+    """Il rettangolo rit (x, y, w, h, tenuto dentro la cattura) dei byte BGRA, ingrandito scala volte
+    ripetendo i pixel (niente sfumature: si vedono quelli veri)."""
+    x, y, rw, rh = rit if rit else (0, 0, w, hh)
+    x, y = max(0, min(x, w - 1)), max(0, min(y, hh - 1))
+    rw, rh = max(1, min(rw, w - x)), max(1, min(rh, hh - y))
+    righe = []
+    for yy in range(y, y + rh):
+        riga = raw[(yy * w + x) * 4:(yy * w + x + rw) * 4]
+        larga = b"".join(riga[i:i + 4] * scala for i in range(0, len(riga), 4))
+        righe.extend([larga] * scala)
+    return b"".join(righe), rw * scala, rh * scala
+
+
+def foto(h, out, intera, attesa_ms, rit=None, scala=1):
     """PW_RENDERFULLCONTENT: la swapchain di Direct3D. Senza PW_CLIENTONLY la finestra ha anche i bordi
     trasparenti di DWM: la x di un punto è quella dell'area interna più l'origine che dà `misura`."""
     if U.IsIconic(h):
@@ -181,8 +197,13 @@ def foto(h, out, intera, attesa_ms):
     U.ReleaseDC(None, dc)
     if not ok or not raw.strip(b"\0"):
         sys.exit("cattura vuota (PrintWindow %s): la finestra è ridotta a icona o non ha ancora disegnato" % ("riuscita" if ok else "fallita"))
+    dove = "(finestra intera)" if intera else "(area interna)"
+    if rit or scala > 1:
+        raw, w2, h2 = ritaglia(raw, w, hh, rit, scala)
+        dove += ", ritaglio %d x %d ingrandito %d volte" % (w2 // scala, h2 // scala, scala)
+        w, hh = w2, h2
     png(out, w, hh, raw)
-    print(out, w, "x", hh, "(finestra intera)" if intera else "(area interna)")
+    print(out, w, "x", hh, dove)
 
 
 def clic(h, x, y, wp):
@@ -231,7 +252,16 @@ def main():
             intera = "--finestra" in p
             if intera:
                 p.remove("--finestra")
-            foto(h, p[0], intera, attesa)
+            rit, scala = None, 1
+            if "--ritaglio" in p:
+                i = p.index("--ritaglio")
+                rit = tuple(int(v) for v in p[i + 1:i + 5])
+                del p[i:i + 5]
+            if "--scala" in p:
+                i = p.index("--scala")
+                scala = max(1, min(int(p[i + 1]), 16))  # oltre 16 la foto di una finestra intera passa il centinaio di MB
+                del p[i:i + 2]
+            foto(h, p[0], intera, attesa, rit, scala)
         elif cmd == "clic":
             x, y = int(p[0]), int(p[1])
             mk = MK_LBUTTON | {"ctrl": MK_CONTROL, "maiusc": MK_SHIFT}.get(p[2] if len(p) > 2 else "", 0)  # i modificatori dal parametro, non da GetKeyState

@@ -18,6 +18,7 @@ static void appDpiChanged();                    // WM_DPICHANGED: scala e caratt
 // Pannello F12 (core/stats.cpp)
 struct StatsRows;
 static void appStatsRows(StatsRows& s, int part); // drawStats: le righe dell'app nel punto part (StatsPart)
+static void appStatsReset();                    // statsToggle: F12 si apre o si chiude; l'app azzera i suoi peggiori
 
 // Cornice (core/chrome.cpp)
 static bool appTitleHit(int x, int y);          // chromeNcHitTest: il punto della barra del titolo è dell'app (un suo pulsante, una scheda); false: spazio vuoto, trascina la finestra
@@ -63,4 +64,4 @@ static bool appTipBuild();                      // tipShow: titolo e righe del t
 static void appTipHide();                       // tipHide: il tooltip si chiude (l'app lascia i lavori che servivano solo a lui)
 
 // Avvisi (core/notice.h)
-static void notice(const std::wstring& text, bool info); // l'avviso nella barra di stato: l'app sa dove si mostra (noticeSet)
+static void notice(const std::wstring& text, bool info, uint32_t icon = 0); // l'avviso nella barra di stato: l'app sa dove si mostra (noticeSet, drawNotice); icon: IC_* prima del testo

@@ -26,12 +26,17 @@ struct TableLines {
     HoverFade rowFade;
     float cursorX = 0, cursorY = 0;    // cursore che scivola tra le voci (coordinate del contenuto)
     const void* cursorFor = nullptr;   // la lista del cursore: con una lista nuova salta, non scivola
+    // Il cursore della barra di scorrimento preso col mouse: dove lo si è preso (dal suo inizio, lungo
+    // l'asse) e lo scorrimento di prima, per Esc (tableScrollBarDown)
+    bool thumbDrag = false;
+    float thumbGrab = 0, thumbFrom = 0;
 };
 
 // Il campo del filtro per testo nella barra in fondo alla lista: posizione, larghezza che ci sta,
-// larghezza voluta (dal layout), × per vuotarlo con il suo hover
+// larghezza voluta (dal layout), × per vuotarlo con il suo hover; fltY e fltH, la barra all'ultimo
+// disegno, per sapere cosa c'è sotto il mouse (un'app che smette di disegnarla mette fltW a 0)
 struct TableFilterBar {
-    float fltX = 0, fltW = 0, fltWant = 0, fltClearW = 0;
+    float fltX = 0, fltY = 0, fltH = 0, fltW = 0, fltWant = 0, fltClearW = 0;
     bool fltClearHover = false;
     HoverFade fltFade;
 };
@@ -144,6 +149,79 @@ static void tableScrollOffset(const TableState& st, const TableLines& ln, float&
     float s = floorf(st.scrollY);
     ox = ln.across ? s : 0;
     oy = ln.across ? 0 : s;
+}
+
+// --- barra di scorrimento -------------------------------------------------------------------------
+// Verticale a destra della lista, larga UI.sbW; con across orizzontale in fondo alla lista, sotto le
+// voci (lì la barra a destra non c'è). La traccia va da tableTrackStart per tableTrackLen lungo l'asse
+static float tableTrackStart(const TableLines& ln) { return ln.across ? ln.listX : ln.listTop; }
+static float tableTrackLen(const TableLines& ln) { return ln.across ? tableItemsRight(ln) - ln.listX : ln.listH; }
+// Il punto (x, y) è sulla barra, con o senza cursore
+static bool tableScrollBarAt(const TableLines& ln, int x, int y) {
+    if (ln.across) return y >= ln.listTop + ln.listH - UI.sbW && y < ln.listTop + ln.listH && x >= ln.listX && x < tableItemsRight(ln);
+    return x >= ln.listR - UI.sbW && x < ln.listR && y >= ln.listTop && y < ln.listTop + ln.listH;
+}
+// Il cursore (panelThumb): inizio (nella finestra) e lunghezza lungo l'asse, almeno THUMB_MIN; false
+// se non c'è niente da scorrere, o se la traccia non è più lunga del cursore (lista bassissima: il
+// cursore non avrebbe dove muoversi)
+static bool tableThumb(const TableState& st, const TableLines& ln, float& t0, float& tl) {
+    float vl = tableViewLen(ln), track = tableTrackLen(ln);
+    if (vl <= 0 || !panelThumb(track, st.scrollY, vl, tableContentLen(st, ln), t0, tl) || tl >= track) return false;
+    t0 += tableTrackStart(ln);
+    return true;
+}
+// Solo il cursore, a pillola, con GAP_XS di margine nella barra (DESIGN, "Barra di scorrimento")
+static void tableScrollBarDraw(const TableState& st, const TableLines& ln) {
+    float t0, tl;
+    if (!tableThumb(st, ln, t0, tl)) return;
+    float pad = px(ui::GAP_XS), th = UI.sbW - pad * 2;
+    if (ln.across) rrect(t0, ln.listTop + ln.listH - UI.sbW + pad, tl, th, th * 0.5f, C_SCROLL);
+    else rrect(tableItemsRight(ln) + pad, t0, th, tl, th * 0.5f, C_SCROLL);
+}
+// Il cursore segue il mouse da dove lo si è preso
+static void tableScrollBarMove(TableState& st, TableLines& ln, int x, int y) {
+    float t0, tl;
+    if (!ln.thumbDrag || !tableThumb(st, ln, t0, tl)) return;
+    float t = ((ln.across ? x : y) - tableTrackStart(ln) - ln.thumbGrab) / (tableTrackLen(ln) - tl);
+    st.scrollY = st.scrollTarget = t * tableMaxScroll(st, ln);
+    tableClampScroll(st, ln);
+    UI.dirty = true;
+}
+// Pressione del tasto sinistro: true se è sulla barra (il clic è suo, anche senza niente da
+// scorrere). Sul cursore lo prende; sulla traccia lo porta sotto il mouse, centrato, e lo prende:
+// con un clic si arriva in un punto qualsiasi e si continua a trascinare. Il mouse resta della
+// finestra (SetCapture) fino a tableScrollBarEnd
+static bool tableScrollBarDown(TableState& st, TableLines& ln, int x, int y) {
+    if (!tableScrollBarAt(ln, x, y)) return false;
+    float t0, tl;
+    if (!tableThumb(st, ln, t0, tl)) return true;
+    float m = (float)(ln.across ? x : y);
+    ln.thumbFrom = st.scrollY;
+    if (m < t0 || m >= t0 + tl) { // sulla traccia: il cursore salta lì
+        float t = (m - tableTrackStart(ln) - tl * 0.5f) / (tableTrackLen(ln) - tl);
+        st.scrollY = st.scrollTarget = t * tableMaxScroll(st, ln);
+        tableClampScroll(st, ln);
+        tableThumb(st, ln, t0, tl);
+    }
+    ln.thumbDrag = true;
+    ln.thumbGrab = m - t0;
+    SetCapture(UI.hwnd);
+    UI.dirty = true;
+    return true;
+}
+// Fine del trascinamento: keep tiene lo scorrimento, altrimenti (Esc) torna a quello di prima della
+// pressione. Anche quando un'altra finestra prende il mouse (WM_CAPTURECHANGED, Alt+Tab): senza, lo
+// scorrimento seguirebbe il mouse col tasto già lasciato. true se c'era un trascinamento
+static bool tableScrollBarEnd(TableState& st, TableLines& ln, bool keep) {
+    if (!ln.thumbDrag) return false;
+    ln.thumbDrag = false; // prima di ReleaseCapture, che manda WM_CAPTURECHANGED: l'app torna qui e non trova niente
+    if (!keep) {
+        st.scrollY = st.scrollTarget = ln.thumbFrom;
+        tableClampScroll(st, ln);
+    }
+    if (GetCapture() == UI.hwnd) ReleaseCapture();
+    UI.dirty = true;
+    return true;
 }
 // Intestazione di gruppo sotto il punto (coordinate della finestra): l'indice in groups, -1 se nessuna
 static int tableGroupHeadAt(const TableState& st, const TableLines& ln, int x, int y) {
@@ -310,9 +388,9 @@ static void tableGroupHeadsDraw(const TableState& st, const TableLines& ln, floa
         }
         if (y + rh <= ln.listTop || y >= ln.listTop + ln.listH) continue;
         bool on = i == hot;
-        drawUiIcon(ln.iconX + dx, y, iconS, rh, g.closed ? IC_CHEVRON_RIGHT : IC_CHEVRON_DOWN, on ? C_DIM : C_FAINT);
+        drawFoldArrow(ln.iconX + dx, y, iconS, rh, !g.closed, on);
         std::wstring name = label(g), count = L" \x00B7 " + withThousands((uint64_t)g.total);
-        float x = drawText(ln.nameX + dx, y + textOff, name.c_str(), (int)name.size(), on ? C_TEXT : C_DIM, end);
+        float x = drawFoldName(ln.nameX + dx, y + textOff, name.c_str(), (int)name.size(), on, end);
         drawText(x, y + textOff, count.c_str(), (int)count.size(), C_DIM, end);
     }
 }
@@ -335,6 +413,8 @@ static void tableFilterBarDraw(TableFilterBar& b, const TableState& st, const Ta
     wchar_t buf[64];
     float y = y0 + floorf((UI.rowH - F.lineH) * 0.5f);
     float fy = y0 + px(ui::GAP_XS), fh = UI.statusH - px(ui::GAP_XS) * 2, fx = b.fltX;
+    b.fltY = y0;
+    b.fltH = UI.statusH;
     b.fltW = std::min(b.fltWant, floorf(right - px(ui::GAP_L) - fx));
     if (b.fltW < fh * ui::FILTER_MIN) b.fltW = 0;
     bool filtering = !st.filter.empty();
@@ -357,4 +437,12 @@ static void tableFilterBarDraw(TableFilterBar& b, const TableState& st, const Ta
                            v == 1 && !more ? L"elemento" : L"elementi");
         drawText(tx, y, buf, n, C_FAINT, fx + b.fltW - px(ui::GAP_S));
     }
+}
+// Il punto (x, y) è sul campo del filtro, come si è disegnato l'ultima volta (non disegnato: no)
+static bool tableFilterFieldAt(const TableFilterBar& b, int x, int y) {
+    return b.fltW > 0 && y >= b.fltY && y < b.fltY + b.fltH && x >= b.fltX && x < b.fltX + b.fltW;
+}
+// …sulla × che lo vuota (c'è solo con un filtro scritto)
+static bool tableFilterClearAt(const TableFilterBar& b, int x, int y) {
+    return b.fltClearW > 0 && tableFilterFieldAt(b, x, y) && x >= b.fltX + b.fltW - b.fltClearW;
 }

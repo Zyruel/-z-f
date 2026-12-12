@@ -110,10 +110,118 @@ static void drawSpinner(float cx, float cy, float d, uint32_t col) {
     if (UI.animations) UI.animActive = true;
 }
 
+// Interruttore (DESIGN §7): pillola come in Windows 11, spenta un contorno off e accesa piena onC, con il
+// pallino che scorre; x è il suo bordo sinistro, centrato in altezza nella riga [y, y + h). anim è dello
+// stato di chi la disegna (uno per interruttore): sotto zero arriva subito allo stato, così un
+// interruttore che compare non anima uno stato che non è cambiato. off e onC li cambia l'app per una
+// voce selezionata o che non c'è più (in [z]t off C_DIM_SEL sulla selezionata, tutti e due C_FAINT su
+// quella che non c'è più); il pallino acceso resta C_KNOB_ON. Il contorno è spesso quanto la scala,
+// almeno 1 px
+[[maybe_unused]] static void drawSwitch(float x, float y, float h, bool on, float& anim, double dt, float k,
+                       uint32_t off = C_DIM, uint32_t onC = C_ACCENT) {
+    float target = on ? 1.0f : 0.0f;
+    anim = anim < 0 ? target : approach(anim, target, dt, ui::TAU_SWITCH, 0.01f);
+    float a = anim, tw = px(ui::SWITCH_W), th = px(ui::SWITCH_H), ty = y + floorf((h - th) * 0.5f);
+    rrect(x, ty, tw, th, th * 0.5f, fadeA(off, k * (1 - a)), std::max(1.0f, floorf(UI.scale)));
+    if (a > 0) rrect(x, ty, tw, th, th * 0.5f, fadeA(onC, k * a));
+    float in = px(ui::SWITCH_KNOB_INSET), kn = th - in * 2, kx = x + in + floorf((tw - kn - in * 2) * a);
+    rrect(kx, ty + floorf((th - kn) * 0.5f), kn, kn, kn * 0.5f, fadeA(a > 0.5f ? C_KNOB_ON : off, k));
+}
+
+// Il titolo che apre e chiude qualcosa (DESIGN §7): il gruppo di una tabella, la sezione della barra
+// laterale, "File aperti" di [z]t. La freccia ˅ (aperto) o › (chiuso) è C_FAINT, C_DIM sotto il mouse; il
+// nome C_DIM, C_TEXT sotto il mouse (hot). Il clic è dell'app, che ricorda se è aperto. Le colonne
+// dove stanno freccia e nome le decide chi li mette (la tabella: icone e nomi; la barra laterale: la
+// freccia a destra); drawFold è il caso semplice, freccia e nome affiancati.
+// La freccia, centrata in [x, x + w) × [y, y + h)
+[[maybe_unused]] static void drawFoldArrow(float x, float y, float w, float h, bool open, bool hot) {
+    drawUiIcon(x, y, w, h, open ? IC_CHEVRON_DOWN : IC_CHEVRON_RIGHT, hot ? C_DIM : C_FAINT);
+}
+// Il nome da x, con y il bordo alto del testo, accorciato con "…" a maxX; dice dove finisce
+[[maybe_unused]] static float drawFoldName(float x, float y, const wchar_t* t, int n, bool hot, float maxX) {
+    return drawText(x, y, t, n, hot ? C_TEXT : C_DIM, maxX);
+}
+// Freccia larga una riga e nome a GAP_XS, centrati nell'altezza h da y; dice dove finisce il nome, e
+// x..fine è la larghezza per il clic
+[[maybe_unused]] static float drawFold(float x, float y, float h, bool open, bool hot, const std::wstring& t, float maxX) {
+    float aw = (float)F.lineH;
+    drawFoldArrow(x, y, aw, h, open, hot);
+    return drawFoldName(x + aw + px(ui::GAP_XS), y + floorf((h - F.lineH) * 0.5f), t.c_str(), (int)t.size(), hot, maxX);
+}
+
 // Testo allineato a destra in [left, right]; se non ci sta, da left con "…"
 static void drawTextRight(float left, float right, float y, const wchar_t* s, int n, uint32_t c) {
     float w = (float)textWidth(s, n);
     drawText(w <= right - left ? right - w : left, y, s, n, c, right);
+}
+
+// --- la conferma sul posto ---------------------------------------------------------------------
+// Lo stato è UI.confirm; l'app dice dove sta la domanda (confirmDraw, confirmAt) e che cosa fa il
+// secondo gesto. Le regole sono del motore e uguali in ogni app (docs/core/DESIGN.md §7): la conferma
+// si annulla uscendo dall'elemento o dalla finestra (confirmHover), con Esc o con un altro tasto
+// (confirmKey), premendo altro (confirmPress). Un tasto tenuto premuto non conta; il secondo clic di
+// un doppio clic non conferma. confirmCancel per ciò che l'app sa annullare da sé.
+
+[[maybe_unused]] static bool confirmOn() { return UI.confirm.id >= 0; }
+[[maybe_unused]] static bool confirmIs(int id) { return id >= 0 && UI.confirm.id == id; }
+
+// Il primo gesto: id aspetta il secondo (armarne un'altra toglie la prima)
+[[maybe_unused]] static void confirmSet(int id) {
+    if (UI.confirm.id == id) return;
+    UI.confirm.id = id;
+    UI.dirty = true;
+}
+
+// true se c'era una conferma da annullare
+[[maybe_unused]] static bool confirmCancel() {
+    if (!confirmOn()) return false;
+    UI.confirm = Confirm();
+    UI.dirty = true;
+    return true;
+}
+
+// Il mouse è sull'elemento id (-1: su nessuno, o fuori dalla finestra): un altro elemento annulla
+[[maybe_unused]] static void confirmHover(int id) {
+    if (confirmOn() && UI.confirm.id != id) confirmCancel();
+}
+
+// Un tasto premuto (lp è il lParam di WM_KEYDOWN). Il tasto che conferma lo guarda l'app prima: qui
+// arrivano gli altri. true: il tasto è consumato, Esc (che annulla, un livello alla volta) o la
+// ripetizione di un tasto tenuto premuto (la conferma vuole una pressione nuova: non annulla e non
+// conferma). Ogni altro tasto annulla e prosegue (false): un tasto che deve annullare senza far
+// altro (come Invio nei profili, che aprirebbe il profilo) lo consuma l'app prima di chiamare
+[[maybe_unused]] static bool confirmKey(UINT vk, LPARAM lp) {
+    if (!confirmOn()) return false;
+    if (vk == VK_ESCAPE) { confirmCancel(); return true; }
+    if (lp & (1 << 30)) return true;
+    confirmCancel();
+    return false;
+}
+
+// Una pressione del mouse: hit è l'elemento colpito (-1 nessuno), onAsk se il punto è sulla domanda
+// (confirmAt). true: è il secondo gesto, la conferma è finita e l'app esegue. Altrimenti annulla.
+// dbl: è il secondo clic di un doppio clic (WM_LBUTTONDBLCLK): il primo ha armato, questo non conferma
+// e non annulla, anche se scivola fuori dalla domanda
+[[maybe_unused]] static bool confirmPress(int hit, bool onAsk, bool dbl) {
+    if (!confirmOn() || dbl) return false;
+    bool yes = hit == UI.confirm.id && onAsk;
+    confirmCancel();
+    return yes;
+}
+
+// La domanda in C_ERR a destra, fino a xRight (il bordo destro libero: l'app accorcia il nome fino a
+// lì); alpha per la dissolvenza d'ingresso di una riga. Restituisce l'x da cui comincia, meno GAP_M: il
+// nuovo bordo destro
+[[maybe_unused]] static float confirmDraw(float xRight, float y, const wchar_t* text, float alpha = 1.0f) {
+    int n = (int)wcslen(text);
+    float w = (float)textWidth(text, n);
+    drawText(xRight - w, y, text, n, fadeA(C_ERR, alpha));
+    return xRight - w - px(ui::GAP_M);
+}
+
+// Il punto x è sulla domanda disegnata da confirmDraw con lo stesso text e xRight
+[[maybe_unused]] static bool confirmAt(float x, float xRight, const wchar_t* text) {
+    return x >= xRight - (float)textWidth(text, (int)wcslen(text)) && x < xRight;
 }
 
 // --- barre in fondo (in [z]f: della lista, la barra di stato, e dell'anteprima) ----------------

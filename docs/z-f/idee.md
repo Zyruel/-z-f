@@ -899,6 +899,54 @@ Il piano è in `locale/piani/079-colonne.md` (Proposta di Claude). Non scelti:
   motore): scritti nei due prompt, che li usano; il motore ha ancora il suo posto in
   `docs/z-f/ARCHITETTURA.md`.
 
+### La conferma sul posto del motore: le strade non prese (11/12/2026, prompt 090)
+
+- **L'unione con le regole di [z]t** (l'attesa "Chiusura…" in `C_DIM`, annullare con un clic destro
+  altrove, con un filtro, un ordine o F12, Maiusc da solo che non annulla): messa nel motore da
+  Claude e tolta; Zyruel ha scelto le regole attuali di [z]f. Restano di [z]t, che le tiene da sé o
+  le propone al motore quando lo adotta (prompt per ramo, "Dopo: 090").
+- **Da decidere quando [z]t adotta `confirm*`:** [z]t arma da tastiera (Canc), e il motore annulla
+  quando il mouse esce dall'elemento: un pixel di mouse mosso fuori dalla riga armata la annulla.
+  Con le regole di [z]f o [z]t annulla solo uscendo dalla riga, o il motore ha un modo "armata da
+  tastiera"?
+- **Le funzioni nuove del motore (`confirm*`, `iconBigForKey`/`drawIconBig`, `clipSetNotice`) non
+  sono ancora in `CLAUDE.md` ("Componenti da riusare del motore")**: si aggiungono con l'adozione
+  nelle app, quando esistono anche su `dev` (091 e 092). Sono `[[maybe_unused]]`: un'app che non le
+  usa non ha avvisi dello zig.
+
+### La barra laterale del motore: le strade non prese (12/12/2026, prompt 093)
+
+Decise da Zyruel (nel prompt): al motore passano disegno e stato; la barra di [z]t si ridimensiona e
+si nasconde come quella di [z]f. Non scelte da Zyruel:
+- **solo il disegno al motore**, con lo stato (aperta, larghezza, scorrimento, hover) riscritto da
+  ogni app;
+- **in [z]t una barra fissa**, larga `SIDE_W` e sempre visibile.
+
+Scelte di Claude nel 093 (Proposta), con le alternative:
+- **Il bordo si trascina con il gesto dei bordi della tabella** (`tableDragStart/Move/End`, come oggi
+  in [z]f con `EDGE_SIDE` in `FileEdges`), e il motore dà solo i pezzi della barra (`sidebarChosen`,
+  `sidebarShown`, `sidebarWidthSet`, `sidebarEdgeAt`, `sidebarEdgeReset`). Non scelto: un gesto suo
+  della barra, che ripeterebbe Esc, cattura del mouse e salvataggio al rilascio. Costo: un'app ha
+  bisogno di un `TableWin` per trascinare il bordo ([z]f e [z]t ne hanno uno).
+- **L'hit test resta dell'app**: il motore dà la geometria (`sidebarContentY`, `sidebarSectionH`,
+  l'altezza di una voce) e l'app conosce il suo contenuto. Non scelto: il motore che ricorda le voci
+  disegnate all'ultimo frame, che sbaglierebbe tra un cambio del contenuto e il frame dopo.
+- **Ciò che una voce ha in più lo disegna l'app in un lambda** (`sidebarRow` è un template), dopo
+  fondo, pillola, icona, testo a destra e barra d'uso, e prima del nome, che si ferma dove l'app dice
+  (`SidebarRowAt::right`). Non scelto: dividere la voce in due funzioni (inizio e nome), da chiamare
+  in coppia.
+- **Le chiavi `barra_laterale` e `barra_laterale_larghezza` restano con lo stesso nome**, ora del
+  motore: il file di chi usa [z]f non cambia. Il massimo letto è `COL_MAX` (4000) invece di 8000.
+
+Per il 094 ([z]f adotta la barra): togliere da `App` `sideVisible`, `sideWidth`, `sideScroll`,
+`sideHover`, `sideFade`, `sideW`, `sideTop`, `sideItemH` e da `appSettingsText`/`appSettingsApply` le
+due chiavi; `EDGE_SIDE` in `FileEdges` passa alle funzioni `sidebar*`; `sideMaxW` diventa
+`sidebarMaxW` con il minimo dei riquadri; l'icona attenuata di un preferito nascosto è
+`SidebarRow::iconCol`; la soglia `0.9` della barra d'uso (`app/z-f/sidebar.cpp`) diventa
+`ui::USE_FULL`, e l'elenco delle chiavi in testa a `app/z-f/settings.cpp` perde le due della barra.
+Finché il 094 non c'è, un [z]f compilato con questo motore non legge più larghezza e "nascosta"
+della barra e le scrive due volte. Su `dev-core` [z]f non compila già per `appStatsReset`, che manca.
+
 ### [z]t: le strade non prese (Zyruel, 10/12/2026, prompt 063)
 
 Il design di [z]t è in `docs/z-t/DESIGN.md`; qui le opzioni che Zyruel non ha scelto, e le idee

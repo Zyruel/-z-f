@@ -11,6 +11,8 @@ rem                                                   sostituire l'exe MSVC da m
 rem       build_zig.bat <app> verifica                le due varianti (con e senza ZF_DEV) solo
 rem                                                   compilate, senza exe: dice gli avvisi ed esce
 rem                                                   con 1 se ce ne sono
+rem       build_zig.bat motore                        prove\motore-minimo.cpp solo compilato,
+rem                                                   come la verifica (lo usa build.bat motore)
 rem Gli avvisi sono quelli della skill /prova (-Wall -Wextra): zero, come con MSVC.
 rem -Wno-missing-field-initializers perché il codice inizializza le strutture solo in parte apposta
 rem ({ L"Shift+F10", M_MORE } in kShortcuts). La verifica compila con -O0: gli avvisi di clang
@@ -26,6 +28,7 @@ if not exist build mkdir build
 set "OPZ=-target x86_64-windows-gnu -std=c++17 -municode -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-date-time -DUNICODE -D_UNICODE -Ibuild"
 set "LIBS=-Wl,--subsystem,windows -luser32 -lgdi32 -ld3d11 -lshell32 -lole32 -luuid -ladvapi32 -lwinhttp -lbcrypt"
 set "APP=%~1"
+if /i "%APP%"=="motore" goto :motore
 if "%APP%"=="" goto :uso
 if not exist "app\%APP%\%APP%.cpp" goto :uso
 set "SRC=app\%APP%\%APP%.cpp"
@@ -64,6 +67,17 @@ if "%ERR%"=="1" (
 )
 echo Verifica: zero avvisi, con e senza ZF_DEV.
 exit /b 0
+
+:motore
+rem Il programma minimo del motore, solo compilato (lo chiama "build.bat motore", dopo MSVC).
+rem -Wno-unused-function perche' include tutto core\ e ne usa solo una parte
+set "TMPV=%TEMP%\motore-verifica-%RANDOM%"
+set "ERR=0"
+zig c++ %OPZ% -O0 -Wno-unused-function -c prove\motore-minimo.cpp -o "%TMPV%.obj" 2> "%TMPV%.txt" || set "ERR=1"
+type "%TMPV%.txt"
+findstr /c:"warning:" "%TMPV%.txt" >nul && set "ERR=1"
+del /q "%TMPV%.obj" "%TMPV%.txt" 2>nul
+exit /b %ERR%
 
 :uso
 echo uso: build_zig.bat ^<app^> ^| build_zig.bat ^<app^> ^<file.exe^> [senza-dev] ^| build_zig.bat ^<app^> verifica

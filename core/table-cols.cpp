@@ -79,6 +79,22 @@ static int tableColByKey(const TableCols& cols, const std::wstring& k) {
     return -1;
 }
 
+// Le larghezze scelte in impostazioni.txt, una chiave per colonna dopo la 0:
+//   colonna_<chiave>=150   px a scala 100% (trascinando il bordo, o col doppio clic che adatta)
+// Arrivano anche alle altre finestre dell'app (shared, settingsShare)
+static void settingsPut(std::string& d, std::string* shared, const std::string& k, const std::string& v); // core/settings.cpp, dopo
+static void tableColsSettingsText(const TableCols& cols, const TableWin& win, std::string& d, std::string* shared) {
+    for (int c = 1; c < cols.n; c++) settingsPut(d, shared, std::string("colonna_") + cols[c].key, std::to_string(lroundf(win.colW[c])));
+}
+// Una chiave letta da impostazioni.txt: true se è la larghezza di una colonna (anche se il numero non
+// vale e resta la larghezza di prima: tra COL_MIN e COL_MAX)
+static bool tableColsSettingsApply(const TableCols& cols, TableWin& win, const std::wstring& k, const std::wstring& v) {
+    if (k.compare(0, 8, L"colonna_") != 0) return false;
+    int c = tableColByKey(cols, k.substr(8)), w = _wtoi(v.c_str());
+    if (c > 0 && w >= ui::COL_MIN && w <= ui::COL_MAX) win.colW[c] = (float)w;
+    return c > 0;
+}
+
 // Le colonne dopo la 0 al loro posto. In lay.colWd l'app ha messo le larghezze volute (0: non si
 // vede); se non stanno in room cedono nell'ordine di yield, ognuna fino a COL_MIN. Poi da right
 // verso sinistra: ogni colonna comincia dove finisce quella prima (una nascosta, larga 0, comincia

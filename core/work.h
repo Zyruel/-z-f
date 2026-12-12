@@ -96,6 +96,80 @@ static bool workStart(std::unique_ptr<R>& r) {
     return true;
 }
 
+// --- lavoro periodico ----------------------------------------------------------------------------
+// Un thread che fa Run(ctx) a giri: il primo subito, il secondo dopo second ms, poi ogni period ms
+// (in [z]t la lettura dei processi: la seconda presto, perché la CPU è la differenza tra due letture,
+// poi una al secondo). Run consegna con workPost, come un lavoro qualsiasi (un giro senza dati, solo
+// un messaggio: PostMessage). Il contesto C è solo del thread (in [z]t la lettura di prima, per le
+// differenze): la finestra non lo legge mai.
+// La finestra lo mette in pausa (ridotta a icona non si legge niente) e lo riprende: la ripresa fa un
+// giro subito e il secondo dopo second ms, come all'inizio. Alla chiusura lo ferma; il thread non si
+// aspetta: finisce il giro in corso, e il suo workPost a una finestra chiusa libera il risultato.
+// Un evento e non un timer della finestra: il giro non passa dal thread dell'interfaccia, che non
+// aspetta niente (CLAUDE.md, principio 3)
+struct WorkEvery {
+    HANDLE wake = nullptr;      // un giro subito: ripresa, chiusura
+    volatile LONG second = 0, period = 0;
+    volatile LONG paused = 0, restart = 0, stop = 0;
+    ~WorkEvery() { if (wake) CloseHandle(wake); }
+};
+template <class C> struct WorkEveryArg { std::shared_ptr<WorkEvery> w; std::unique_ptr<C> ctx; };
+static inline void workEveryStop(WorkEvery& w); // più sotto: workEveryStart ferma il lavoro di prima
+
+template <auto Run, class C>
+static void workEveryRun(std::unique_ptr<WorkEveryArg<C>> a) {
+    WorkEvery& w = *a->w;
+    for (bool first = true, run = true; !InterlockedCompareExchange(&w.stop, 0, 0);) {
+        if (run) Run(*a->ctx);
+        DWORD ms = InterlockedCompareExchange(&w.paused, 0, 0) ? INFINITE
+                 : (DWORD)InterlockedCompareExchange(first ? &w.second : &w.period, 0, 0);
+        first = false;
+        WaitForSingleObject(w.wake, ms);
+        run = !InterlockedCompareExchange(&w.paused, 0, 0); // messo in pausa durante l'attesa: niente giro
+        if (InterlockedExchange(&w.restart, 0)) first = true; // ripreso dalla pausa: il secondo giro presto
+    }
+}
+
+// Parte il thread; ctx passa al thread solo se parte (altrimenti resta a chi chiama, w resta vuoto, e
+// false con GetLastError di CreateEventW o di CreateThread). L'errore si prende subito e si rimette
+// dopo aver liberato l'argomento: liberare memoria di solito non lo cambia, ma Windows non lo
+// garantisce. Chi chiama lo legge prima dei suoi distruttori, per la stessa ragione.
+// Un lavoro di prima su w si ferma, ma non si aspetta: il suo ultimo giro può consegnare dopo il primo
+// del nuovo. Chi riparte un lavoro che consegna dati mette una workGen nel contesto e scarta i vecchi
+template <auto Run, class C>
+static bool workEveryStart(std::shared_ptr<WorkEvery>& w, std::unique_ptr<C>& ctx, DWORD second, DWORD period) {
+    if (w) workEveryStop(*w); // un lavoro di prima su w: senza, il suo thread girerebbe per sempre
+    w = std::make_shared<WorkEvery>();
+    w->wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (!w->wake) {
+        DWORD err = GetLastError();
+        w.reset();
+        SetLastError(err);
+        return false;
+    }
+    w->second = (LONG)second;
+    w->period = (LONG)period;
+    std::unique_ptr<WorkEveryArg<C>> a(new WorkEveryArg<C>{ w, std::move(ctx) });
+    if (workStart<workEveryRun<Run, C>>(a)) return true;
+    DWORD err = GetLastError();
+    ctx = std::move(a->ctx);
+    a.reset();
+    w.reset();
+    SetLastError(err);
+    return false;
+}
+// In pausa (pause) o di nuovo al lavoro, con un giro subito; niente se non cambia. inline: un'app
+// che non ha lavori periodici (in [z]f) non le usa, e zig non avvisa per le inline
+static inline void workEveryPause(WorkEvery& w, bool pause) {
+    if (InterlockedExchange(&w.paused, pause ? 1 : 0) == (pause ? 1 : 0) || pause) return;
+    InterlockedExchange(&w.restart, 1);
+    SetEvent(w.wake);
+}
+static inline void workEveryStop(WorkEvery& w) {
+    InterlockedExchange(&w.stop, 1);
+    SetEvent(w.wake);
+}
+
 // Una generazione nuova, unica nel processo (quindi anche nella finestra, tra i riquadri): il valore
 // di "l'ultima richiesta" di un modulo, che il gestore confronta con quello del risultato
 static inline uint64_t workGen() {

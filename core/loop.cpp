@@ -201,6 +201,15 @@ static bool loopStep(bool* drew) {
         render();
         if (drew) *drew = g_frame != before;
     }
+    // Dopo il primo frame la finestra comparsa senza attivarsi (winShowFirst) va in primo piano, se
+    // Windows lo permette ancora (nessun clic altrove nel frattempo). Qui e non in render: la prima
+    // attivazione costa 15–80 ms e lì terrebbe il contesto Direct3D alle altre finestre
+    if (UI.activateLater && UI.firstFrameDone) {
+        UI.activateLater = false;
+        double ta = nowMs();
+        SetForegroundWindow(UI.hwnd);
+        UI.stActivate = nowMs() - ta;
+    }
     return true;
 }
 

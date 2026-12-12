@@ -32,6 +32,27 @@ struct StatsRows {
 // (prima di risoluzione e memoria), nell'avvio dopo l'icona della finestra
 enum StatsPart { STATS_TOP, STATS_MIDDLE, STATS_STARTUP };
 
+// Il punto (x, y) è sotto il pannello F12 com'era all'ultimo frame: a ciò che sta sotto non arriva
+// niente, né clic, né hover, né tooltip (DESIGN, "Pannello F12"). L'app lo guarda prima di cercare
+// l'elemento sotto il mouse (in [z]f statsAt, che con un menu o un pannello sopra F12 dà false)
+static bool statsCovers(int x, int y) {
+    return UI.statsW > 0 && x >= UI.statsX && x < UI.statsX + UI.statsW && y >= UI.statsY && y < UI.statsY + UI.statsH;
+}
+
+// F12 apre o chiude il pannello. I peggiori ripartono da zero a ogni apertura e chiusura: si legge
+// quello che succede da quando lo si guarda, non un picco di prima (l'avvio, un cambio di DPI). Quelli
+// dell'app li azzera appStatsReset
+static void statsToggle() {
+    UI.showStats = !UI.showStats;
+    UI.statsOpenedAt = nowMs();
+    UI.execMax = UI.gpuMax = UI.prepMax = UI.presentMax = UI.ctxWaitMax = 0;
+    UI.slowMsgMs = UI.waitMax = 0;
+    UI.slowMsg = 0;
+    UI.slowMsgCount = 0;
+    appStatsReset();
+    UI.dirty = true;
+}
+
 // Il pannello, se F12 è aperto: nel riquadro che finisce a destra in right, sotto bodyY (l'inizio del
 // contenuto) e sopra barsTop (le barre in fondo). Lo dice UI.statsX/Y/W/H (statsW 0: chiuso)
 static void drawStats(float right, float bodyY, float barsTop) {

@@ -11,6 +11,77 @@ schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando u
 le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
 `docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
 
+## Il motore: il grafico degli ultimi secondi (prompt 100, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]t (101) lo adotti. Provato il 12/12 con i
+messaggi alla finestra, a scala 100%: `build.bat motore avvio` zero avvisi (MSVC e zig, frame 0,05
+ms); a schermo i due grafici nei due temi (`--chiaro`), la crescita da destra (40 campioni su 60),
+la seconda serie arancio, la scala del disco tonda ("su 5 MB/s"), un campione nuovo al secondo.
+Da provare con il mouse vero (con i messaggi l'hover non resta):
+- [ ] sul grafico la linea verticale di 1 px in C_DIM sul campione sotto il mouse, che salta da un
+      campione all'altro; fuori dal grafico sparisce;
+- [ ] fermo, il tooltip: il nome del grafico, una riga per serie ("Lettura", "Scrittura") con il
+      valore, e "12 s fa" ("adesso" sull'ultimo); spostandosi tra i campioni cambia subito; col mouse
+      fermo, al campione nuovo il valore cambia (il grafico si sposta sotto il mouse); fermo sulla
+      parte ancora vuota del "Processore", quando i campioni ci arrivano compaiono linea e tooltip.
+
+## Il motore: la barra laterale (prompt 093, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]f (094) e [z]t (095) la adottino. Provato il
+12/12 con i messaggi alla finestra (`prove/finestra-prova.py`, che ora accetta anche
+`z-motore-minimo`): `build.bat motore avvio` zero avvisi (MSVC e zig); a schermo le tre sezioni, la
+corrente col fondo e la pillola, la pillola attenuata su C:, le barre d'uso (D: oltre il 90% in
+rosso), il nome lungo che tiene " (D:)", la nota della sezione vuota; il bordo trascinato (si ferma
+al 35%, acceso mentre si trascina), Esc che lo riporta a prima, il doppio clic che rimette 210 px; il
+clic su "Unità" che chiude e riapre; la rotellina con la finestra bassa, che si ferma in fondo e dà
+l'hover alla voce arrivata sotto il mouse. Da provare con mouse e tastiera veri:
+- [ ] l'hover di una voce entra in dissolvenza e sfuma uscendo; il titolo di una sezione e la sua
+      freccia si schiariscono sotto il mouse;
+- [ ] il cursore ↔ sul bordo della barra (fascia di 4 px per lato), anche mentre si trascina fuori
+      dalla finestra; il bordo trascinato oltre il 35% della finestra si ferma, sotto 150 px anche;
+- [ ] Ctrl+B nasconde la barra (la tabella va a sinistra, la barra in fondo si allarga) e la riapre
+      alla larghezza di prima;
+- [ ] clic su una voce: diventa la corrente (fondo e pillola) e l'avviso lo dice; a 175% le misure
+      sono quelle di [z]f (voci alte una riga, titoli di 1,25 righe).
+
+## Il motore: conferma sul posto, a capo del testo, avviso degli appunti, icona grande (prompt 090, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]f e [z]t li adottino. Provato l'11/12:
+`build.bat motore avvio` zero avvisi (MSVC e zig); `--prova-avvio` scrive "icona grande … 2" (pronta);
+a schermo, senza input: icona grande del pannello e percorso a capo dopo il `\`. Da provare con mouse
+e tastiera (la riga prima va selezionata con un clic):
+- [ ] Canc: la riga mostra "Elimina?" in rosso e il nome si accorcia; un secondo Canc dà l'avviso
+      "Riga 00N eliminata", la riga resta;
+- [ ] "Elimina?" sulla riga: un clic sulla domanda conferma; un clic sul nome o su un'altra riga,
+      Esc, un'altra lettera (anche Maiusc da solo), un clic sul titolo (ordine) o il mouse che esce
+      dalla riga o dalla finestra la tolgono;
+- [ ] Canc tenuto premuto: arma e basta, non conferma; il doppio clic sulla riga armata non conferma;
+- [ ] la rotellina che porta un'altra riga sotto il mouse fermo toglie la domanda;
+- [ ] voce "Elimina la riga" del menu: arma la riga del cursore (il mouse non è su quella riga: al
+      primo movimento la domanda sparisce, come uscire dalla riga; si conferma con Canc senza muovere
+      il mouse); "Copia il nome della riga" e Ctrl+C: avviso "Nome copiato", e Ctrl+V in un altro
+      programma lo incolla;
+- [ ] a 125% e a 175% (Zyruel): l'icona grande è nitida (40 e 56 px dai 48 della shell; a 100%, 32 px,
+      vista nitida) e la fascia in cima all'atlante non rovina le icone della riga (aprire un menu
+      con icone).
+
+## Il motore per la seconda app: avvio, barra, F12, larghezze, tooltip (prompt 086, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build\motore-minimo.exe`, compilato come dice la sua intestazione), prima
+che [z]f e [z]t lo adottino (088, 089). Provato il 10/12: `--prova-avvio` parte, misura 60 frame e
+chiude da solo. Da provare con lo schermo:
+- [ ] all'avvio la tabella ha già le 300 righe nel primo frame, e la finestra è in primo piano;
+      F12, "attivazione (dopo il primo frame)" ha un tempo;
+- [ ] barra di scorrimento: preso il cursore segue il mouse; un clic sulla traccia lo porta sotto
+      il mouse e lo si trascina senza rilasciare; Esc durante il trascinamento torna a prima;
+      rilasciato fuori dalla finestra, il cursore non segue più il mouse;
+- [ ] il bordo della colonna Numero si trascina (cursore ↔), Esc torna a prima;
+- [ ] tooltip: fermo sul titolo Nome "Ordina per nome"; su quello ordinato anche il verso, che si
+      rovescia dopo un clic; sul bordo tra le colonne niente; sul campo del filtro "Filtro", con il
+      filtro scritto "Filtro: …"; passando subito dal titolo al pannello il secondo compare quasi
+      subito; con un'altra finestra davanti (il mouse resta sopra) nessun tooltip;
+- [ ] F12 due volte: i "peggiore" ripartono da zero.
+
 ## La tabella in core/: righe, selezione, cursore, gruppi, barra del filtro (prompt 080, z-f-dev, dicembre 2026)
 
 Provati il 10/12 dalla sessione. Senza schermo, `tabella-misura.exe verifica` dà le stesse 163

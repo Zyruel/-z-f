@@ -42,6 +42,27 @@ struct PopupMenu : MenuExtra {
     float iconW = 0;
 };
 
+// La conferma sul posto (docs/core/DESIGN.md §7, "Conferma sul posto"): al posto di una finestra di
+// dialogo, il primo gesto cambia l'elemento (id) in una domanda in C_ERR, il secondo la conferma. Una
+// sola per finestra: armarne un'altra toglie la prima. id lo sceglie l'app (l'indice di una voce o di una
+// riga), -1 nessuna; le funzioni sono in core/draw.cpp (confirm*)
+struct Confirm { int id = -1; };
+
+// La barra laterale (docs/core/DESIGN.md §7, "Barra laterale"; le funzioni sidebar* in
+// core/sidebar.cpp): aperta e larghezza scelta sono della finestra, in impostazioni.txt; il resto si
+// rifà a ogni layout (sidebarLayout). Il contenuto è dell'app, che sceglie anche gli indici di hover:
+// le voci da 0 (hanno il fondo in dissolvenza), i titoli e le frecce con numeri negativi
+struct Sidebar {
+    bool visible = true;        // barra_laterale
+    float width = ui::SIDE_W;   // larghezza scelta, px a scala 100% (barra_laterale_larghezza)
+    float w = 0;                // larghezza mostrata, il bordo compreso (l'ultima colonna); 0: nascosta
+    float top = 0, bottom = 0;  // dall'alto della barra al fondo
+    float itemH = 0, maxW = 0;  // altezza di una voce; larghezza massima adesso (sidebarMaxW)
+    float scroll = 0;           // scorrimento del contenuto (px)
+    int hover = -1;             // elemento sotto il mouse, con gli indici dell'app
+    HoverFade fade;             // il fondo della voce sotto il mouse entra in dissolvenza (DESIGN §5)
+};
+
 // Base dell'App di ogni app. Ogni campo ha il suo valore iniziale: il motore non dipende da come
 // l'app crea il suo stato (le misure del layout servono già a un WM_NCHITTEST prima del primo layout)
 struct UiState {
@@ -99,6 +120,7 @@ struct UiState {
     double startupMs = 0;
     double stMain = 0, stWindow = 0, stGfx = 0, stFont = 0, stWait = 0, stFirst = 0;
     double stActivate = -1;      // attivazione dopo il primo frame (primo fuoco: Windows avvia il Text Input Framework)
+    bool activateLater = false;  // la finestra è comparsa senza attivarsi: si attiva dopo il primo frame (winShowFirst, loopStep), poi torna false
     double iconMs = -1;          // ultima icona della finestra caricata (winIconSet: dopo il primo frame, cambio di DPI)
 
     // impostazioni.txt prima del suo arrivo (settings.cpp, settingsSave): le impostazioni all'avvio e
@@ -130,6 +152,9 @@ struct UiState {
     PopupMenu menu;
     double menuMs = 0, ourMenuMs = 0;
     int menuItems = 0;
+
+    Confirm confirm; // la conferma sul posto in corso (confirm* in core/draw.cpp)
+    Sidebar sidebar; // la barra laterale (sidebar* in core/sidebar.cpp)
 };
 
 // Lo stato dell'interfaccia della finestra di questo thread (base.h, ZF_WIN). Punta alla base UiState

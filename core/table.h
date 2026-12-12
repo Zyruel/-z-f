@@ -22,7 +22,8 @@
 // filtrano, TableFilter::cols, e quelle che si contano o raggruppano); prima di tableSort, quello che serve al confronto della colonna
 // dell'ordinamento (in [z]f le destinazioni dei collegamenti, FileRows::sortReady).
 
-constexpr int TABLE_COLS = 16; // le colonne di una tabella: array fissi, niente allocazioni
+constexpr int TABLE_COLS = 24; // le colonne di una tabella: array fissi, niente allocazioni. Il tetto vero è 32: le maschere di colonna (colOn, TableFilter::cols) sono uint32_t con 1u << c
+static_assert(TABLE_COLS <= 32, "le maschere di colonna sono uint32_t: oltre 32 colonne vanno allargate (colOn, TableFilter::cols, i menu)");
 
 // Il valore di una riga in una colonna: una chiave, e per i valori che sono un testo (in [z]f le
 // estensioni di Tipo) il testo. text non vuoto: si confronta il testo, non la chiave
