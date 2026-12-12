@@ -1,5 +1,18 @@
 // [z]f — logica della vista: layout, selezione, filtro, navigazione, ricariche, formattazione.
 
+// Una variabile d'ambiente, misurata prima: un valore lungo (un profilo oltre MAX_PATH, il PATH) non
+// si perde. "" se manca o cambia tra le due letture
+static std::wstring envVar(const wchar_t* name) {
+    DWORD n = GetEnvironmentVariableW(name, nullptr, 0);
+    if (!n) return {};
+    std::wstring v(n, L'\0');
+    DWORD got = GetEnvironmentVariableW(name, &v[0], n);
+    v.resize(got < n ? got : 0);
+    return v;
+}
+// La cartella dell'utente: dove si ripiega e dove parte ciò che si lancia senza una cartella aperta
+static std::wstring userHome() { return envVar(L"USERPROFILE"); }
+
 // Spazio per le colonne dopo il nome: tutto tranne il minimo del nome
 static float colRoom() { return A.listR - A.sbW - A.padX - A.listX - px(ui::COL_NAME_MIN); }
 
@@ -884,9 +897,8 @@ static void onListing(Listing* l) {
         }
         if (first && !A.fellBack) { // il percorso iniziale non esiste: ripiego (una volta per riquadro) sulla cartella utente
             A.fellBack = true;
-            wchar_t home[MAX_PATH];
-            DWORD n = GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
-            navigate((n && n < MAX_PATH) ? home : L"C:\\", 0, L"");
+            std::wstring home = userHome();
+            navigate(home.empty() ? L"C:\\" : home, 0, L"");
         }
         return;
     }

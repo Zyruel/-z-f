@@ -377,8 +377,7 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     Dettagli o Icone (Ctrl+rotellina col tasto premuto): le linee cambiano asse e il punto di
     partenza non ha più dove stare;
   - durante il rettangolo gli altri ingressi non fanno niente, tranne la rotellina, che scorre la
-    lista, e Ctrl+rotellina, che cambia lo zoom: servono ad allungarlo oltre la parte visibile
-    (eccezione decisa da Zyruel il 10/12);
+    lista, e Ctrl+rotellina, che cambia lo zoom: servono ad allungarlo oltre la parte visibile;
   - se finisce col tasto ancora premuto (Esc, un'altra cartella, il cambio di vista), fino al
     rilascio niente hover e niente tooltip;
   - clic sullo spazio vuoto sotto le righe, senza trascinare: toglie la selezione (il cursore resta).
@@ -1061,7 +1060,8 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
   - **Si accende** solo con l'opzione "Icona di [z]f all'avvio di Windows" (spenta di predefinito,
     nella sezione Avvio e aggiornamenti del pannello delle opzioni, sopra): accenderla scrive la voce
     `Run` di Windows e avvia subito l'icona, spegnerla toglie la voce e l'icona. "Chiudi" nel menu
-    toglie solo l'icona, fino al prossimo accesso.
+    toglie solo l'icona, fino al prossimo accesso. Per ora l'opzione c'è solo nella build di prova:
+    nella versione pubblicata la riga manca.
   - **L'interruttore** è come quello di "[z]f al posto di Explorer": la scrittura è su un thread,
     l'esito è un avviso ("Icona di [z]f accesa a ogni avvio di Windows", "Icona di [z]f tolta
     dall'avvio di Windows"; se l'icona non compare, "Icona di [z]f non partita", con la voce già
@@ -1175,7 +1175,7 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
     nuova scheda; clic fuori chiude e basta, come i menu; tooltip con il percorso completo.
 - **Icona dell'applicazione** (`app\z-f\z-f.ico`, risorsa di `app\z-f\z-f.rc`): "[f]", nel DESIGN
   comune (`docs/core/DESIGN.md` §7, "Icona dell'applicazione": disegno, misure, come si rigenera con
-  `python strumenti\icona.py z-f`). Fino al prompt 104 era "[z]".
+  `python strumenti\icona.py z-f`).
 
 ---
 

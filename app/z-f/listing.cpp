@@ -1,4 +1,5 @@
-// [z]f — lettura delle cartelle su thread di lavoro, chiavi di ordinamento naturale, ordinamento.
+// [z]f — lettura delle cartelle su thread di lavoro, chiavi di ordinamento naturale e confronti
+// (l'ordinamento è in columns.cpp, sortListing).
 
 struct Entry {
     uint32_t nameOff;

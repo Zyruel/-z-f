@@ -219,12 +219,16 @@ static void onDefaultDone(bool on, bool ok) {
 // Una voce di HKCU\...\Run con `z-f.exe --icona`: Windows la avvia a ogni accesso. La voce è lo stato
 // dell'opzione (niente in impostazioni.txt): si legge all'apertura del pannello. La build di prova scrive
 // in una chiave di prova che Windows non legge (come kDefaultLocked, ma qui si può provare davvero)
+// kIconAutoShown: il launcher non esce con la 1.0.0-beta.14 (scelta di Zyruel al rilascio): l'opzione,
+// l'unico modo di accenderlo dall'interfaccia, si vede solo nella build di prova. Il codice resta
 #ifdef ZF_DEV
 static const wchar_t* kRunKey = L"Software\\" ZF_ID L"\\ProvaRun";
 static constexpr bool kIconAutoTest = true;
+static constexpr bool kIconAutoShown = true;
 #else
 static const wchar_t* kRunKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 static constexpr bool kIconAutoTest = false;
+static constexpr bool kIconAutoShown = false;
 #endif
 
 static std::wstring iconRunCommand() { return L"\"" + exePath() + L"\" --icona"; }

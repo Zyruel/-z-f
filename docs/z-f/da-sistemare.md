@@ -23,6 +23,39 @@ con `/zw:fix` (CLAUDE.md, "Il lavoro"). Il 2/12/2026 10 voci su
 
 ## Da correggere
 
+- [ ] **Il launcher, prima che esca** (`/controllo` del rilascio 1.0.0-beta.14; nella versione
+  pubblicata l'opzione è nascosta, `kIconAutoShown`):
+  - `iconStart` (`launcher.cpp`) conta i giri da 10 ms invece del tempo: con `Sleep(10)` a passi di
+    15,6 ms aspetta circa 4,7 s invece di `ICON_WAIT_MS`; da fare come `forwardToRunning`
+    (`GetTickCount64` e un passo in `theme.h`);
+  - `menuWinRun` rifà `firstWait` (`core/avvio.cpp`) a mano, con `MENU_FAV_WAIT` uguale a
+    `FIRST_WAIT`: usare `firstWait`;
+  - i commenti di `launcherPostMsg` e `iconMenu` dicono che con una finestra che non risponde si
+    ripiega sul processo di solo menu, ma `PostMessageW` riesce anche verso una finestra ferma: il
+    menu compare in ritardo. Correggere i commenti, o `SendMessageTimeout`;
+  - l'ombra del menu è quella di Windows (`CS_DROPSHADOW`), DESIGN §7 dice quella di `drawPanel`:
+    allineare il DESIGN o il codice (dubbio);
+  - `ICON_CALLBACK = WM_APP + 1` fuori da `messaggi.h`; il codice d'icona 4 usato come "è un file"
+    in `launcherExec`; il ramo `LCH_FILE` di `launcherAct` che ripete `favOpenRun` (dubbi).
+- [ ] **Piccole cose dal controllo del rilascio 1.0.0-beta.14** (c'erano già nella 1.0.0-beta.13,
+  spostate nel motore o nell'app; dubbi):
+  - numeri fuori da `theme.h`: l'attesa del vsync (100) e i passi dell'animazione (50, 16,7) in
+    `core/loop.cpp`, il limite del `.sig` (4096) in `core/update.cpp`, il minimo del punto dello
+    spinner (2 px) in `core/draw.cpp`, `n <= 8000` per l'anteprima in `app/z-f/settings.cpp`, la
+    schermata e mezza del salto lungo in `core/table-rows.cpp`;
+  - `terminalRun` (`shell.cpp`): `ShellExecuteW` di `wt.exe` senza `SEE_MASK_FLAG_NO_UI` (senza
+    Windows Terminal può comparire l'errore di Windows), nessun avviso se fallisce anche cmd,
+    `CoUninitialize` anche se `CoInitializeEx` è fallito;
+  - `pvPump` (`preview.cpp`): se `workStart` non parte, l'anteprima resta su "caricamento…";
+  - `watch.cpp` consegna `WM_APP_DIRMOVED` con `PostMessageW` e `free` a mano invece di `workPost`;
+  - `confirmAt` del motore non lo usa nessuna app (`favTrashAt`, `profMenuMove` rifanno la zona);
+  - `FileRows::less` (`columns.cpp`) legge `tg` di `COL_LINK` senza controllo se `sortReady` non
+    è stata chiamata;
+  - `lnk.cpp` rifà `expandEnvVars` (che però è in `app.cpp`, incluso dopo: serve spostarla);
+  - `iconFor` (`icons.cpp`) costruisce una stringa per voce a ogni frame: misurare in F12 con una
+    cartella di `.exe` e `.lnk`;
+  - `core/gfx.cpp`: il blob `err` di `D3DCompile` non si rilascia (lo può dare anche con i soli
+    avvisi): una perdita una volta per processo, solo dove lo shader si compila all'avvio.
 - [ ] **Le chiavi della barra laterale lette e scritte in due posti** (`/controllo` del prompt
   094, probabile): `barra_laterale` e `barra_laterale_larghezza`, con i loro limiti, le scrive e le
   legge il motore (`settingsText`, `settingsApply` in `core/settings.cpp`) e di nuovo [z]f per

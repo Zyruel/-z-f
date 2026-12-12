@@ -111,5 +111,6 @@ constexpr int ICON_WAIT_MS = 3000;
 // --- registro dei rallentamenti (z-f-log.txt, ms) -----------------------------------------
 constexpr double LOG_MENU = 50;    // menu completo della shell e suoi comandi, sul loro thread (costano sempre: si segna solo se esagera)
 constexpr double LOG_GOTO = 8;     // ricerca di "Vai a"
+constexpr double LOG_RUN = 150;    // verifica di un file o di un comando di "Vai a", sul suo thread (dischi e registro)
 constexpr double LOG_ZIP = 100;   // zip: lettura della directory centrale, estrazione (sul loro thread)
 } // namespace ui
