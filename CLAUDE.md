@@ -118,6 +118,9 @@ dice dove).
     `graphAt`, `graphMax`), la scala `graphTop` (fissa, o sul massimo tondo anche nell'unità dei
     byte), `graphDraw`, il campione sotto il mouse `graphAgeAt` e il tooltip `graphTip`
     (`core/tooltip.cpp`);
+  - il titolo che apre e chiude (`core/draw.cpp`, DESIGN comune §7): `drawFoldArrow` (la freccia
+    ˅/›), `drawFoldName` (il nome) e `drawFold` (i due affiancati, con la fine del nome per il clic);
+    il clic e lo stato aperto/chiuso sono dell'app;
   - l'interruttore `drawSwitch` (`core/draw.cpp`, `ui::TAU_SWITCH`), con un'animazione per
     interruttore dell'app (sotto zero: niente animazione alla comparsa);
   - la conferma sul posto ("Elimina?", "Togli?"), una per finestra in `UI.confirm` con le regole

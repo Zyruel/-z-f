@@ -1,5 +1,5 @@
 # 103 · Icone della suite: lo script disegna "[f]" e "[t]"
-Stato: pronto · Dopo: — · In parallelo con: 101 · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-core`, in `-z-\.claude\worktrees\core`
+Stato: in corso · Dopo: — · In parallelo con: — · Esecuzione: Sonnet, sforzo alto · Ramo: `dev-core`, in `-z-\.claude\worktrees\core`
 
 ## Obiettivo
 `strumenti\icona.py` disegna l'icona di un'app della suite con la sua lettera ("[f]" per [z]f,
