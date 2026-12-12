@@ -182,7 +182,7 @@ static void optionsOpen() {
     OP.scroll = 0;
     OP.hover = OPT_NONE;
     OP.defaultState = defaultState();
-    OP.iconAuto = iconAutoState();
+    if constexpr (kIconAutoShown) OP.iconAuto = iconAutoState(); // la riga non c'è: il registro non serve
     // Sotto zero: all'apertura ogni interruttore compare già nel suo stato (drawSwitch)
     for (float* kn : { &OP.knobAnim, &OP.knobSide, &OP.knobDefault, &OP.knobIconAuto, &OP.knobPreview, &OP.knobFormat,
                        &OP.knobUndo, &OP.knobMenu, &OP.knobDirSizes, &OP.knobExt, &OP.knobDialogs, &OP.knobTimes,
@@ -667,13 +667,14 @@ static void drawOptions(double dt) {
             A.reopenTabs, OP.knobReopen, OPT_REOPEN);
         // Come "[z]f al posto di Explorer": con un altro eseguibile l'interruttore è spento e la spiegazione,
         // in C_ACCENT, dice cosa fa il clic. La build di prova scrive una chiave sua, non quella di Windows
-        bool iconNote = kIconAutoTest || OP.iconAuto == 2;
-        if constexpr (kIconAutoShown) // nascosta nella versione pubblicata, finché il launcher non esce (integration.cpp)
-        opt(L"Icona di [z]f all'avvio di Windows",
-            kIconAutoTest ? L"Build di prova: la voce va in una chiave di prova, Windows non la legge"
-            : OP.iconAuto == 2 ? L"Attiva con un altro eseguibile di [z]f: un clic la assegna a questo"
-                               : L"Vicino all'orologio, con i preferiti a un clic anche senza una finestra di [z]f",
-            OP.iconAuto == 1, OP.knobIconAuto, OPT_ICON_AUTO, iconNote ? C_ACCENT : C_DIM);
+        if constexpr (kIconAutoShown) { // nascosta nella versione pubblicata, finché il launcher non esce (integration.cpp)
+            bool iconNote = kIconAutoTest || OP.iconAuto == 2;
+            opt(L"Icona di [z]f all'avvio di Windows",
+                kIconAutoTest ? L"Build di prova: la voce va in una chiave di prova, Windows non la legge"
+                : OP.iconAuto == 2 ? L"Attiva con un altro eseguibile di [z]f: un clic la assegna a questo"
+                                   : L"Vicino all'orologio, con i preferiti a un clic anche senza una finestra di [z]f",
+                OP.iconAuto == 1, OP.knobIconAuto, OPT_ICON_AUTO, iconNote ? C_ACCENT : C_DIM);
+        }
         std::wstring last = updLastText();
         std::wstring hint = L"Una volta al giorno da GitHub" + (last.empty() ? std::wstring() : L" \x00B7 ultimo controllo " + last);
         opt(L"Aggiornamenti automatici", hint.c_str(), A.updAuto, OP.knobUpdates, OPT_UPDATES);

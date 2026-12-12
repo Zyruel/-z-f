@@ -18,6 +18,14 @@ static std::wstring expandEnvVars(const std::wstring& p) {
     DWORD n = ExpandEnvironmentStringsW(p.c_str(), buf, 2048);
     return n && n <= 2048 ? std::wstring(buf) : p;
 }
+static std::wstring envVar(const wchar_t* name) {
+    DWORD n = GetEnvironmentVariableW(name, nullptr, 0);
+    if (!n) return {};
+    std::wstring v(n, L'\0');
+    DWORD got = GetEnvironmentVariableW(name, &v[0], n);
+    v.resize(got < n ? got : 0);
+    return v;
+}
 static std::wstring joinPath(const std::wstring& dir, const wchar_t* name) {
     if (dir.empty()) return name;
     if (dir.back() == L'\\') return dir + name;

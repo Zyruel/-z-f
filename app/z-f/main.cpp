@@ -282,9 +282,8 @@ static int winRun(WinStart& s) {
     std::wstring start = s.start;
     bool deferStart = start.empty() && !s.thisPc && (A.mainInstance || A.restartPid || !A.startLines.empty() || !A.startProfile.empty());
     if (start.empty() && !s.thisPc) {
-        wchar_t buf[MAX_PATH];
-        DWORD n = GetEnvironmentVariableW(L"USERPROFILE", buf, MAX_PATH);
-        start = (n && n < MAX_PATH) ? buf : L"C:\\";
+        start = userHome();
+        if (start.empty()) start = L"C:\\";
     }
 
     A.hwnd = CreateWindowExW(0, ZF_ID, L"[z]f", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,

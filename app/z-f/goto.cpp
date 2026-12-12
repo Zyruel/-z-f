@@ -314,10 +314,7 @@ ZF_WORK(WM_APP_GORUN, GoRun)
 // La cartella di lavoro del lancio: quella aperta; senza (Questo PC, uno zip) come Esegui il profilo
 // dell'utente, non quella con cui è partito [z]f. "" se non si legge. La dice anche il tooltip
 static std::wstring goRunDir(const std::wstring& cwd) {
-    if (!cwd.empty()) return cwd;
-    wchar_t home[MAX_PATH];
-    DWORD hn = GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
-    return hn && hn < MAX_PATH ? std::wstring(home) : std::wstring();
+    return !cwd.empty() ? cwd : userHome();
 }
 
 static void goRunJob(std::unique_ptr<GoRun> r) {
@@ -350,8 +347,10 @@ static void gotoRunKick() {
     r->hwnd = A.hwnd;
     r->text = X.asked;
     r->cwd = X.askedCwd;
-    const std::wstring& t = X.asked;
-    r->slow = (!r->cwd.empty() && slowPath(r->cwd)) || (t.size() > 2 && t[1] == L':' && slowPath(t));
+    // Il testo come lo vede runAnalyze (con le variabili espanse: leggono solo l'ambiente): un percorso
+    // assoluto conta per sé, la cartella aperta solo per un nome o un percorso relativo
+    std::wstring t = expandEnvVars(X.asked);
+    r->slow = t.size() > 2 && t[1] == L':' ? slowPath(t) : !r->cwd.empty() && slowPath(r->cwd);
     if (!workStart<goRunJob>(r)) return;
     X.busy = true;
     X.started = X.asked;

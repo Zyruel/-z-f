@@ -1060,7 +1060,8 @@ Preferiti ˅ │ lista     │ anteprima │ lista     │ anteprima
   - **Si accende** solo con l'opzione "Icona di [z]f all'avvio di Windows" (spenta di predefinito,
     nella sezione Avvio e aggiornamenti del pannello delle opzioni, sopra): accenderla scrive la voce
     `Run` di Windows e avvia subito l'icona, spegnerla toglie la voce e l'icona. "Chiudi" nel menu
-    toglie solo l'icona, fino al prossimo accesso.
+    toglie solo l'icona, fino al prossimo accesso. Per ora l'opzione c'è solo nella build di prova:
+    nella versione pubblicata la riga manca.
   - **L'interruttore** è come quello di "[z]f al posto di Explorer": la scrittura è su un thread,
     l'esito è un avviso ("Icona di [z]f accesa a ogni avvio di Windows", "Icona di [z]f tolta
     dall'avvio di Windows"; se l'icona non compare, "Icona di [z]f non partita", con la voce già

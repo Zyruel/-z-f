@@ -60,34 +60,39 @@ static int runResolve(std::wstring prog, const std::wstring& cwd, std::wstring& 
     // Un comando non ha spazi nel nome: con gli spazi (i tagli a ritroso di un testo con parametri) PATH e
     // App Paths non si cercano, sono la parte cara (una decina di ms a parola)
     if (prog.find(L' ') != std::wstring::npos) return 0;
-    // Solo le cartelle del PATH, come Esegui: con il percorso nullo SearchPathW guarderebbe prima la
-    // cartella di z-f.exe e quella corrente del processo (un cmd.exe scaricato accanto a z-f.exe
-    // passerebbe davanti a quello di Windows)
-    std::wstring path(32767, L'\0');
-    DWORD pn = GetEnvironmentVariableW(L"PATH", &path[0], (DWORD)path.size());
-    if (pn && pn < path.size()) {
-        path.resize(pn);
-        // Il risultato vale solo se ci sta: se no SearchPathW dà la misura che servirebbe e il buffer resta da scrivere
-        auto search = [&](const wchar_t* ext) {
-            wchar_t buf[MAX_PATH];
-            DWORD n = SearchPathW(path.c_str(), prog.c_str(), ext, MAX_PATH, buf, nullptr);
-            if (!n || n >= MAX_PATH) return false;
-            out = buf;
-            return true;
-        };
-        if (prog.find(L'.') == std::wstring::npos) {
-            wchar_t ext[256];
-            DWORD n = GetEnvironmentVariableW(L"PATHEXT", ext, 256);
-            std::wstring exts = n && n < 256 ? ext : L".COM;.EXE;.BAT;.CMD";
-            for (size_t a = 0; a < exts.size();) {
-                size_t b = exts.find(L';', a);
-                std::wstring e = exts.substr(a, b == std::wstring::npos ? b : b - a);
-                a = b == std::wstring::npos ? exts.size() : b + 1;
-                if (!e.empty() && search(e.c_str())) return runKind(out) == 1 ? 1 : 0;
-            }
-        } else if (search(nullptr)) {
-            return runKind(out) == 1 ? 1 : 0;
+    // Solo le cartelle del PATH, e in fondo quelle di Windows (Esegui le trova anche con un PATH vuoto o
+    // rovinato): con il percorso nullo SearchPathW guarderebbe prima la cartella di z-f.exe e quella
+    // corrente del processo (un cmd.exe scaricato accanto a z-f.exe passerebbe davanti a quello di Windows)
+    std::wstring path = envVar(L"PATH");
+    auto addDir = [&](UINT (WINAPI *get)(LPWSTR, UINT)) {
+        wchar_t d[MAX_PATH];
+        UINT dn = get(d, MAX_PATH);
+        if (!dn || dn >= MAX_PATH) return;
+        if (!path.empty()) path += L';';
+        path += d;
+    };
+    addDir(GetSystemDirectoryW);
+    addDir(GetWindowsDirectoryW);
+    // Il risultato vale solo se ci sta: se no SearchPathW dà la misura che servirebbe e il buffer resta da scrivere
+    auto search = [&](const wchar_t* ext) {
+        wchar_t buf[MAX_PATH];
+        DWORD n = SearchPathW(path.c_str(), prog.c_str(), ext, MAX_PATH, buf, nullptr);
+        if (!n || n >= MAX_PATH) return false;
+        out = buf;
+        return true;
+    };
+    if (prog.find(L'.') == std::wstring::npos) {
+        wchar_t ext[256];
+        DWORD n = GetEnvironmentVariableW(L"PATHEXT", ext, 256);
+        std::wstring exts = n && n < 256 ? ext : L".COM;.EXE;.BAT;.CMD";
+        for (size_t a = 0; a < exts.size();) {
+            size_t b = exts.find(L';', a);
+            std::wstring e = exts.substr(a, b == std::wstring::npos ? b : b - a);
+            a = b == std::wstring::npos ? exts.size() : b + 1;
+            if (!e.empty() && search(e.c_str())) return runKind(out) == 1 ? 1 : 0;
         }
+    } else if (search(nullptr)) {
+        return runKind(out) == 1 ? 1 : 0;
     }
     out = runAppPaths(prog);
     return out.empty() ? 0 : 1;
@@ -117,9 +122,9 @@ static bool runAnalyze(const std::wstring& text, const std::wstring& cwd, std::w
             if (t[i] == L' ' && (i + 1 >= t.size() || t[i + 1] != L' ') && t.find_last_not_of(L' ', i) != std::wstring::npos)
                 cuts.push_back(i);
         if (slow || (t.size() > 2 && (t[0] == L'\\' || t[0] == L'/') && (t[1] == L'\\' || t[1] == L'/') && t[2] != L'?')) {
-            // Un percorso di rete (un server spento fa aspettare decine di secondi a prova, e slowPath
-            // vale solo sul thread UI): il testo intero e il taglio al primo spazio; con spazi nel
-            // percorso servono le virgolette
+            // Un percorso di rete, o testo e cartella su un'unità lenta (slow): un server spento fa
+            // aspettare decine di secondi a prova, e slowPath vale solo sul thread UI. Il testo intero e il
+            // taglio al primo spazio; con spazi nel percorso servono le virgolette
             size_t sp = t.find(L' ');
             cuts.clear();
             if (sp != std::wstring::npos) cuts.push_back(sp);

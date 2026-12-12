@@ -53,7 +53,9 @@ con `/zw:fix` (CLAUDE.md, "Il lavoro"). Il 2/12/2026 10 voci su
     è stata chiamata;
   - `lnk.cpp` rifà `expandEnvVars` (che però è in `app.cpp`, incluso dopo: serve spostarla);
   - `iconFor` (`icons.cpp`) costruisce una stringa per voce a ogni frame: misurare in F12 con una
-    cartella di `.exe` e `.lnk`.
+    cartella di `.exe` e `.lnk`;
+  - `core/gfx.cpp`: il blob `err` di `D3DCompile` non si rilascia (lo può dare anche con i soli
+    avvisi): una perdita una volta per processo, solo dove lo shader si compila all'avvio.
 - [ ] **Le chiavi della barra laterale lette e scritte in due posti** (`/controllo` del prompt
   094, probabile): `barra_laterale` e `barra_laterale_larghezza`, con i loro limiti, le scrive e le
   legge il motore (`settingsText`, `settingsApply` in `core/settings.cpp`) e di nuovo [z]f per
