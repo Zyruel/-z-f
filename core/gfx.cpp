@@ -171,13 +171,13 @@ static bool compileShaders(std::vector<uint8_t>& vsCode, std::vector<uint8_t>& p
     if (!compile) return false;
     ID3DBlob *b = nullptr, *err = nullptr;
     const UINT flags = (1 << 15); // D3DCOMPILE_OPTIMIZATION_LEVEL3
-    if (FAILED(compile(kShaderSrc, strlen(kShaderSrc), "z-f", nullptr, nullptr, "vs", "vs_4_0", flags, 0, &b, &err))) {
+    if (FAILED(compile(kShaderSrc, strlen(kShaderSrc), "shader", nullptr, nullptr, "vs", "vs_4_0", flags, 0, &b, &err))) {
         if (err) OutputDebugStringA((const char*)err->GetBufferPointer());
         return false;
     }
     vsCode.assign((uint8_t*)b->GetBufferPointer(), (uint8_t*)b->GetBufferPointer() + b->GetBufferSize());
     b->Release();
-    if (FAILED(compile(kShaderSrc, strlen(kShaderSrc), "z-f", nullptr, nullptr, "ps", "ps_4_0", flags, 0, &b, &err))) {
+    if (FAILED(compile(kShaderSrc, strlen(kShaderSrc), "shader", nullptr, nullptr, "ps", "ps_4_0", flags, 0, &b, &err))) {
         if (err) OutputDebugStringA((const char*)err->GetBufferPointer());
         return false;
     }
