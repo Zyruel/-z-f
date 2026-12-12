@@ -315,7 +315,7 @@ provare solo a mano va anche in `prove\da-verificare.md`.
 
 - Ogni componente e ogni funzione nominati in CLAUDE.md, in `.claude/rules/z-f.md`, in "Regole comuni del codice" di
   ARCHITETTURA.md e in questa lista esiste davvero (grep nel codice).
-- `kShortcuts` contro la tabella "Scorciatoie" del README: tasti mancanti, in più o descritti in
+- `kShortcuts` contro la tabella "Scorciatoie" di `docs/z-f/LEGGIMI.md`: tasti mancanti, in più o descritti in
   modo diverso.
 - Ogni modulo di `app/z-f/z-f.cpp` è nella tabella dei moduli di `docs/z-f/ARCHITETTURA.md`, e viceversa.
 - I valori citati in DESIGN.md (`PAD_X` 12, `R_M` 8…) coincidono con `theme.h`.

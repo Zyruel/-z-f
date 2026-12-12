@@ -8,10 +8,11 @@
 | --- | --- | --- | --- |
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
-| [102 · README e descrizione del repository per la suite](102-readme-suite.md) | pronto | — | — |
 | [103 · Icone della suite: lo script disegna "[f]" e "[t]"](103-icone-suite-script.md) | pronto · ramo `dev-core` | — | — |
 | [104 · [z]f: l'icona "[f]"](104-zf-icona-f.md) | pronto · ramo `dev-zf` | 103 | 105 |
 | [105 · [z]t: l'icona "[t]"](105-zt-icona-t.md) | pronto · ramo `dev-zt` | 103 (101 chiuso) | 104 |
+
+**In sospeso:** `CLAUDE.md` (la voce `drawFold` tra i componenti del motore) e la riga `drawFold` in `.claude/skills/controllo/SKILL.md`: modifiche della sessione del 106, non committate; le prende il loro commit. Dopo il push, manca lo sguardo di Zyruel al README di suite su GitHub.
 
 Il prossimo passo si sceglie con Zyruel da `docs/z-f/idee.md` e diventa un prompt qui.
 

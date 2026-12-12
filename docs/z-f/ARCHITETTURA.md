@@ -1,7 +1,7 @@
 # [z]f — come è fatto
 
 Questo file è per chi legge o modifica il codice: come funziona ogni parte, perché è fatta così e
-quanto costa. Cosa sa fare [z]f e le scorciatoie sono nel [README](../../README.md); aspetto e
+quanto costa. Cosa sa fare [z]f e le scorciatoie sono nel [LEGGIMI](LEGGIMI.md); aspetto e
 comportamento visibile in [`DESIGN.md`](DESIGN.md); la storia, versione per versione, in
 [`NOVITA.md`](../../NOVITA.md) e nei commit.
 
