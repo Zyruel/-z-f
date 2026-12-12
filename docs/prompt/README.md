@@ -9,6 +9,7 @@
 | [045 · Confronto tra cartelle e navigazione collegata: design e piano](045-confronto-cartelle-design.md) | bozza | 044 | — |
 | [058 · I gruppi di preferiti: design e piano](058-gruppi-preferiti-design.md) | bozza | — | — |
 | [101 · [z]t, sesta fase: Prestazioni, i grafici](101-zt-prestazioni-grafici.md) | pronto | — (100 chiuso) | — |
+| [102 · README e descrizione del repository per la suite](102-readme-suite.md) | pronto | — | — |
 
 Il prossimo passo si sceglie con Zyruel da `docs/z-f/idee.md` e diventa un prompt qui.
 
