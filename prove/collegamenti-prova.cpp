@@ -1,4 +1,4 @@
-// Prova del lettore dei collegamenti di [z]f (src/lnk.cpp), senza interfaccia: per ogni .lnk nelle
+// Prova del lettore dei collegamenti di [z]f (app/z-f/lnk.cpp), senza interfaccia: per ogni .lnk nelle
 // cartelle date (anche nelle sottocartelle) confronta la destinazione letta da noi con quella di
 // Windows (IShellLink::GetPath, quella del campo "Destinazione" nelle Proprietà), con i tempi.
 //
@@ -12,13 +12,17 @@
 // Esempio, tutti i collegamenti del PC che contano:
 //   build\collegamenti-prova.exe "%USERPROFILE%\Desktop" "%PUBLIC%\Desktop" "%APPDATA%\Microsoft\Windows\Start Menu" "%ProgramData%\Microsoft\Windows\Start Menu"
 
-#include "../src/base.h"
-#include "../src/theme.h"
-#include "../src/listing.cpp"
+#include "../app/z-f/id.h"
+#include "../core/base.h"
+#include "../app/z-f/messaggi.h"
+#include "../core/work.h"
+#include "../core/theme.h"
+#include "../app/z-f/theme.h" // LOG_ZIP, ZIP_TEMP_KEEP (zip.cpp)
+#include "../app/z-f/listing.cpp"
 static void dirSizeFill(Listing*) {}
 static void linksFind(Listing*) {}
-#include "../src/zip.cpp"  // listing.cpp legge anche gli zip
-#include "../src/lnk.cpp"
+#include "../app/z-f/zip.cpp"  // listing.cpp legge anche gli zip
+#include "../app/z-f/lnk.cpp"
 #include <shobjidl.h>
 
 static void collect(const std::wstring& dir, std::vector<std::wstring>& out) {

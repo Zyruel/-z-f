@@ -5,3 +5,4 @@ __pycache__/
 *.obj
 *.ilk
 .claude/settings.local.json
+.claude/worktrees/

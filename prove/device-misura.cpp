@@ -8,7 +8,7 @@
 //   A  un device GPU, una finestra con la sua swapchain
 //   B  due device GPU, due finestre, una swapchain ciascuna
 //   C  un device GPU, due finestre, due swapchain sullo stesso device
-// Device e swapchain hanno gli stessi flag e lo stesso formato di src/gfx.cpp. Ogni finestra
+// Device e swapchain hanno gli stessi flag e lo stesso formato di core/gfx.cpp. Ogni finestra
 // disegna due frame (clear e Present), così il driver ha fatto il suo lavoro. Il programma stampa
 // il PID e i tempi; la memoria si legge con prove\memoria.ps1. Le finestre si aprono senza prendere
 // il fuoco e si chiudono per PID (taskkill /PID).

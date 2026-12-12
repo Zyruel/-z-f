@@ -3,7 +3,8 @@
 #
 # Due controlli prima di ogni push:
 # - main si aggiorna solo con una pull request da dev. GitHub lo impone gia'; qui si ferma
-#   l'errore prima, sul PC;
+#   l'errore prima, sul PC. dev non e' protetto qui: ci si pusha la coda dei prompt, e che il
+#   codice ci entri solo con un'unione lo controlla pre-commit (D-023);
 # - il repository e' pubblico: quello che esce non deve contenere dati personali. Si guardano
 #   solo i commit che il remoto non ha ancora, e di quelli solo cio' che e' nuovo (righe aggiunte,
 #   messaggi, nomi dei file, autori), cosi' il controllo resta rapido e non ripete la storia.
@@ -22,7 +23,7 @@ remoto=$1
 : > "$t/commit"
 while read local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "[z]f: push diretto su main bloccato. Si lavora su dev; main si aggiorna con una pull request." >&2
+    echo "[z]f: push diretto su main bloccato. Si lavora sui rami delle aree (dev-core, dev-zf, dev-zt); main si aggiorna con la pull request dev -> main di /rilascio." >&2
     exit 1
   fi
   # Uno sha fatto solo di zeri (40 con SHA-1, 64 con SHA-256) vuol dire "niente".

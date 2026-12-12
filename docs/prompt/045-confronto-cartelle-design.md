@@ -3,7 +3,7 @@ Stato: bozza · Dopo: 044 · In parallelo con: — · Esecuzione: —
 
 ## Obiettivo
 Il confronto tra due cartelle (differenze voce per voce, navigazione collegata: scorrimento,
-cursore, doppio clic, indietro e su) ha le scelte di Zyruel scritte in `docs/DESIGN.md` §10 e un
+cursore, doppio clic, indietro e su) ha le scelte di Zyruel scritte in `docs/z-f/DESIGN.md` §10 e un
 piano in fasi diviso in prompt pronti nella coda. Nessun codice.
 
 ## Perché
@@ -12,17 +12,17 @@ due riquadri collegati, non una vista nuova. Bozza finché Zyruel non ha detto i
 l'ordine rispetto al resto della coda.
 
 ## Da leggere
-- `docs/DESIGN.md` §10 "Riquadri affiancati" (riquadro attivo, trascinamento, profili).
-- `docs/ARCHITETTURA.md`: la lista (`Listing`, ordinamento), colonne di Dettagli e filtro, gruppi,
+- `docs/z-f/DESIGN.md` §10 "Riquadri affiancati" (riquadro attivo, trascinamento, profili).
+- `docs/z-f/ARCHITETTURA.md`: la lista (`Listing`, ordinamento), colonne di Dettagli e filtro, gruppi,
   totali delle cartelle, osservatore.
-- `src/columns.cpp` (`colBucket`, `ColFilter`, `groupsBuild`), `src/app.cpp` (`itemRect`,
-  `itemAt`, `remapByName`), `src/app.h` (`ListPane`, `PaneScope`).
+- `app/z-f/columns.cpp` (`FileRows`, `colBucket`), `core/table.h` (`TableFilter`, `tableGroupsBuild`), `app/z-f/app.cpp` (`itemRect`,
+  `itemAt`, `remapByName`), `app/z-f/app.h` (`ListPane`, `PaneScope`).
 
 ## Da fare
 1. Misurare: confronto di due `Listing` già ordinate (unione per nome, un passaggio) su 10k e
    100k voci; se supera circa 1 ms va su un thread con la generazione.
 2. Le scelte di Zyruel (sotto), una per domanda, con un disegno a caratteri per opzione.
-3. Scrivere le scelte in DESIGN §10, le strade non prese in `docs/idee.md`, e il piano: ogni fase
+3. Scrivere le scelte in DESIGN §10, le strade non prese in `docs/z-f/idee.md`, e il piano: ogni fase
    un prompt (dal primo numero libero) che compila senza avvisi e lascia [z]f usabile. Divisione
    proposta da Claude: navigazione collegata; confronto con stato per voce; azioni (Copia → / ←
    con `foRun` e `undoPush`) e cartelle "con differenze" ricorsive su un thread.
@@ -43,7 +43,7 @@ l'ordine rispetto al resto della coda.
 - **Cartella mancante** dall'altra parte: stato vuoto "manca" o il collegamento si sospende.
 - **Come si collega:** comando sul riquadro attivo, con i due riquadri affiancati o scegliendo
   l'altro; quanti collegamenti (solo coppie?).
-- **Ordine nella coda** rispetto a 031 e a quanto segue 044.
+- **Ordine nella coda** rispetto ai prompt del launcher (055–058) e a quanto segue 044.
 
 ## Fuori dal compito
 Codice; confronto del testo di due file nell'anteprima; aprire due file in un programma di

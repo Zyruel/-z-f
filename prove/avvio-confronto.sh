@@ -14,7 +14,8 @@
 # senza questa misura, prima del prompt 032, danno "-"). Si
 # leggono solo le righe aggiunte da quell'avvio, così le due build possono stare nella stessa
 # cartella e condividere il registro. La build di prima si fa come in /prova sezione 7
-# (git worktree nello scratchpad, build.bat dev lì).
+# (git worktree nello scratchpad, build.bat z-f dev lì; build.bat dev per un commit di prima del
+# prompt 066).
 # Ogni avvio porta una finestra in primo piano: lo script parte solo se il PC è fermo da almeno
 # 2 minuti (prove/libero.ps1), salvo --subito.
 # Perché: fino al prompt 013 i giri alternati e le mediane li faceva ogni volta uno script scritto

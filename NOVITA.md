@@ -3,14 +3,61 @@
 Cosa cambia in ogni versione, dalla più recente. Dalla 1.0 le versioni seguono il Semantic
 Versioning: `1.0.0-beta.N` sono le beta, `1.0.0-rc.N` le candidate al rilascio, `1.0.0` la prima
 stabile; poi `1.0.1` per le correzioni, `1.1.0` per le funzioni nuove. Fino alla 0.28 le versioni
-erano `0.N`. Ogni rilascio, dalla 1.0.0-beta.2, ha un tag `v<versione>` e una
-[Release su GitHub](https://github.com/Zyruel/-z-f/releases) con l'exe. Le prove a mano che
+erano `0.N`. Ogni rilascio, dalla 1.0.0-beta.2, ha un tag `v<versione>` (dalla versione dopo il
+rilascio ponte, il primo dopo la 1.0.0-beta.13, `z-f-v<versione>`) e una
+[Release su GitHub](https://github.com/Zyruel/-z-/releases) con l'exe. Le prove a mano che
 restano sono in `prove\da-verificare.md`; i dettagli tecnici in
-[`ARCHITETTURA.md`](docs/ARCHITETTURA.md).
+[`ARCHITETTURA.md`](docs/z-f/ARCHITETTURA.md).
 
 Dalla 1.0.0-beta.11 ogni versione è divisa in tre parti, le stesse delle note della Release:
 **Novità** (funzioni che prima non c'erano), **Ottimizzazioni** (ciò che c'era e ora funziona
 meglio o in modo diverso) e **Correzioni** (errori sistemati). Una parte senza voci si toglie.
+
+## 1.0.0-beta.14 (dicembre 2026)
+
+### Novità
+
+- **"Vai a" esegue file e comandi:** scrivendo un file (`C:\strumenti\a.exe -v`, anche tra virgolette
+  o con gli spazi, un documento) o un comando (`notepad`, `cmd /k dir`, un programma di Windows) in
+  cima all'elenco compare la riga "Esegui:", già attiva: Invio la lancia, come Esegui di Windows,
+  con la cartella aperta come cartella di lavoro. I nomi senza percorso si cercano prima nella
+  cartella aperta, poi nel PATH e tra i programmi registrati. Una cartella resta una navigazione; ↓
+  passa alle cartelle trovate. Sotto "Esegui:" non c'è più la riga che ripeteva il comando con
+  l'icona di una cartella.
+
+### Ottimizzazioni
+
+- **L'icona di [z]f è "[f]":** nella finestra, nella barra delle applicazioni e vicino
+  all'orologio. Prima era "[z]", la sigla della suite; ora ogni app ha la sua lettera fra le
+  parentesi quadre, nello stesso blu del tema. Il file pesa 7,4 KB (prima 8,7).
+- **La conferma sul posto uguale per preferiti e profili:** "Togli?" accanto al cestino di un
+  preferito si clicca come il cestino, come già "Elimina?" nella tendina dei profili. La conferma si
+  toglie allo stesso modo nei due posti: uscendo dalla voce o dalla finestra, con Esc o con un
+  altro tasto (anche Maiusc da solo), con un clic altrove; un tasto tenuto premuto o il secondo clic
+  di un doppio clic non la toccano. Canc con "Togli?" acceso toglie solo la domanda, senza mandare
+  nel Cestino i file selezionati. Con la rotellina sulla tendina dei profili la domanda non resta
+  su una voce che non si vede più.
+- **Scheda trascinata, guide visibili:** appena si trascina una scheda compare al centro di ogni
+  riquadro una croce di guide (sinistra, destra, sopra, sotto e "sposta qui"); quella sotto il mouse
+  si colora e al rilascio la cartella si affianca da quel lato, o passa in quel riquadro. Mancano le
+  guide che non si possono usare (un riquadro già al minimo, l'unica scheda del riquadro). Prima la
+  divisione si vedeva solo avvicinandosi ai bordi, senza sapere dove rilasciare; ora fuori dalle
+  guide non succede niente.
+- **Aggiornamenti dal repository della suite:** [z]f ora vive in `Zyruel/-z-`, con le altre app
+  di [z], e cerca gli aggiornamenti lì, riconoscendo le sue Release (tag `z-f-v…`, e ancora `v…`)
+  e ignorando quelle delle altre app. Chi aggiorna a questa versione continua a ricevere gli
+  aggiornamenti da solo; una copia più vecchia non vedrà le versioni successive e andrà scaricata a
+  mano.
+- **Esc sulla barra di scorrimento:** trascinando il cursore della barra di scorrimento della lista
+  (o dell'anteprima di una cartella), Esc lo lascia e la lista torna dov'era prima della pressione,
+  come per il bordo di una colonna o il rettangolo di selezione.
+
+### Correzioni
+
+- **Aggiornamenti fermi dopo aver chiuso una finestra:** chiusa la finestra che aveva chiesto il
+  controllo prima della risposta, nelle opzioni delle altre l'anello girava senza fine, i clic
+  sull'icona non facevano niente e il controllo di ogni giorno non ripartiva fino al riavvio di
+  [z]f. Ora la risposta arriva lo stesso, e si può controllare di nuovo da qualunque finestra.
 
 ## 1.0.0-beta.13 (dicembre 2026)
 
@@ -779,14 +826,14 @@ Porta la destinazione dei collegamenti: nelle cartelle con dei .lnk una colonna
 "Destinazione" mostra in grigio dove porta ognuno, e un clic ci va con la voce selezionata ("Apri
 percorso file"), il clic centrale in una nuova scheda. Il formato lo legge un lettore nostro,
 senza la shell: sui 177 collegamenti del PC uguale a Windows e 9 volte più veloce di IShellLink
-(`docs/ARCHITETTURA.md`, "Collegamenti").
+(`docs/z-f/ARCHITETTURA.md`, "Collegamenti").
 
 ## 0.26
 
 Gli zip si aprono come cartelle dentro [z]f, con un
 lettore e un inflate nostri, senza la shell (70.000 voci in 17 ms; aprire, copiare, trascinare e
 anteprima estraggono su un thread), e Incolla funziona anche con file copiati da dentro uno zip in
-Esplora file, da un telefono o da un allegato (`docs/ARCHITETTURA.md`, "Zip" e "Appunti e
+Esplora file, da un telefono o da un allegato (`docs/z-f/ARCHITETTURA.md`, "Zip" e "Appunti e
 rinomina").
 
 ## 0.25
@@ -795,7 +842,7 @@ Chiude il controllo del codice: Shift+Canc e Proprietà di molte voci passano da
 della shell (20.000 file: 1,6 s in meno di attesa dell'interfaccia, 8 s su una condivisione), i
 tasti che eseguono un comando vengono dalla tabella delle scorciatoie (con esattamente i
 modificatori scritti: Ctrl+Shift+W non chiude più la scheda), gli ultimi numeri sparsi sono in
-`theme.h` (`docs/ARCHITETTURA.md`, "Menu e comandi della shell").
+`theme.h` (`docs/z-f/ARCHITETTURA.md`, "Menu e comandi della shell").
 
 ## 0.24
 
@@ -839,5 +886,5 @@ La vista a griglia con miniature (Ctrl+Shift+2/3/4) e annulla e ripeti (Ctrl+Z, 
 
 ## Fino alla 0.17
 
-Le fondamenta, descritte in [`ARCHITETTURA.md`](docs/ARCHITETTURA.md). Fino alla 0.15 il programma si
+Le fondamenta, descritte in [`ARCHITETTURA.md`](docs/z-f/ARCHITETTURA.md). Fino alla 0.15 il programma si
 chiamava zx.

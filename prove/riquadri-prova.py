@@ -379,7 +379,7 @@ def main():
         sys.exit("uso: riquadri-prova.py %s [--forza]" % "|".join(PROVE))
     p = Prova()
     if not os.path.exists(p.exe):
-        sys.exit("non c'è %s: prima cmd //c '.\\build.bat dev'" % p.exe)
+        sys.exit("non c'è %s: prima cmd //c '.\\build.bat z-f dev'" % p.exe)
     aperti = Z["processi"]("z-f-dev.exe")
     if aperti:
         sys.exit("z-f-dev aperti (PID %s): dati e messaggi sono in comune; chiudili per PID" % " ".join(map(str, aperti)))

@@ -2,7 +2,8 @@
 # più i casi difficili (file rotti, vuoti, troncati, PDF, cartelle, nomi lunghi).
 # Uso:  python prove\griglia-prova.py <cartella> [scala]
 #   scala 1 (predefinita) = circa 3.000 file; 3 = circa 9.000.
-# Serve Pillow (pip install pillow).
+# Serve Pillow (pip install pillow), che qui è nei pacchetti dell'utente: senza -I, che li esclude
+# (l'uscita in UTF-8 la imposta lo script). Con -I: "No module named 'PIL'" (prompt 062).
 import os, sys, random
 sys.stdout.reconfigure(encoding="utf-8")   # la console di Windows non è UTF-8, e -I ignora PYTHONUTF8
 from PIL import Image, ImageDraw

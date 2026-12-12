@@ -17,7 +17,7 @@ progetto="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$progetto"
 dati="$(cygpath -u "$APPDATA")/z-f-dev"
 exe="build/z-f-dev.exe"
-[ -f "$exe" ] || { echo "manca $exe: prima cmd //c '.\\build.bat dev'" >&2; exit 1; }
+[ -f "$exe" ] || { echo "manca $exe: prima cmd //c '.\\build.bat z-f dev'" >&2; exit 1; }
 
 pids() { tasklist //FI "IMAGENAME eq z-f-dev.exe" //FO CSV //NH | cut -d'"' -f4 | grep -E '^[0-9]+$' || true; }
 # Un'altra finestra di z-f-dev riscriverebbe preferiti.txt coi suoi preferiti, e il ripristino
@@ -50,8 +50,8 @@ casi=(
     "$w\\nota.txt|$w\\nota.txt${T}${T}file"
     "$w\\archivio.zip|$w\\archivio.zip${T}${T}file"
     "$w\\foto${T}${T}file|$w\\foto"
-    # Una cartella locale prende il nome della shell anche se il file ne dà un altro (sideThread):
-    # il nome dato a mano si perde. Domanda aperta in docs/da-sistemare.md
+    # Una cartella locale prende il nome della shell anche se il file ne dà un altro (sideRun):
+    # il nome dato a mano si perde. Domanda aperta in docs/z-f/da-sistemare.md
     "$w\\documenti${T}Carte|$w\\documenti"
     "$w\\dati.json${T}Dati è${T}file|$w\\dati.json${T}Dati è${T}file"
     "$w\\lavoro\\sotto${T}sotto|$w\\lavoro\\sotto"

@@ -20,7 +20,7 @@
 // Uso:
 //   build\online-prova.exe passi <cartella nuova> [file…]
 //   build\online-prova.exe attendi <cartella nuova> <secondi> [file…]
-// Senza file: %windir%\regedit.exe, src\z-f.ico, il primo .lnk del menu Start comune, un .png di
+// Senza file: %windir%\regedit.exe, app\z-f\z-f.ico, il primo .lnk del menu Start comune, un .png di
 // System32 e un .jpg di %windir%\Web\Screen.
 #define NOMINMAX
 #define _CRT_SECURE_NO_WARNINGS
@@ -226,7 +226,7 @@ int wmain(int argc, wchar_t** argv) {
     for (int i = wait ? 4 : 3; i < argc; i++) src.push_back(fullPath(argv[i]));
     if (src.empty()) {
         src.push_back(envPath(L"%windir%\\regedit.exe"));
-        src.push_back(fullPath(L"src\\z-f.ico"));
+        src.push_back(fullPath(L"app\\z-f\\z-f.ico"));
         src.push_back(firstMatch(envPath(L"%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\*.lnk")));
         src.push_back(firstMatch(envPath(L"%windir%\\System32\\*.png")));
         src.push_back(firstMatch(envPath(L"%windir%\\Web\\Screen\\*.jpg")));

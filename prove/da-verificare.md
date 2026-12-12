@@ -8,8 +8,375 @@ prova che Claude non può fare (un giudizio a occhio, 175%, un tasto tenuto, un'
 o un server veri) non sta qui: va in `prove/solo-zyruel.md`, con la marca `(Zyruel)` o `(lavoro)`
 all'inizio, nella sezione con lo stesso titolo. Qui restano le prove che Claude può fare con lo
 schermo (`/prove-schermo`) o con gli script. Le voci vecchie si segnano quando una sessione di prove
-le incontra. Le idee per dopo sono in `docs/idee.md`, le piccole cose da sistemare in
-`docs/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
+le incontra. Le idee per dopo sono in `docs/z-f/idee.md`, le piccole cose da sistemare in
+`docs/z-f/da-sistemare.md`; le versioni vecchie sono in `build\` (`z-f-0.N.exe`).
+
+## Correzioni del controllo del rilascio 1.0.0-beta.14 (z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo: build di rilascio e di prova senza avvisi;
+`prove\vai-a-esegue-prova.cpp` con 0 casi sbagliati.
+
+- [ ] Opzioni della build di rilascio (`build\z-f.exe`): in "Avvio e aggiornamenti" non c'è la riga
+  "Icona di [z]f all'avvio di Windows"; in quella di prova c'è.
+- [ ] "Vai a", un file `cmd.bat` (o un exe qualunque rinominato `cmd.exe`) accanto a `z-f-dev.exe` in
+  `build\`: scrivendo `cmd` la riga "Esegui:" dice quello di Windows (`C:\Windows\system32\cmd.exe`).
+- [ ] "Vai a" in Questo PC, `notepad`: il tooltip della riga "Esegui:" ha "Cartella di lavoro" con il
+  profilo dell'utente.
+
+## L'icona "[f]" di [z]f (prompt 104, z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo: `build.bat z-f dev` senza avvisi; della finestra di prova
+(100%) ho chiesto con `WM_GETICON` le due icone che ha ricevuto e le ho disegnate: 16 e 32 px sono
+"[f]", e a 32 px la "f" si distingue dalla "T" (stacco di 4 px fra gancio e traversa). Da vedere
+con lo schermo, a 175% (28 e 56 px, le misure che i messaggi non mostrano):
+- [ ] l'icona nella barra delle applicazioni e in Alt+Tab è "[f]" e la "f" si legge;
+- [ ] l'icona vicino all'orologio (`z-f.exe --icona`, stessa risorsa) è "[f]" a 175%;
+- [ ] il file `z-f.exe` in Esplora risorse e in [z]f ha l'icona "[f]" (la copia sul Desktop dopo la
+      prossima build di rilascio).
+
+## [z]f adotta la barra laterale del motore (prompt 094, z-f-dev, dicembre 2026)
+
+Provato il 12/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, scala 100%),
+confrontando i pixel con la build di prima, stessi dati: barra all'avvio (larghezza da
+`impostazioni.txt`), rotellina, "Preferiti" e il ramo di Questo PC chiusi e riaperti, bordo
+trascinato e doppio clic, voce corrente con la pillola, unità che la contiene, barre d'uso,
+riordino di un preferito, ▯ nasconde e riapre, barra nascosta e larghezza da `schede.txt`: nella
+barra tutto uguale; in `impostazioni.txt` le due chiavi della barra una volta sola. Da provare con
+il mouse vero (i messaggi non tengono l'hover, `/prova` §4.2):
+- [ ] l'hover di una voce e del titolo "Preferiti" entra ed esce in dissolvenza come prima;
+- [ ] cestino di un preferito in dissolvenza con l'hover, primo clic "Togli?", secondo clic che
+      toglie; il glifo "non raggiungibile" e il suo fondo sotto il mouse;
+- [ ] il cursore ↔ sul bordo della barra e il bordo acceso mentre si trascina; Esc durante il
+      trascinamento che torna alla larghezza di prima;
+- [ ] Ctrl+B nasconde e riapre la barra; a 175% le misure come prima.
+
+## [z]f con `TABLE_COLS` a 24 (`dev-core` unito in `dev-zf`, z-f-dev, dicembre 2026)
+
+Provato l'11/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, scala 100%,
+cartella di `prove\colonne-prova.py`): menu delle colonne (sei voci e "Raggruppa per…"), colonna
+nascosta e rimostrata con `colonne=` riscritto, imbuto di Tipo con i valori e i conteggi (somma
+123 = 3 cartelle + 12 senza estensione + 7 tipi da 12 + JPG 24), filtro JPG e ZIP (36 righe) e
+"Tutti", ordine per Tipo, gruppi per Tipo, F12 senza righe fuori posto, registro senza voci nuove. Il confronto di
+`tabella-misura.cpp` con il commit di prima dà "verifica: uguali (163 righe)". Da provare con lo
+schermo:
+- [ ] col mouse vero: l'imbuto compare passando sul titolo di Tipo (con i messaggi l'hover non
+      resta: `hoverFollowList` rilegge il mouse vero a ogni frame, quindi l'imbuto si è cliccato
+      con movimento e clic mandati di seguito).
+
+## [z]f adotta la conferma sul posto e l'avviso degli appunti del motore (prompt 091, z-f-dev, dicembre 2026)
+
+Provato l'11/12 da Claude senza schermo (messaggi alla finestra e `PrintWindow`, finestra spostata
+via dal mouse): cestino di un preferito (primo clic, doppio clic, ↓ ripetuto, Maiusc, Esc, clic su
+"Togli?", nello spazio tra "Togli?" e il cestino, altrove, secondo clic sul cestino) e tendina dei
+profili (primo clic sul glifo, doppio clic, ↓ ripetuto, Maiusc, Esc e Invio che tolgono solo la
+domanda, uscita dalla voce, Canc, Canc ripetuto, Canc di nuovo, clic su "Elimina?"): tutto come
+atteso. Da provare con lo schermo:
+- [ ] col mouse vero: "Togli?" sparisce uscendo dalla voce e dalla finestra, resta muovendosi
+      sulla voce; sopra "Togli?" la manina, il fondo del cestino e il tooltip del cestino;
+- [ ] Canc con "Togli?" acceso e file selezionati nella lista: sparisce solo la domanda, anche con
+      Canc ripetuto (`rep`), e i file restano; un Canc nuovo dopo li manda nel Cestino; con il menu
+      del tasto destro aperto sopra la domanda Canc chiude anche il menu; con una rinomina rimasta
+      aperta (nome con ":") Canc cancella nella casella;
+- [ ] tendina dei profili aperta: col mouse fuori dalla finestra e dentro due volte, "Elimina?"
+      sparisce anche alla seconda uscita;
+- [ ] un preferito non raggiungibile con il glifo arrivato dopo il cestino (alla sua sinistra):
+      cestino cliccato, poi un clic sul glifo (a sinistra di "Togli?") apre il menu del glifo;
+- [ ] tendina dei profili con più profili di quanti ne stanno (finestra bassa): "Elimina?" su una
+      voce, poi la rotellina: la domanda sparisce con l'altra voce sotto il mouse;
+- [ ] "Copia percorso" e Ctrl+C in una casella: avviso "Percorso copiato" / "Testo copiato";
+      con gli appunti occupati (`prove\appunti-prova.cpp occupa 3`) l'avviso dice da chi, e un
+      Taglia nella casella rimette il testo.
+
+## Il motore: il grafico degli ultimi secondi (prompt 100, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]t (101) lo adotti. Provato il 12/12 con i
+messaggi alla finestra, a scala 100%: `build.bat motore avvio` zero avvisi (MSVC e zig, frame 0,05
+ms); a schermo i due grafici nei due temi (`--chiaro`), la crescita da destra (40 campioni su 60),
+la seconda serie arancio, la scala del disco tonda ("su 5 MB/s"), un campione nuovo al secondo.
+Da provare con il mouse vero (con i messaggi l'hover non resta):
+- [ ] sul grafico la linea verticale di 1 px in C_DIM sul campione sotto il mouse, che salta da un
+      campione all'altro; fuori dal grafico sparisce;
+- [ ] fermo, il tooltip: il nome del grafico, una riga per serie ("Lettura", "Scrittura") con il
+      valore, e "12 s fa" ("adesso" sull'ultimo); spostandosi tra i campioni cambia subito; col mouse
+      fermo, al campione nuovo il valore cambia (il grafico si sposta sotto il mouse); fermo sulla
+      parte ancora vuota del "Processore", quando i campioni ci arrivano compaiono linea e tooltip.
+
+## Il motore: la barra laterale (prompt 093, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]f (094) e [z]t (095) la adottino. Provato il
+12/12 con i messaggi alla finestra (`prove/finestra-prova.py`, che ora accetta anche
+`z-motore-minimo`): `build.bat motore avvio` zero avvisi (MSVC e zig); a schermo le tre sezioni, la
+corrente col fondo e la pillola, la pillola attenuata su C:, le barre d'uso (D: oltre il 90% in
+rosso), il nome lungo che tiene " (D:)", la nota della sezione vuota; il bordo trascinato (si ferma
+al 35%, acceso mentre si trascina), Esc che lo riporta a prima, il doppio clic che rimette 210 px; il
+clic su "Unità" che chiude e riapre; la rotellina con la finestra bassa, che si ferma in fondo e dà
+l'hover alla voce arrivata sotto il mouse. Da provare con mouse e tastiera veri:
+- [ ] l'hover di una voce entra in dissolvenza e sfuma uscendo; il titolo di una sezione e la sua
+      freccia si schiariscono sotto il mouse;
+- [ ] il cursore ↔ sul bordo della barra (fascia di 4 px per lato), anche mentre si trascina fuori
+      dalla finestra; il bordo trascinato oltre il 35% della finestra si ferma, sotto 150 px anche;
+- [ ] Ctrl+B nasconde la barra (la tabella va a sinistra, la barra in fondo si allarga) e la riapre
+      alla larghezza di prima;
+- [ ] clic su una voce: diventa la corrente (fondo e pillola) e l'avviso lo dice; a 175% le misure
+      sono quelle di [z]f (voci alte una riga, titoli di 1,25 righe).
+
+## Il motore: conferma sul posto, a capo del testo, avviso degli appunti, icona grande (prompt 090, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build.bat motore`), prima che [z]f e [z]t li adottino. Provato l'11/12:
+`build.bat motore avvio` zero avvisi (MSVC e zig); `--prova-avvio` scrive "icona grande … 2" (pronta);
+a schermo, senza input: icona grande del pannello e percorso a capo dopo il `\`. Da provare con mouse
+e tastiera (la riga prima va selezionata con un clic):
+- [ ] Canc: la riga mostra "Elimina?" in rosso e il nome si accorcia; un secondo Canc dà l'avviso
+      "Riga 00N eliminata", la riga resta;
+- [ ] "Elimina?" sulla riga: un clic sulla domanda conferma; un clic sul nome o su un'altra riga,
+      Esc, un'altra lettera (anche Maiusc da solo), un clic sul titolo (ordine) o il mouse che esce
+      dalla riga o dalla finestra la tolgono;
+- [ ] Canc tenuto premuto: arma e basta, non conferma; il doppio clic sulla riga armata non conferma;
+- [ ] la rotellina che porta un'altra riga sotto il mouse fermo toglie la domanda;
+- [ ] voce "Elimina la riga" del menu: arma la riga del cursore (il mouse non è su quella riga: al
+      primo movimento la domanda sparisce, come uscire dalla riga; si conferma con Canc senza muovere
+      il mouse); "Copia il nome della riga" e Ctrl+C: avviso "Nome copiato", e Ctrl+V in un altro
+      programma lo incolla;
+- [ ] a 125% e a 175% (Zyruel): l'icona grande è nitida (40 e 56 px dai 48 della shell; a 100%, 32 px,
+      vista nitida) e la fascia in cima all'atlante non rovina le icone della riga (aprire un menu
+      con icone).
+
+## [z]f sul motore del 086: avvio, barra, F12, larghezze, tooltip (prompt 088, z-f-dev, dicembre 2026)
+
+Provato il 10/12: `--prova-avvio` come prima (`prove/avvio-confronto.sh`, 5 giri: contenuto 45,1 →
+44,1 ms, primo fuoco 7,9 → 7,8, icone 64,8 → 65,6; "primo fuoco" 1 nel registro) e
+`prove/confronto.sh prove/tabella-misura.cpp` dal commit prima dell'unione: verifica uguale su 163
+righe. Da provare con lo schermo, in z-f-dev:
+- [ ] barra di scorrimento della lista, in Dettagli (verticale) e in Elenco (orizzontale): il
+      cursore preso segue il mouse; un clic sulla traccia lo porta lì e lo si trascina senza
+      rilasciare; Esc durante il trascinamento torna a prima; un clic a destra delle voci, fuori
+      dalla barra, non seleziona niente; rilasciato fuori dalla finestra non segue più il mouse;
+- [ ] la stessa barra nell'anteprima di una cartella, con Esc;
+- [ ] tooltip in Dettagli: titolo di una colonna "Ordina per…" con "Tasto destro: colonne da
+      mostrare e raggruppamento"; sull'imbuto il filtro della colonna, con "Togli il filtro" e
+      la scorciatoia che li toglie tutti, se filtra; sul bordo niente; in Elenco e Icone sulle etichette "Ordina per…";
+- [ ] tooltip del campo del filtro, nella lista ("Scrivi in qualsiasi punto…") e nell'anteprima di
+      una cartella (con "Tastiera qui"); con l'anteprima chiusa, o con "caricamento…" (una
+      sottocartella lenta), sul punto dove stava il suo campo nessun tooltip e il clic non lo prende;
+- [ ] col cursore della barra preso, tasto destro sulla barra (non su una voce) o tasto Menu: il
+      menu si apre; rilasciato il
+      sinistro, la lista non segue più il mouse e il primo Esc chiude il menu;
+- [ ] F12 due volte: i "peggiore", anche quelli di [z]f (percorso, rettangolo, miniature),
+      ripartono da zero; sopra il pannello niente hover e niente clic sotto;
+- [ ] una larghezza di colonna trascinata resta dopo la riapertura e arriva a un'altra finestra;
+- [ ] un collegamento a z-f-dev con "Esegui: ridotta a icona" lo apre ridotto a icona (deduzione
+      del prompt: oggi lo stesso valore di prima).
+
+## Il motore per la seconda app: avvio, barra, F12, larghezze, tooltip (prompt 086, motore-minimo, dicembre 2026)
+
+Nel programma minimo (`build\motore-minimo.exe`, compilato come dice la sua intestazione), prima
+che [z]f e [z]t lo adottino (088, 089). Provato il 10/12: `--prova-avvio` parte, misura 60 frame e
+chiude da solo. Da provare con lo schermo:
+- [ ] all'avvio la tabella ha già le 300 righe nel primo frame, e la finestra è in primo piano;
+      F12, "attivazione (dopo il primo frame)" ha un tempo;
+- [ ] barra di scorrimento: preso il cursore segue il mouse; un clic sulla traccia lo porta sotto
+      il mouse e lo si trascina senza rilasciare; Esc durante il trascinamento torna a prima;
+      rilasciato fuori dalla finestra, il cursore non segue più il mouse;
+- [ ] il bordo della colonna Numero si trascina (cursore ↔), Esc torna a prima;
+- [ ] tooltip: fermo sul titolo Nome "Ordina per nome"; su quello ordinato anche il verso, che si
+      rovescia dopo un clic; sul bordo tra le colonne niente; sul campo del filtro "Filtro", con il
+      filtro scritto "Filtro: …"; passando subito dal titolo al pannello il secondo compare quasi
+      subito; con un'altra finestra davanti (il mouse resta sopra) nessun tooltip;
+- [ ] F12 due volte: i "peggiore" ripartono da zero.
+
+## La tabella in core/: righe, selezione, cursore, gruppi, barra del filtro (prompt 080, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione. Senza schermo, `tabella-misura.exe verifica` dà le stesse 163
+impronte con il codice di prima e con quello nuovo (`prove/confronto.sh`): la geometria delle
+linee e dei gruppi, le voci di ogni posizione, `lineStep` e `pageStep`, `ensureVisible`, la
+selezione con Maiusc e Ctrl, in 4 zoom × 4 casi di gruppi. Con lo schermo, ma con i messaggi alla
+finestra invece di tastiera e mouse veri, le catture di una build del 079 (4079088) e di quella
+nuova sono uguali pixel per pixel. Le prove fatte, nella cartella di `prove\colonne-prova.py`:
+- Dettagli, Elenco e Icone, senza gruppi e raggruppate per Tipo e per Data;
+- frecce, PagSu/PagGiù, Home/Fine, il filtro scritto e tolto con Esc, il rettangolo;
+- in Dettagli e in Elenco, il clic che chiude e riapre un gruppo;
+- la barra trascinata in fondo con un gruppo chiuso.
+
+Il frame con `--prova-avvio` resta uguale. Restano, con lo schermo:
+
+- [ ] Maiusc+frecce e Ctrl+frecce (con Spazio) con la tastiera vera, in Dettagli ed Elenco con i
+  gruppi: con i messaggi non si possono provare, perché `onKey` legge `GetKeyState`;
+- [ ] i frame con `prove/avvio-confronto.sh` (Dettagli, Elenco e Icone 50, con e senza gruppi per
+  Tipo), con la build del commit prima del 080 (4079088): misurati uguali prima della correzione
+  `lines()` del controllo, non dopo (dopo, le catture sono uguali pixel per pixel);
+- [ ] Ctrl+Tab tra una scheda in Dettagli e una in Elenco scorsa lontano dal cursore, nei due versi:
+  la lista resta dov'è (il caso corretto dal controllo, con `lines()`);
+- [ ] il cursore che scivola da una voce all'altra (l'animazione, non solo dove si ferma), e la
+  rinomina in Icone di un nome lungo che si vede dal fondo (`appRowShowEnd`).
+
+## La tabella in core/: colonne, larghezze, intestazione, menu (prompt 079, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalle sessioni, senza schermo: `tabella-misura.exe verifica` dà le stesse 144
+impronte con il codice di prima e con quello nuovo (geometria delle colonne in 4 casi × 2 scale,
+bordi e colonna sotto ogni x, titoli e parti dell'intestazione, imbuto, larghezze impostate e
+trascinate con Esc, adattamento di ogni colonna, i tre menu con i clic del filtro); le misure sono
+in `docs/z-f/ARCHITETTURA.md`, "Colonne". Il disegno dell'intestazione non lo copre (senza GPU).
+Restano, con lo schermo, in una cartella di `prove\colonne-prova.py`:
+
+- [ ] le misure del passo 1 del prompt, con F12, confrontate con una build del commit prima del 079
+  (6d915ae): il frame in Dettagli mentre si scorre, il trascinamento di un bordo, "menu del filtro di una
+  colonna: apertura, con i conteggi" (Tipo e Data);
+- [ ] l'intestazione di Dettagli: titoli, freccia dell'ordinamento sulla colonna giusta (Dimensione
+  allineata a destra), l'imbuto che compare sotto il mouse senza spostare il titolo, il suo fondo in
+  dissolvenza, pieno col menu aperto; una colonna filtrata con titolo e imbuto in accento; in un
+  riquadro non attivo solo l'imbuto delle colonne filtrate;
+- [ ] i bordi: la linea sotto il mouse, il colore del trascinamento, Esc che rimette la larghezza;
+  Destinazione che cede lo spazio allargando un'altra colonna; i bordi della barra laterale e
+  dell'anteprima, a destra e in basso;
+- [ ] il doppio clic su un bordo di ogni colonna: la colonna si adatta al testo più largo (anche al
+  titolo con la freccia);
+- [ ] il menu delle colonne (tasto destro sull'intestazione): spunte, Tipo spuntato e spento in
+  Questo PC, "Raggruppa per…" che non c'è nell'anteprima di una cartella; "Raggruppa per…" da
+  tastiera con la prima voce attiva e la spunta sulla scelta;
+- [ ] il menu del filtro: aperto sotto l'imbuto, "Tutti", i valori con i numeri, la spunta che
+  resta e la lista che cambia subito; Elenco e Icone con l'imbuto accanto all'etichetta filtrata.
+
+## La tabella in core/: ordine, filtro, valori, gruppi (prompt 069, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione, senza schermo: `tabella-misura.exe verifica` dà le stesse 106
+impronte con il codice di prima e con quello nuovo (ordine in tutte le colonne e nei due versi,
+filtro per nome, filtri di ogni colonna da soli e insieme, valori con i conteggi, testo del filtro,
+gruppi aperti e chiusi, Questo PC); le misure sono in `docs/z-f/ARCHITETTURA.md`, "La tabella".
+Non coperti dal programma i totali delle cartelle (il thread della dimensione non parte). Restano,
+con lo schermo, in una cartella di `prove\colonne-prova.py`:
+
+- [ ] il frame in Dettagli su WinSxS (F12, "frame: preparazione"), mentre si scorre, con e senza
+  gruppi per Data creazione: come prima (Dettagli 0,23 ms con i gruppi);
+- [ ] il menu del filtro di Tipo, Data, Dimensione e Attributi: valori e numeri come prima, la
+  spunta che resta, "Tutti"; il tooltip dell'imbuto con i valori scelti in ordine ("JPG · PNG");
+- [ ] Dimensione con la dimensione delle cartelle accesa: filtro e gruppi per Dimensione mentre si
+  contano le cartelle, che passano da "Cartelle" alla loro fascia;
+- [ ] gruppi per Tipo, Data e Dimensione, chiusi e riaperti col clic sull'intestazione; ordinando
+  per Data dal più vecchio, il primo gruppo è il più vecchio;
+- [ ] ordinare per Destinazione in una cartella con collegamenti, e Tipo in Questo PC;
+- [ ] la copia di un file nascosta dal filtro: l'avviso "…, nascosta dal filtro" (`tableTestPass`).
+
+## Stato della finestra, impostazioni da un'altra finestra e aggiornamento nel motore (prompt 084, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione, senza tastiera: `finestre-prova.py aggiornamento` (fallita prima
+della correzione, passata dopo) e `riavvio uno`; avvio e frame come la build di prima
+(`avvio-confronto.sh`, 10 giri); `build\motore-minimo.exe` si apre con pannello e icona della shell
+e si chiude per PID. `impostazioni` e `tre` si sono fermate: la finestra di prova non veniva
+davanti. Restano, con la finestra davanti:
+
+- [ ] `finestre-prova.py impostazioni`: Ctrl+più e Ctrl+0 arrivano all'altra finestra (ora li
+  riceve il motore, `settingsFromOther`, e [z]f rifà layout e voce in vista con `appSettingsOther`);
+  Ctrl+B e Alt+P no;
+- [ ] una colonna tolta dal menu delle colonne in una finestra, con lo stesso menu aperto
+  nell'altra: nell'altra il menu si chiude e la colonna sparisce (`appSettingsOther`, `colHidden`);
+- [ ] `finestre-prova.py tre` e `giri`: tre finestre chiuse in ordini diversi, il processo finisce;
+  la memoria dopo i giri come prima (lo stato si libera ora con `coreStateFree`);
+- [ ] una finestra spostata su un monitor con un'altra scala: icone della lista e righe alla misura
+  nuova (`iconSetScaled` nel motore, prima di `appDpiChanged`).
+
+## Impostazioni, aggiornamento, icone e scorciatoie nel motore (prompt 081, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione, senza tastiera: avvio e frame come la build di prima
+(`avvio-confronto.sh`, 8 e 10 giri); `impostazioni.txt` riscritto dalle due build dagli stessi dati
+con gli stessi valori (solo `barra_tempi` in un'altra riga); `aggiornamenti-casi.py` (12030 come da
+`da-sistemare.md`); il riavvio con una finestra (riga di comando con `--riavvio`, `--finestra`,
+`--principale`, stesso posto); icone della lista dopo il passaggio alla GPU e dopo `ZF_GPU_PERSA`;
+`build\motore-minimo.exe` con pannello, menu, avviso e F12. Restano, col mouse vero e la finestra
+davanti:
+
+- [ ] `finestre-prova.py riavvio` e `riavvio icona` (due finestre, una ridotta a icona): si è
+  fermata perché col PC fermo da ore la finestra non va davanti;
+- [ ] i profili letti da un `profili.txt` di prima (nei dati di z-f-dev non c'era: una copia di
+  quello vero in `%APPDATA%\z-f-dev`, con `dati-dev.sh salva` prima), aperti dalla tendina;
+- [ ] Ctrl+= e Ctrl+− in [z]f: il testo cambia, l'avviso "Testo N px" e la voce in vista
+  (`fontSizeStep` del motore, `appFontSize` di [z]f);
+- [ ] il tooltip di [z]f su un file, che aspetta le informazioni dal thread (`appTipWait`), e quello
+  di un preferito, che non le aspetta;
+- [ ] `build\motore-minimo.exe`: il tooltip sul pannello col mouse fermo; Ctrl+M apre il menu con la
+  prima voce accesa; Alt+Tab chiude tooltip e menu.
+
+## Frame, messaggi, F12, cornice, GPU e finestre nel motore (prompt 078, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione, con la build di prima (`build\prima078\z-f-dev.exe`) e la nuova,
+senza tastiera: avvio e frame come prima (`avvio-confronto.sh`, 10 giri); due finestre nello stesso
+processo (cartelle consegnate con `finestre_separate`), GPU persa con `ZF_GPU_PERSA` (una perdita,
+due ripristini, tutte e due ridisegnano); F12 con le stesse righe nello stesso ordine; misura,
+ingrandita e ripristinata con pixel uguali (salvo i minuti dell'ora); `WM_NCHITTEST` su una griglia
+della finestra con gli stessi esiti; – □ × con i messaggi non client (riduce, ingrandisce,
+ripristina, chiude e il processo finisce). Restano, col mouse vero e la finestra davanti:
+
+- [ ] passando su □ compare il layout di Windows 11 per affiancare la finestra; sceglierne uno;
+- [ ] tasto destro sulla barra del titolo (fuori dalle schede): il menu di sistema, e le sue voci
+  (Sposta, Ridimensiona, Riduci a icona, Ingrandisci, Chiudi);
+- [ ] – □ × si accendono e si spengono sfumando sotto il mouse, × in rosso;
+- [ ] ridimensionare dal bordo e dall'angolo, e spostare dalla barra del titolo: la lista segue,
+  nessun "messaggio lento" nel registro;
+- [ ] Ctrl+N due volte, poi `finestre-prova.py tre` e `impostazioni`, `persa` con le finestre davanti;
+- [ ] il doppio clic sulla barra del titolo ingrandisce e ripristina; su una scheda no.
+
+## Disegno, menu, tooltip e avvisi nel motore (prompt 068, z-f-dev, dicembre 2026)
+
+Provati il 10/12 dalla sessione, con la build di prima e la nuova, senza la finestra davanti (davanti
+c'era una finestra di sistema di Windows: tasti e clic mandati come messaggi alla finestra di prova,
+catture con `PrintWindow`): pixel uguali nella lista, nel menu della lista aperto col tasto Menu e con
+la voce attiva spostata da tastiera, nell'avviso "Un nome non può contenere…", nella tendina dei
+profili (aperta, voce attiva, casella del nome, profilo creato con i glifi sulla voce attiva) e nel
+menu del launcher (processo solo per il menu); "menu contestuale: apertura" in F12 0,015 ms con tutte
+e due. Avvio e frame come prima (`avvio-confronto.sh`, 10 giri).
+
+Col mouse vero (Claude, 10/12, z-f-dev a 100%, `SendInput` a piccoli passi e catture nel processo),
+passati: il tooltip su file, cartella, unità, scheda e ⚙, tra 400 e 600 ms dall'arrivo, subito
+passando alla voce vicina, chiuso da un tasto e dalla rotellina, assente con un menu aperto; il menu
+col tasto destro, la voce sotto il mouse accesa, il clic che la esegue ("Nuova cartella"), la
+rotellina sul menu della lista in una finestra alta 300 px (scorre fino in fondo, la lista dietro
+resta ferma). Dopo un clic sulla voce, col mouse fermo, il tooltip ricompare entro 100 ms, come
+nella build di prima del 068: in `docs/z-f/da-sistemare.md`, "Da decidere".
+
+## Lo stato dell'interfaccia in UiState (prompt 067, z-f-dev, dicembre 2026)
+
+Provati il 10/12 senza tastiera: avvio e frame come prima (`avvio-confronto.sh`, 10 giri), il menu
+del launcher nel processo solo per il menu e dentro un [z]f acceso (secondo thread dello stesso
+processo, anche sul secondo schermo), disegnato. `finestre-prova.py tre` e `impostazioni` si sono
+fermate con tutte e due le build, la nuova e quella di prima ("davanti non c'è una finestra della
+prova"): il PC era fermo da ore e una finestra nuova non andava in primo piano. Due schermi a scale
+diverse: `solo-zyruel.md`, stessa sezione.
+
+- [ ] **Più finestre nello stesso processo:** `python -I -X utf8 prove\finestre-prova.py tre` e
+      `impostazioni` (tasti veri: a PC libero).
+- [ ] **Il tema in più finestre:** cambiato in una (opzioni), arriva all'altra e tutte e due
+      ridisegnano cornice e fondo col tema nuovo, come prima.
+
+## Rettangolo e Ctrl+rotellina nella lista (z-f-dev, dicembre 2026)
+
+Dalla voce di `da-sistemare.md` tolta il 10/12: lista e anteprima di una cartella passano dalla
+stessa `mqAxisLost` (`listmouse.cpp`), che chiude il rettangolo solo quando la vista cambia asse.
+Verificato sul codice, non a schermo:
+
+- [ ] **Nella lista, in Icone, un rettangolo partito dallo spazio vuoto continua dopo
+      Ctrl+rotellina** se lo zoom resta in Icone (come nell'anteprima del 3/12), e si chiude solo
+      passando a Elenco (`prove\rotella.py` col tasto premuto, in una cartella di `cartella.sh`).
+
+## Il lavoro sui thread, gli altri moduli (prompt 062, z-f-dev, dicembre 2026)
+
+Le prove a schermo del 062 sono state fatte il 10/12; quelle che vogliono Zyruel o una rete sono in
+`solo-zyruel.md`. Dopo il controllo è cambiata la rilettura della tendina dei profili (`PF.reads`
+da `workGen`), non riprovata perché davanti c'era una richiesta di Windows:
+
+- [ ] **La tendina dei profili si rilegge** dopo un `profili.txt` cambiato da fuori, e due profili
+      creati in due finestre con il file bloccato si scrivono tutti e due:
+      `python -X utf8 prove\finestre-prova.py profili` (tasti veri: a PC libero).
+
+## Il lavoro sui thread (prompt 061, z-f-dev, dicembre 2026)
+
+Provati da Claude il 10/12 senza lo strumento dello schermo (tasti veri e catture di
+`finestre-prova.py`, in una cartella di `cartella.sh`): nuova cartella e rinomina, F2, Copia percorso
+(appunti letti), Ctrl+V nella lista e nella casella di "Vai a", "Vai a" su una cartella non aperta e
+su un comando (verifica e lancio di `cmd /c`), copia e incolla con Ctrl+Z, la tendina dei profili
+riletta dopo un `profili.txt` cambiato da fuori, il menu "›" (clic mandato alla finestra). Il
+tooltip di una voce provato da Zyruel il 10/12. Restano:
+
+- [ ] **Apri terminale qui**, **doppio clic su un file** (si apre con la sua app) e **Cartella
+      delle impostazioni** nelle opzioni (si apre in una scheda): partono come prima.
 
 ## Correzioni della revisione del rilascio 1.0.0-beta.13 (z-f-dev, dicembre 2026)
 
@@ -41,7 +408,7 @@ finestre: ripristino di tutte e due, "GPU ripristinata" 3,6 e 36,5 ms; il "messa
 è `WM_APP_GPU`, il ripristino già misurato in ARCHITETTURA). Non provati:
 
 - [ ] **Gli oggetti USER del processo** (Gestione attività, colonna Oggetti USER) con 20 finestre
-      aperte e chiuse: non crescono (le icone si liberano in `appIconRelease`).
+      aperte e chiuse: non crescono (le icone si liberano in `winIconRelease`).
 - [ ] **WARP suo su un thread:** il caso (device nuovo che va ma non per questa finestra) non si
       riproduce con `ZF_GPU_PERSA`; letto nel codice, non provato. Nessuna misura di quanto
       bloccava prima.
@@ -62,6 +429,27 @@ gli handle sono aperti (punto 3 del prompt: niente da cambiare). Con due riquadr
 - [ ] **Disconnessione di un'unità di rete aperta in due riquadri** (Zyruel, rete vera): la
       disconnessione aspetta al più 5 s in tutto.
 
+## Scheda trascinata: guide visibili (prompt 048, z-f-dev, dicembre 2026)
+
+Compilato senza avvisi con MSVC. Provato da Claude il 9/12 (z-f-dev, 100%, finestra 2544 × 1000, PC
+fermo; messaggi del mouse mandati alla finestra, Esc vero, catture dei pixel; script nello
+scratchpad della sessione, non salvato): con 2 riquadri la croce compare in ogni riquadro appena
+oltre la soglia, "sposta qui" solo in quello di destinazione; la guida sotto il mouse si colora
+(sinistra, destra, sopra, sotto, qui), tornando fuori dalle guide si spegne; Esc le toglie; rilascio
+sulla guida destra: terzo riquadro tra i due, con la scheda; su "sposta qui": la scheda in fondo alla
+fila dell'altro riquadro, attiva; fuori dalle guide non succede niente. Con 3 riquadri affiancati
+(il terzo e il secondo sotto 2 × `PANE_MIN_W`): il riquadro stretto ha solo sopra, sotto e "sposta
+qui"; il riquadro della scheda unica non ha guide; "sposta qui" verso il secondo chiude il terzo.
+Registro pulito. Da provare:
+
+- [ ] **4 riquadri e riquadro basso:** con un riquadro in basso sotto `2 × PANE_MIN_H` le guide sopra
+      e sotto mancano; con 4 riquadri tutte le croci stanno nel corpo.
+- [ ] **Tema chiaro:** pixel della guida scelta e del testo (`prove\cattura.ps1 -colori`, non lo
+      screenshot dello strumento).
+- [ ] **Finestra molto bassa:** se la croce non ci sta nel corpo non compare e la fila di schede
+      resta una destinazione.
+- [ ] **Con F12 aperto:** una guida coperta dal pannello F12 non compare (e non è una destinazione).
+
 ## Scheda trascinata: correzioni del rilascio 1.0.0-beta.13 (prompt 049, z-f-dev, dicembre 2026)
 
 Non provate a schermo (sessione senza controllo dello schermo): compilato senza avvisi con MSVC.
@@ -71,8 +459,6 @@ In una cartella di prova con file finti, con due riquadri:
 - [ ] **Scheda in mano e doppio clic centrale / tasto laterale:** nessuna scheda si chiude e la
       cartella non cambia.
 - [ ] **Scheda in mano e tasti (anche lettere, tasti Indietro/Avanti del browser o gesto del touchpad):** nessun pannello si apre; Esc annulla.
-- [ ] **Angolo di un riquadro largo e basso:** vince il lato più vicino in pixel (vicino al bordo
-      alto → divide in alto, anche se in frazione sarebbe il sinistro).
 - [ ] **Tooltip di una scheda** mostra "Trascina: riordina, altro riquadro, dividi, finestra nuova";
       le opzioni (Schede) hanno la riga "Trascina una scheda".
 - [ ] **Tasto destro sul bordo tra due riquadri:** nessun menu.
@@ -140,7 +526,7 @@ riquadri 0,02–0,03 ms; "riquadri: riaperti" 0,21 ms. Da provare:
 
 ## Sessione, GPU e prove delle finestre: correzioni da da-sistemare (z-f-dev, dicembre 2026)
 
-Dalle voci di `docs/da-sistemare.md` del 9/12. Compilato senza avvisi con MSVC e zig. Provati da
+Dalle voci di `docs/z-f/da-sistemare.md` del 9/12. Compilato senza avvisi con MSVC e zig. Provati da
 Claude il 9/12 senza lo strumento dello schermo (PC fermo, tutte passate): `finestre-prova.py`
 `esterno`, `esterno separate`, `riavvio`, `riavvio icona`, `persa`; `avvio-confronto.sh --subito`
 (la stessa build contro sé stessa, 2 giri: differenze entro 3,5 ms); `cartella.sh --apri --misura
@@ -161,7 +547,7 @@ il processo nuovo le riapre, il file diventa `riaperto=`); `bloccato` (`schede.t
 all'avvio, 3 volte su 3: il registro dice "riletto", le due finestre tornano); `nascosta scheda`
 (`sessionReshown`: senza `finestre_separate`, la principale nascosta torna visibile con la
 cartella da fuori, file con `aperto=` e una finestra). Un blocco oltre i 100 ms perde la sessione:
-`docs/da-sistemare.md`, "Da decidere". Da provare:
+`docs/z-f/da-sistemare.md`, "Da decidere". Da provare:
 
 - schede.txt: con due copie in corso in due finestre, chiuse una dopo l'altra, torna l'ultima
   chiusa anche se finisce dopo (provato a schermo con una copia sola e il Cestino; non con due
@@ -294,7 +680,7 @@ chiusa, con la sua cartella e senza avviso. Restano:
 
 ## Giunzione rinominata, code delle miniature con più finestre (z-f-dev, dicembre 2026)
 
-Da `docs/da-sistemare.md` (NOVITA 1.0.0-beta.13). Compilate senza avvisi con MSVC e zig il 4/12.
+Da `docs/z-f/da-sistemare.md` (NOVITA 1.0.0-beta.13). Compilate senza avvisi con MSVC e zig il 4/12.
 Provato da Claude il 4/12 senza schermo (z-f-dev ridotta a icona, il titolo letto dal processo):
 una giunzione aperta e rinominata da fuori segue il nome nuovo (la build di prima andava alla
 destinazione); una cartella dentro una giunzione, rinominata, resta sul percorso con la giunzione;
@@ -309,7 +695,7 @@ miniature arrivano in tutte e due e nessuna resta vuota; il registro non ha fram
 
 ## Indietro e Avanti con la voce, atlante dell'anteprima, unità collegate (z-f-dev, dicembre 2026)
 
-Da `docs/da-sistemare.md` (NOVITA 1.0.0-beta.13). Compilate senza avvisi con MSVC e zig il 4/12.
+Da `docs/z-f/da-sistemare.md` (NOVITA 1.0.0-beta.13). Compilate senza avvisi con MSVC e zig il 4/12.
 Provato da Claude il 4/12 senza schermo: con una `subst` (`Q:` su una cartella di prova) la
 cartella aperta, rinominata da fuori, poi rinominata cambiando solo le maiuscole, poi spostata in
 un'altra cartella: il titolo resta sempre su `Q:\…` (prima diventava il percorso su C:). Provate
@@ -328,7 +714,7 @@ mouse, miniature giuste subito; anteprima larga metà finestra al 20% (circa 120
 
 ## Sei piccole correzioni: avvisi, maiuscole, F5, profili (z-f-dev, dicembre 2026)
 
-Da `docs/da-sistemare.md` (NOVITA 1.0.0-beta.13, Correzioni). Provata da Claude il 4/12 senza
+Da `docs/z-f/da-sistemare.md` (NOVITA 1.0.0-beta.13, Correzioni). Provata da Claude il 4/12 senza
 schermo, col titolo della finestra (`prove\finestre.ps1`): la cartella aperta rinominata da fuori
 "Viaggi" → "viaggi" → "Vacanze" → "VACANZE", il titolo segue ogni volta; registro pulito.
 Provate da Claude a schermo il 4/12 sera: gli avvisi delle rinomine (nessuno per le maiuscole,
@@ -490,14 +876,14 @@ Compilato senza avvisi con MSVC (`build.bat dev`) l'1/12. Provato a schermo da C
 
 ## Sei correzioni dalle prove dell'1/12 (z-f-dev, dicembre 2026)
 
-Le sei voci sono state tolte da `docs/da-sistemare.md`; resta lì un punto venuto dal controllo
+Le sei voci sono state tolte da `docs/z-f/da-sistemare.md`; resta lì un punto venuto dal controllo
 (F12 con l'anteprima in basso). Punto di partenza del rettangolo dopo una ricarica e rimappatura
 per nome in un posto solo: prompt 016, provati da Claude in Dettagli, in Elenco, in Icone (da una
 voce) e nell'anteprima di una cartella (Dettagli, in basso), con un file nuovo in cima durante il
 trascinamento, e in Dettagli per Dimensione con un totale di cartella arrivato a metà. Prove con
 due finestre di `prove\dev.bat` e file finti. Con la build finale (0cb09d3) Claude ha ripetuto il
 rettangolo da file-30 in Dettagli con un file nuovo in cima (2/12): l'inizio resta su file-30; la
-misura della ricarica in WinSxS è in `docs/ARCHITETTURA.md` ("Selezione col rettangolo").
+misura della ricarica in WinSxS è in `docs/z-f/ARCHITETTURA.md` ("Selezione col rettangolo").
 Provate da Claude il 2/12 sulla build finale anche: il tooltip dopo Alt+Tab verso una seconda
 z-f-dev sopra il mouse (spostata poi senza attivarla: la prima, inattiva col mouse sopra, non lo
 rimette); F12 con gruppi per Tipo, filtro "file" e tre .lnk a 984 × 672 (due colonne), 1984 × 1382
@@ -535,7 +921,7 @@ scritto a mano in `%APPDATA%\z-f-dev` basta per le prove senza schermo.
 
 File di prova: `python -I prove\formattata-prova.py <cartella>`; il tokenizer di
 `prove\formattata-tokenizer.py` (`--righe`) confronta la build di prima e quella di dopo. I numeri
-«n. N» sono quelli delle voci di `docs/da-sistemare.md` di allora, corrette nel commit f0d6dfb.
+«n. N» sono quelli delle voci di `docs/z-f/da-sistemare.md` di allora, corrette nel commit f0d6dfb.
 
 Da provare:
 - [ ] `md_tabelle_larghe_252k.md`: trascinando la selezione oltre il bordo basso col mouse fermo,
@@ -550,7 +936,7 @@ Da provare:
 ## Markdown letto nell'anteprima (z-f-dev, novembre 2026)
 
 File di prova: `md_tutto.md`, `md_selezione.md` e `md_252k.md` di `prove\formattata-prova.py`.
-Misure in `docs/ARCHITETTURA.md`, "Markdown letto".
+Misure in `docs/z-f/ARCHITETTURA.md`, "Markdown letto".
 
 - [ ] allargare e stringere il pannello con un `.md` aperto: il testo va a capo di nuovo, niente
       scatti (l'impaginazione è 1,06 ms sul file da 252 KB coi glifi già pronti, 2,4–2,7 la prima
@@ -643,7 +1029,7 @@ di prova con file finti:
 
 ## Punti minori del controllo della 1.0.0-beta.7 (z-f-dev, novembre 2026)
 
-Correttezza, velocità, testi e pulizia attorno all'anteprima di una cartella (`docs/da-sistemare.md`,
+Correttezza, velocità, testi e pulizia attorno all'anteprima di una cartella (`docs/z-f/da-sistemare.md`,
 27/11). Da provare in una cartella di prova con file finti:
 - [ ] Tab con l'anteprima aperta ma senza spazio (finestra stretta, o bassa con l'anteprima in
   basso): "La finestra è troppo stretta/bassa per l'anteprima", non "chiusa"; Alt+P nella
@@ -993,7 +1379,7 @@ Da provare a mano:
 
 Shift+Canc e Proprietà di più voci sul thread del menu della shell, attivazione della finestra dopo
 il primo frame, tasti ricavati dalla tabella delle scorciatoie. Come funzionano e le misure:
-`docs/ARCHITETTURA.md` ("Menu e comandi della shell", "Avvio, finestra e rendering").
+`docs/z-f/ARCHITETTURA.md` ("Menu e comandi della shell", "Avvio, finestra e rendering").
 
 Attivazione dopo il primo frame, da provare a mano:
 

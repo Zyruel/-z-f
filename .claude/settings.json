@@ -8,6 +8,8 @@
       "Bash(git fetch:*)",
       "Bash(git rm -q docs/prompt/:*)",
       "Bash(git rm docs/prompt/:*)",
+      "Bash(git rm -q -f docs/prompt/:*)",
+      "Bash(git rm -qf docs/prompt/:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git push origin dev)",

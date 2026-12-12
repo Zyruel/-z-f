@@ -2,7 +2,7 @@
 //   build.bat prova prove\icona-misure.cpp user32.lib gdi32.lib
 //   build\icona-misure.exe <file.ico> [<cartella dove scrivere le immagini>]
 //
-// Fa ciò che fa LoadImageW con l'icona dentro l'exe (appIconSet in chrome.cpp): sceglie dalla
+// Fa ciò che fa LoadImageW con l'icona dentro l'exe (winIconSet in core/chrome.cpp): sceglie dalla
 // directory l'immagine più adatta (LookupIconIdFromDirectoryEx) e crea l'icona alla misura chiesta
 // (CreateIconFromResourceEx), riducendola se il .ico non ha quella misura. Per ogni misura che
 // Windows chiede da 100% a 225% (16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72) dice quale immagine

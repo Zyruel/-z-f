@@ -2,7 +2,7 @@
 // ogni suo thread (DbgHelp di Windows, solo i nomi esportati delle DLL: niente simboli scaricati) e
 // la scrive quando cambia, con il tempo dall'avvio della prova, finché il processo esce.
 // Così si è visto che a tenerlo vivo era il thread delle voci lente della barra laterale, dentro una
-// chiamata alla rete (docs/ARCHITETTURA.md, "Barra laterale").
+// chiamata alla rete (docs/z-f/ARCHITETTURA.md, "Barra laterale").
 //
 // Compilare (da Bash, nella cartella del progetto; l'exe va in build\):
 //   cmd //c '.\build.bat prova prove\uscita-prova.cpp dbghelp.lib'

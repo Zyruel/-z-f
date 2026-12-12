@@ -2,7 +2,7 @@
 //
 //   firma nuova               crea la chiave (una volta sola) e la sua copia di sicurezza
 //   firma <file.exe>          scrive <file.exe>.sig (64 byte, r||s) e la verifica
-//   firma pubblica            stampa la chiave pubblica da mettere in src\update.cpp (kUpdKey)
+//   firma pubblica            stampa la chiave pubblica da mettere in core\update.cpp (kUpdKey)
 //   firma ripristina <file>   rimette la chiave da una copia di sicurezza (PC nuovo, Windows reinstallato)
 //
 // La chiave privata sta in %LOCALAPPDATA%\z-f-firma\chiave.bin, cifrata con DPAPI (la può leggere

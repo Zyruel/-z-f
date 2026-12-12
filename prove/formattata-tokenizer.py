@@ -1,5 +1,5 @@
 # [z]f — prova dei tokenizer dell'anteprima formattata (pvJson, pvXml, pvMd) senza interfaccia: copia
-# il codice VERO di src\preview.cpp (PvNode, le classi, i tipi del Markdown, pvLines, le tabelle delle
+# il codice VERO di app\z-f\preview.cpp (PvNode, le classi, i tipi del Markdown, pvLines, le tabelle delle
 # estensioni, da pvLineEndOf a pvMd) in build\formattata-tokenizer.cpp, con un main che lo esegue su un
 # file: intervalli, nodi e tempo (mediana di 21 giri). Con --righe stampa ogni riga con [classe] dove
 # cambia, e i nodi con il testo che resta da chiusi; per un Markdown ogni blocco com'è letto, con gli
@@ -13,7 +13,7 @@
 import os, re, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-src = open(os.path.join(here, '..', 'src', 'preview.cpp'), encoding='utf-8').read()
+src = open(os.path.join(here, '..', 'app', 'z-f', 'preview.cpp'), encoding='utf-8').read()
 out = os.path.join(here, '..', 'build', 'formattata-tokenizer.cpp')
 
 def between(start, end):

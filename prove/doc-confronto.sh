@@ -4,7 +4,7 @@
 # un nome di codice, un valore o un tasto; ogni riga si guarda a mano: può essere storia tolta di
 # proposito (una data, un prompt) o un contenuto perso.
 #
-# Uso: prove/doc-confronto.sh docs/DESIGN.md [riferimento git, predefinito HEAD]
+# Uso: prove/doc-confronto.sh docs/z-f/DESIGN.md [riferimento git, predefinito HEAD]
 # Confronta: i testi tra apici inversi (`itemRect`, `C_DIM`), i numeri con l'unità (64 ms, 1 MB,
 # 0,05–0,10 ms), le scorciatoie (Ctrl+Shift+P, Alt+↑) e i titoli in grassetto delle voci.
 # Si legge riga per riga: un testo tra apici o in grassetto spezzato da un a capo non si trova, quindi

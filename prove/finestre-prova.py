@@ -34,7 +34,11 @@
 #                       finestre tornano lo stesso quando si sblocca
 #   riavvio [icona]     il riavvio dopo un aggiornamento (messaggio z-f-dev.riavvio) con due finestre:
 #                       il processo finisce e ne parte uno, le due finestre tornano al loro posto.
-#                       Con "icona" la seconda è ridotta a icona e deve tornare ridotta
+#                       Con "icona" la seconda è ridotta a icona e deve tornare ridotta. Con "uno"
+#                       la sola principale, senza tastiera: processo nuovo, riga di comando, posto
+#   aggiornamento       il controllo degli aggiornamenti chiesto dalla seconda di due finestre, chiusa
+#                       prima dell'esito: la prima deve poterne chiedere un altro (server di prova
+#                       interno, messaggio z-f-dev.controlla; senza tastiera)
 # Alla fine di ogni prova: le righe nuove del registro (build\z-f-log.txt, accanto all'exe).
 #
 # Perché: nelle prove del prompt 038 due sessioni di fila hanno riscritto nello scratchpad gli
@@ -58,7 +62,7 @@
 # - --forza salta la pausa di 20 s e il controllo degli altri z-f-dev aperti (Zyruel lo sa e non
 #   tocca niente; i tasti di una prova contano come uso del PC per la prova dopo).
 # Con "apri" i dati si salvano all'avvio e si rimettono, a finestre chiuse, con "rimetti".
-import ctypes, os, re, shutil, subprocess, sys, threading, time
+import ctypes, os, re, shutil, socket, subprocess, sys, threading, time
 from ctypes import wintypes as W
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -172,11 +176,12 @@ class Prova:
         u.EnumWindows(cerca, 0)
         return n[0]
 
-    def avvia(self, cartella=None, principale=False):
+    def avvia(self, cartella=None, principale=False, altri=()):
         """Il processo con la prima finestra (--new-window: separato dalle finestre di Zyruel). Con
         principale è il processo che riceve le cartelle aperte da fuori (senza --new-window: la
-        prova parte solo senza altri z-f-dev aperti, quindi non consegna a nessuno)"""
-        args = [self.exe] + ([] if principale else ["--new-window"]) + ([cartella] if cartella else [])
+        prova parte solo senza altri z-f-dev aperti, quindi non consegna a nessuno). altri: argomenti
+        in più (--aggiorna-da=…)"""
+        args = [self.exe] + ([] if principale else ["--new-window"]) + list(altri) + ([cartella] if cartella else [])
         self.proc = subprocess.Popen(args, cwd=ROOT)
         self.pid = self.proc.pid
         for _ in range(100):
@@ -698,6 +703,8 @@ def prova_riavvio(p, args):
     """Il riavvio dopo un aggiornamento (update.cpp: restartBegin): il messaggio registrato
     z-f-dev.riavvio chiude tutte le finestre del processo, e il processo nuovo, avviato dall'ultimo, le
     riapre dov'erano. Il PID cambia: da qui le finestre si cercano per il PID nuovo"""
+    if "uno" in args:
+        return prova_riavvio_uno(p)
     icona = "icona" in args
     w1 = p.avvia(CARTELLA, principale=True)
     p.posa(w1, 0, 2)
@@ -737,6 +744,127 @@ def prova_riavvio(p, args):
     ok &= esito("posizioni com'erano", normali == attese, "prima %s, dopo %s" % (attese, normali))
     if icona:
         ok &= esito("la seconda è ridotta a icona", sum(1 for x in rit if x[4]) == 1)
+    return ok
+
+
+def riga_di_comando(pid):
+    r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "(Get-CimInstance Win32_Process -Filter 'ProcessId=%d').CommandLine" % pid],
+                       capture_output=True, text=True, errors="replace")
+    return r.stdout.strip()
+
+
+def prova_riavvio_uno(p):
+    """Il riavvio con la sola finestra principale, senza tastiera (prompt 084: "riavvio" vuole Ctrl+N e
+    la finestra davanti, e col PC fermo da ore si ferma): processo nuovo con --riavvio=<pid vecchio> e
+    --finestra=<posto>, la finestra torna dov'era"""
+    w1 = p.avvia(CARTELLA, principale=True)
+    p.posa(w1, 0, 2)
+    r = W.RECT(); u.GetWindowRect(w1, ctypes.byref(r))
+    posto = (r.left, r.top, r.right, r.bottom)
+    vecchio = p.pid
+    u.PostMessageW(w1, u.RegisterWindowMessageW(CLASSE + ".riavvio"), 0, 0)
+    ok = esito("il processo vecchio finisce", p.fine(15))
+    nuovo = []
+    for _ in range(100):
+        nuovo = [q for q in processi(os.path.basename(p.exe)) if q != vecchio]
+        if nuovo:
+            break
+        time.sleep(0.1)
+    if not esito("un processo nuovo", len(nuovo) == 1, "PID %s" % nuovo):
+        return False
+    p.pid = nuovo[0]
+    cmd = riga_di_comando(p.pid)
+    ok &= esito("riga di comando del riavvio", ("--riavvio=%d" % vecchio) in cmd and "--finestra=" in cmd, cmd)
+    if not esito("la finestra torna", p.attendi_n(1, 12), "finestre %d" % len(p.finestre())):
+        return False
+    time.sleep(1)
+    r = W.RECT(); u.GetWindowRect(p.finestre()[0], ctypes.byref(r))
+    dopo = (r.left, r.top, r.right, r.bottom)
+    ok &= esito("posto com'era", dopo == posto, "prima %s, dopo %s" % (posto, dopo))
+    return ok
+
+
+def server_aggiornamenti(lenti, attesa):
+    """Un server che fa da GitHub senza nessuna Release (releases.json vuoto: "è l'ultima versione",
+    niente da scaricare). Conta le richieste; quelle col numero in lenti (1 è la prima) rispondono
+    dopo attesa secondi. Restituisce la porta e lo stato (n richieste, r risposte)"""
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    s.listen(8)
+    stato = {"n": 0, "r": 0}
+
+    def rispondi(c, n):
+        try:
+            req = b""
+            while b"\r\n\r\n" not in req:
+                d = c.recv(4096)
+                if not d:
+                    return
+                req += d
+            if n in lenti:
+                time.sleep(attesa)
+            c.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]")
+            c.shutdown(socket.SHUT_WR)  # chiusura pulita contro il reset (WinHTTP 12030), come aggiornamenti-prova.py
+            c.settimeout(5)
+            while c.recv(4096):
+                pass
+        except OSError:
+            pass
+        finally:
+            c.close()
+            stato["r"] += 1
+
+    def ciclo():
+        while True:
+            c, _ = s.accept()
+            stato["n"] += 1
+            threading.Thread(target=rispondi, args=(c, stato["n"]), daemon=True).start()
+    threading.Thread(target=ciclo, daemon=True).start()
+    return s.getsockname()[1], stato
+
+
+def attendi(cond, s):
+    for _ in range(int(s / 0.05)):
+        if cond():
+            return True
+        time.sleep(0.05)
+    return cond()
+
+
+def prova_aggiornamento(p, args):
+    """Lo stato dell'aggiornamento è del processo (core/update.cpp, U): chiusa la finestra che ha chiesto
+    il controllo prima dell'esito, le altre devono poterne chiedere un altro (prompt 084). Due finestre
+    senza tastiera (la seconda da fuori, con finestre_separate=1); il controllo lo chiede il messaggio
+    z-f-dev.controlla (solo ZF_DEV), come il clic sull'icona; il server di prova risponde in ritardo al
+    controllo della seconda, che si chiude subito"""
+    imposta_dati("finestre_separate=1")
+    porta, srv = server_aggiornamenti({2}, 4)
+    controlla = u.RegisterWindowMessageW(CLASSE + ".controlla")
+    # Ogni argomento "--" fa un processo a sé (main.cpp): --principale lo rifà principale, come nel riavvio
+    w1 = p.avvia(CARTELLA, principale=True, altri=["--principale", "--aggiorna-da=http://127.0.0.1:%d" % porta])
+    p.posa(w1, 0, 2)
+    # Il controllo automatico della prima, 2 s dopo il primo frame (UPD_DELAY_TEST)
+    if not esito("controllo automatico della prima", attendi(lambda: srv["r"] >= 1, 10), "richieste %d" % srv["n"]):
+        return False
+    time.sleep(0.5)  # l'esito arriva alla finestra (onUpdate)
+    p.consegna(os.path.join(CARTELLA, "sotto"))
+    if not p.attendi_n(2, 6):
+        raise Ferma("la seconda finestra non compare")
+    w2 = [h for h in p.finestre() if h != w1][0]
+    p.posa(w2, 1, 2)
+    time.sleep(1)
+    u.PostMessageW(w2, controlla, 0, 0)
+    if not esito("controllo chiesto dalla seconda", attendi(lambda: srv["n"] >= 2, 4), "richieste %d" % srv["n"]):
+        return False
+    p.chiudi(w2)  # prima dell'esito: il server lo tiene 4 s
+    if not p.attendi_n(1, 4):
+        raise Ferma("la seconda finestra non si chiude")
+    attendi(lambda: srv["r"] >= 2, 8)
+    time.sleep(0.5)
+    u.PostMessageW(w1, controlla, 0, 0)
+    ok = esito("dopo, la prima può controllare di nuovo", attendi(lambda: srv["n"] >= 3, 4), "richieste %d" % srv["n"])
+    ok &= esito("il processo è vivo", p.vivo())
     return ok
 
 
@@ -864,7 +992,7 @@ def prova_bloccato(p, args):
     h = blocca(f)
     # La lettura all'avvio riprova SAVE_TRIES volte a SAVE_RETRY (100 ms in tutto, come per un antivirus
     # che tiene il file un attimo): si sblocca a metà di quei tentativi, non dopo. Un blocco più lungo
-    # fa perdere la sessione (docs/da-sistemare.md)
+    # fa perdere la sessione (docs/z-f/da-sistemare.md)
     sblocco = threading.Timer(BLOCCO_S, k.CloseHandle, (ctypes.c_void_p(h),))
     try:
         sblocco.start()
@@ -884,7 +1012,7 @@ def prova_bloccato(p, args):
 PROVE = {"apri": prova_apri, "rimetti": prova_rimetti, "impostazioni": prova_impostazioni, "tre": prova_tre, "giri": prova_giri,
          "menu": prova_menu, "profili": prova_profili, "scorri": prova_scorri, "persa": prova_persa,
          "esterno": prova_esterno, "riavvio": prova_riavvio, "nascosta": prova_nascosta,
-         "crash": prova_crash, "bloccato": prova_bloccato}
+         "crash": prova_crash, "bloccato": prova_bloccato, "aggiornamento": prova_aggiornamento}
 
 
 def main():
@@ -903,18 +1031,19 @@ def main():
     aperti = []
     if nome != "rimetti":
         if not os.path.exists(p.exe):
-            sys.exit("non c'è %s: prima cmd //c '.\\build.bat dev'" % p.exe)
+            sys.exit("non c'è %s: prima cmd //c '.\\build.bat z-f dev'" % p.exe)
         with open(p.exe, "rb") as f:
             if CLASSE.encode("utf-16-le") not in f.read():
                 sys.exit("%s non è una build con ZF_DEV: userebbe i dati veri in %%APPDATA%%\\z-f" % p.exe)
     nomi = {"z-f-dev.exe", os.path.basename(p.exe).lower()}
     for n in nomi:
         aperti += processi(n)
-    # "esterno", "riavvio" e "nascosta" avviano il processo che riceve le cartelle da fuori: con un altro z-f-dev
-    # aperto la prima consegna finirebbe nella finestra di Zyruel, anche con --forza
-    if aperti and (nome in ("rimetti", "esterno", "riavvio", "nascosta", "crash", "bloccato") or not forza):
+    # "esterno", "riavvio", "nascosta", "aggiornamento"… avviano il processo che riceve le cartelle da fuori:
+    # con un altro z-f-dev aperto la prima consegna finirebbe nella finestra di Zyruel, anche con --forza
+    principali = ("rimetti", "esterno", "riavvio", "nascosta", "crash", "bloccato", "aggiornamento")
+    if aperti and (nome in principali or not forza):
         sys.exit("z-f-dev aperti (PID %s): dati e messaggi sono in comune; chiudili per PID%s"
-                 % (" ".join(map(str, aperti)), "" if nome in ("rimetti", "esterno", "riavvio", "nascosta", "crash", "bloccato") else " o --forza"))
+                 % (" ".join(map(str, aperti)), "" if nome in principali else " o --forza"))
     if nome == "rimetti":
         sys.exit(0 if prova_rimetti(p, resto) else 1)
     if not forza:

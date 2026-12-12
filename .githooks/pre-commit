@@ -1,0 +1,73 @@
+#!/bin/sh
+# Si attiva con lo stesso git config core.hooksPath .githooks del pre-push.
+#
+# Su dev il codice entra solo con un'unione dal ramo della sua area (D-023 in locale/decisioni.md):
+# core/ e build.bat da dev-core, app/<app>/ dal ramo dell'app. Cosi' dev resta sempre
+# rilasciabile e una funzione a meta' non esce con il rilascio di un'altra app. Su dev si
+# committano a mano solo i file che non vanno in un exe (coda dei prompt, skill, hook, CLAUDE.md,
+# documenti) e il commit "Versione" di /rilascio, che tocca app/<app>/id.h.
+#
+# Un'unione con conflitti si chiude con git commit: allora c'e' MERGE_HEAD e il commit passa.
+# Un'unione senza conflitti non passa di qui (git usa pre-merge-commit).
+#
+# Prova: sh .githooks/pre-commit --prova (in un clone temporaneo, il repository non si tocca).
+#
+# I messaggi sono in ASCII: la console di Windows non mostra bene l'UTF-8 che arriva da sh.
+
+if [ "$1" = "--prova" ]; then
+  q=$(git rev-parse --show-toplevel) || exit 1
+  t=$(mktemp -d) || exit 1
+  trap 'rm -rf "$t"' EXIT
+  git init -q -b dev "$t/r" || exit 1
+  cp "$0" "$t/r/pre-commit"
+  cd "$t/r" || exit 1
+  git config user.email prova@users.noreply.github.com; git config user.name prova
+  git config core.autocrlf false
+  git config core.hooksPath "$t/r"
+  mkdir -p core app/z-f docs
+  echo a > core/a.cpp; echo a > app/z-f/b.cpp; echo a > app/z-f/id.h; echo a > build.bat; echo a > docs/c.md
+  git add -A && git -c core.hooksPath=/dev/null commit -q -m base
+  ok=0; ko=0
+  # atteso (0 passa, 1 bloccato) | ramo | file cambiati, separati da spazi
+  while IFS='|' read -r atteso ramo file; do
+    git switch -q -C "$ramo" 2>/dev/null
+    for f in $file; do echo x >> "$f"; done
+    git add -A
+    git commit -q -m prova >/dev/null 2>&1
+    r=$?
+    [ $r = 0 ] || git reset -q --hard
+    [ $r != 0 ] && r=1
+    if [ "$r" = "$atteso" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "SBAGLIATO ($r invece di $atteso): $ramo $file"; fi
+  done <<'CASI'
+1|dev|core/a.cpp
+1|dev|app/z-f/b.cpp
+1|dev|build.bat
+1|dev|docs/c.md app/z-f/b.cpp
+0|dev|docs/c.md
+0|dev|app/z-f/id.h docs/c.md
+0|dev-core|core/a.cpp build.bat
+0|dev-zf|app/z-f/b.cpp
+CASI
+  # Un'unione con un conflitto su dev, chiusa con git commit, passa.
+  git switch -q dev-zf && echo y > app/z-f/b.cpp && git -c core.hooksPath=/dev/null commit -q -am y
+  git switch -q dev && echo z > app/z-f/b.cpp && git -c core.hooksPath=/dev/null commit -q -am z
+  git merge -q dev-zf >/dev/null 2>&1
+  echo unito > app/z-f/b.cpp && git add -A
+  if git commit -q --no-edit >/dev/null 2>&1; then ok=$((ok+1)); else ko=$((ko+1)); echo "SBAGLIATO: unione con conflitto su dev bloccata"; fi
+  cd "$q" || exit 1
+  echo "prove: $ok giuste, $ko sbagliate"
+  [ "$ko" = 0 ]; exit
+fi
+
+ramo=$(git symbolic-ref -q --short HEAD) || exit 0
+[ "$ramo" = dev ] || exit 0
+git rev-parse -q --verify MERGE_HEAD >/dev/null && exit 0
+
+codice=$(git -c core.quotepath=off diff --cached --name-only --no-renames |
+  grep -E '^(core/|app/|build\.bat$)' | grep -v -E '^app/[^/]+/id\.h$')
+[ -z "$codice" ] && exit 0
+
+echo "[z]: su dev il codice entra solo con un'unione (D-023). File di codice in questo commit:" >&2
+printf '%s\n' "$codice" | sed 's/^/  /' | head -20 >&2
+echo "[z]: committa sul ramo dell'area (dev-core per core/ e build.bat, dev-zf per app/z-f/, dev-zt per app/z-t/), nella sua copia in .claude/worktrees/, e unisci quel ramo in dev al rilascio." >&2
+exit 1

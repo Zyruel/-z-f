@@ -1,4 +1,4 @@
-// Il tema all'avvio, a schermo (prompt 010, n. 30 di docs/da-sistemare.md): avvia z-f-dev in una
+// Il tema all'avvio, a schermo (prompt 010, n. 30 di docs/z-f/da-sistemare.md): avvia z-f-dev in una
 // finestra separata e legge dallo schermo, ogni 6 ms circa, il colore di quattro punti della
 // finestra: in alto (dove poi ci sono le schede), nella lista, nella barra laterale e sul bordo di
 // Windows a sinistra (la cornice, DWMWA_USE_IMMERSIVE_DARK_MODE). Scrive ogni cambio di colore col

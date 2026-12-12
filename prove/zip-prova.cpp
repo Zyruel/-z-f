@@ -1,4 +1,4 @@
-// Prova del lettore zip di [z]f (src/zip.cpp), senza interfaccia: legge la directory centrale e
+// Prova del lettore zip di [z]f (app/z-f/zip.cpp), senza interfaccia: legge la directory centrale e
 // estrae tutto in una cartella, con i tempi. I file estratti si confrontano poi con gli originali
 // (sha1, o Expand-Archive di Windows).
 //
@@ -8,13 +8,17 @@
 //   build\zip-prova.exe archivio.zip cartella-di-uscita     (elenco ed estrazione)
 //   build\zip-prova.exe archivio.zip                        (solo elenco, cinque volte: la prima legge il disco)
 
-#include "../src/base.h"
-#include "../src/theme.h"
-#include "../src/listing.cpp"
+#include "../app/z-f/id.h"
+#include "../core/base.h"
+#include "../app/z-f/messaggi.h"
+#include "../core/work.h"
+#include "../core/theme.h"
+#include "../app/z-f/theme.h" // LOG_ZIP, ZIP_TEMP_KEEP (zip.cpp)
+#include "../app/z-f/listing.cpp"
 static void dirSizeFill(Listing*) {}
 static void linksFind(Listing*) {}
-#include "../src/zip.cpp"
-#include "../src/lnk.cpp" // netPlacesRead, chiamata da listing.cpp
+#include "../app/z-f/zip.cpp"
+#include "../app/z-f/lnk.cpp" // netPlacesRead, chiamata da listing.cpp
 
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) { fwprintf(stderr, L"uso: zip-prova archivio.zip [cartella]\n"); return 2; }
