@@ -530,6 +530,30 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - come negli altri pannelli sovrapposti, a ciò che sta sotto non arriva niente: né il tooltip
     (coprirebbe i valori), né hover, manina, clic e rotellina. Un gesto già cominciato (rettangolo,
     bordo trascinato) continua anche passandoci sopra.
+- **Icona dell'applicazione** (`app\<app>\<app>.ico`, risorsa di `app\<app>\<app>.rc`): ogni app
+  ha la sua lettera fra parentesi quadre, "[f]" per [z]f e "[t]" per [z]t, in `C_ACCENT` su un
+  quadrato arrotondato `C_BG`, con i valori del tema scuro (l'icona è una sola per tutti e due i
+  temi; `strumenti\icona.py` li legge da `theme.h`). Lo stesso colore per tutte le app della suite
+  (*Deciso*, 12 dicembre 2026; motivo, mio e da confermare: l'icona resta riconoscibile come della
+  suite e il colore sta in un posto solo). Forma geometrica, senza font: parentesi quadre con asta
+  e grazie dello stesso spessore, la lettera minuscola centrata fra le due, dello stesso spessore
+  dei tratti (disegno approvato da Zyruel sulle anteprime, 12 dicembre 2026):
+  - "f": asta, gancio in cima a destra, traversa all'altezza della x;
+  - "t": asta, traversa all'altezza della x, piede in fondo a destra; l'asta parte un po' più in
+    basso dell'ascendente della "f";
+  - misure: quelle di ogni DPI comune, piccola e grande (100% 16/32, 125% 20/40, 150% 24/48, 175%
+    28/56, 200% 32/64, 225% 36/72), più 256, tutte in PNG: una misura che manca Windows la
+    ricaverebbe riducendone un'altra, con i bordi sfumati;
+  - 16 e 20 hanno un disegno a pixel fatto a mano, tratti di 2 px tranne le grazie delle
+    parentesi, di 1 px: ridotte da quello grande, le lettere diventerebbero una macchia. Dalla 24 in
+    su la stessa geometria con i bordi agganciati ai pixel, angolo `0,22 ×` la misura; dalla 32 un
+    margine trasparente di 1/32 della misura;
+  - la finestra la prende alla misura del suo schermo (`winIconSet`, `core/chrome.cpp`), dopo il
+    primo frame e a ogni cambio di DPI;
+  - si rigenera con `python strumenti\icona.py z-f|z-t` (serve Pillow; `--anteprima <cartella>`
+    scrive le misure ingrandite in un PNG e non il `.ico`). I due colori lo script li legge da
+    `theme.h`: se cambiano lì, basta rigenerarla. Un'app nuova aggiunge la sua lettera a
+    `LETTERE` e i suoi disegni a 16 e 20 px.
 
 ---
 
