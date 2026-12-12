@@ -386,7 +386,8 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
     - **intestazione del gruppo:** alta una riga, larga quanto lo sfondo delle righe, come il
       titolo di una sezione della barra laterale: freccia ˅ (aperto) o › (chiuso) in `C_FAINT`
       nella colonna delle icone, il valore in `C_DIM` nella colonna dei nomi, poi " · " e il numero
-      di voci in `C_DIM`; sotto il mouse nome in `C_TEXT` e freccia in `C_DIM`, senza fondo;
+      di voci in `C_DIM`; sotto il mouse nome in `C_TEXT` e freccia in `C_DIM`, senza fondo (il
+      titolo che apre e chiude è un componente: vedi più sotto);
     - **posto dei gruppi:** prima di ogni gruppo tranne il primo, `GROUP_GAP` (8) di spazio vuoto
       lungo l'asse dello scorrimento. L'intestazione è una riga a sé sopra le voci del gruppo, che
       cominciano su una riga nuova; in una lista che scorre in orizzontale (in [z]f Elenco) la
@@ -443,6 +444,16 @@ Se serve un componente nuovo, prima si guarda se uno esistente basta con una pic
   - in fondo la versione in `C_DIM` (collegamento alla sua Release), seguita dall'icona di stato
     dell'aggiornamento (cliccabile, vedi `docs/z-f/DESIGN.md` §7, "Versione e aggiornamento");
   - si chiude con Esc (prima svuota la ricerca), con la × o cliccando fuori.
+- **Titolo che apre e chiude** (`drawFoldArrow`, `drawFoldName`, `drawFold`, `core/draw.cpp`):
+  l'intestazione di un gruppo della tabella, il titolo di una sezione della barra laterale, un titolo
+  con le sue righe sotto (in [z]t "File aperti", "Per processore"). Freccia ˅ (aperto) o › (chiuso) in
+  `C_FAINT`, nome in `C_DIM`; sotto il mouse la freccia in `C_DIM` e il nome in `C_TEXT`, senza
+  fondo. Il clic è dell'app, che ricorda lo stato.
+  - **posto:** la freccia sta nella colonna che l'allineamento chiede (le icone nella tabella, le
+    frecce a destra nella barra laterale): `drawFoldArrow` e `drawFoldName` separati;
+  - **caso semplice:** `drawFold`, freccia larga una riga e nome a `GAP_XS`; dice dove finisce il
+    nome, per il clic;
+  - ogni titolo così si disegna con questi, non a mano.
 - **Interruttore** (`drawSwitch`, `core/draw.cpp`): pillola 32×16 come in Windows 11: spento è un
   contorno `C_DIM` con il pallino `C_DIM`; acceso è pieno `C_ACCENT` con il pallino `C_KNOB_ON`
   (scuro nel tema scuro, bianco nel chiaro). Il pallino scorre (`TAU_SWITCH`); un interruttore che
